@@ -414,7 +414,9 @@ function _egmDialog(msg, { okLabel = 'OK', showCancel = true, showInput = false,
     inputEl.style.display = showInput ? '' : 'none';
     if (showInput) { inputEl.value = defaultValue; }
     overlay.classList.add('open');
-    if (showInput) { inputEl.focus(); inputEl.select(); } else { okBtn.focus(); }
+    // A question that removes something opens with the focus on Cancel: the key that opened it (Enter held on Delete, or
+    // pressed twice) must not also answer it
+    if (showInput) { inputEl.focus(); inputEl.select(); } else { (danger && showCancel ? cancelBtn : okBtn).focus(); }
     function close(result) {
       overlay.classList.remove('open');
       okBtn.removeEventListener('click', onOk);
