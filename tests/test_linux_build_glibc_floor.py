@@ -92,11 +92,24 @@ def test_the_build_asks_for_objdump_before_it_starts():
     assert re.search(r'objdump\) echo "   Install: sudo apt install binutils', sh)
 
 
+REAL = object()
+
+
+def _floor(versions):
+    """The newest glibc of a fake file's list, as the build reads it."""
+    numbers = [v[6:] for v in versions if re.fullmatch(r"GLIBC_[0-9][0-9.]*", v)]
+    return max(numbers, key=lambda n: tuple(int(x) for x in n.split(".") if x), default="")
+
+
 def _run(tmp_path, needs, instructions=None):
     """needs: {relative path: glibc versions its stand-in objdump reports}; None writes no file.
-    instructions: the text of INSTRUCTIONS.txt; None uses the real linux/INSTRUCTIONS.txt."""
+    instructions: the text of INSTRUCTIONS.txt. None writes one that names the fake Electron's own glibc, so
+    a test about something else never depends on the number the real file holds today. REAL uses the real
+    linux/INSTRUCTIONS.txt."""
     linux_dir = ROOT / "linux"
-    if instructions is not None:
+    if instructions is not REAL:
+        if instructions is None:
+            instructions = f"glibc {_floor(needs.get('egm-downloader-bin', []))}+\n"
         linux_dir = tmp_path / "linux"
         linux_dir.mkdir()
         (linux_dir / "INSTRUCTIONS.txt").write_text(instructions, encoding="utf-8")
@@ -147,8 +160,13 @@ def test_an_unreadable_electron_binary_stops_the_build(tmp_path):
 # ── INSTRUCTIONS.txt says the same glibc as Electron ───────────────────────────────────────────
 # The zip ships linux/INSTRUCTIONS.txt, and it once said glibc 2.17+ while Electron needed 2.25.
 
-def test_the_shipped_instructions_say_electrons_glibc(tmp_path):
-    r = _run(tmp_path, {"egm-downloader-bin": ELECTRON})
+def test_the_shipped_instructions_name_one_glibc_in_the_form_the_build_reads(tmp_path):
+    """Which number is right is the build's question: it reads Electron's binary. Here the fake Electron needs
+    whatever the real file says, so this fails when the file names no glibc, two of them, or one the build's
+    own pattern does not read, and never because the number moved."""
+    said = set(re.findall(r"glibc ([0-9][0-9.]*)\+", read_source("linux/INSTRUCTIONS.txt")))
+    assert len(said) == 1, f"linux/INSTRUCTIONS.txt names these glibc versions: {sorted(said)}"
+    r = _run(tmp_path, {"egm-downloader-bin": ["GLIBC_2.2.5", f"GLIBC_{said.pop()}"]}, instructions=REAL)
     assert r.returncode == 0 and "BUILD-GOES-ON" in r.stdout, r.stdout + r.stderr
 
 
