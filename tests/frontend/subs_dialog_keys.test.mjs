@@ -1,5 +1,6 @@
 // Subscriptions window: the page's own question box (_egmDialog). Escape answers Cancel while it is open, with
-// or without a text box, and leaves no key listener behind.
+// or without a text box, and leaves no key listener behind. Only the question before a channel is removed opens
+// with the focus on Cancel; every other one opens on OK (or on its text box).
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { bootSubsPage } from "./harness.mjs";
@@ -77,5 +78,22 @@ test("a closed question leaves no key listener on the page", async () => {
     close();
     await tick();
     assert.equal(listening, 0, "the closed question still listens for keys");
+  }
+});
+
+test("only the question before something is removed opens on Cancel; every other one opens on OK", async () => {
+  const t = await boot();
+  const cases = [
+    ["egmAlert('Done')", "egm-confirm-ok", "a message with one button"],
+    ["_egmDialog('Go on?', { showCancel: true, danger: false })", "egm-confirm-ok", "a question that removes nothing"],
+    ["_egmDialog('Gone.', { showCancel: false, danger: true })", "egm-confirm-ok", "a red button with no Cancel"],
+    ["egmConfirm('Remove?')", "egm-confirm-cancel", "the question before something is removed"],
+  ];
+  for (const [call, focused, what] of cases) {
+    ask(t, call);
+    await tick();
+    assert.equal(t.d.activeElement.id, focused, `${what} opens with the focus on the wrong button`);
+    t.d.getElementById("egm-confirm-ok").click();
+    await tick();
   }
 });
