@@ -423,16 +423,20 @@ function _egmDialog(msg, { okLabel = 'OK', showCancel = true, showInput = false,
       cancelBtn.removeEventListener('click', onCancel);
       overlay.removeEventListener('click', onOverlay);
       inputEl.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onEscape);
       resolve(result);
     }
     function onOk() { close(showInput ? inputEl.value : true); }
     function onCancel() { close(showInput ? null : false); }
     function onOverlay(e) { if (e.target === overlay) close(showInput ? null : false); }
-    function onKey(e) { if (e.key === 'Enter') onOk(); if (e.key === 'Escape') onCancel(); }
+    function onKey(e) { if (e.key === 'Enter') onOk(); }
+    // Escape answers Cancel while the question is open, with or without a text box
+    function onEscape(e) { if (e.key === 'Escape') { e.preventDefault(); onCancel(); } }
     okBtn.addEventListener('click', onOk);
     cancelBtn.addEventListener('click', onCancel);
     overlay.addEventListener('click', onOverlay);
     if (showInput) inputEl.addEventListener('keydown', onKey);
+    document.addEventListener('keydown', onEscape);
   });
 }
 
