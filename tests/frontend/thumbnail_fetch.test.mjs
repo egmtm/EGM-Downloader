@@ -74,7 +74,9 @@ const DNS = { "cdn.example": "93.184.216.34", "img.example": "151.101.1.1", "int
 function shell(platform, play, { appUrl = "http://127.0.0.1:8899", timers = { setTimeout, clearTimeout }, httpModule = http } = {}) {
   const { net, made } = fakeNet(play);
   const partitions = [];
+  const spellLanguages = [];
   const partition = {
+    setSpellCheckerLanguages(l) { spellLanguages.push(l); },
     async resolveHost(h) {
       const a = DNS[h] || (/^[\d.]+$|:/.test(h) ? h : null);
       if (!a) throw new Error("ERR_NAME_NOT_RESOLVED");
@@ -89,7 +91,7 @@ function shell(platform, play, { appUrl = "http://127.0.0.1:8899", timers = { se
     setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout,
   };
   vm.runInNewContext(blockOf(platform) + "\nthis.api = { fetchThumbnail, deliverThumbnail, noticeThumbnail, isInternalAddress };", ctx);
-  return { api: ctx.api, made, partitions, partition, ctx };
+  return { api: ctx.api, made, partitions, partition, spellLanguages, ctx };
 }
 
 const answer = (opts) => (req, step) => { if (step === "sent" || step === "followed") response(req, opts); };
@@ -106,6 +108,7 @@ for (const platform of ["windows", "mac", "linux"]) {
     assert.equal(s.ctx.app.userAgentFallback, CLEAN_UA, "one source: the value cleanUserAgent gave the windows");
     assert.equal(req.options.session, s.partition, "not the default session and its cookie jar");
     assert.equal(JSON.stringify(s.partitions), JSON.stringify([["egm-thumbnails", { cache: false }]]), "an in memory partition (no persist: prefix), made once");
+    assert.equal(JSON.stringify(s.spellLanguages), "[[]]", "the new session's spellchecker languages cleared once, where it is made");
     assert.equal(req.options.useSessionCookies, false);
     assert.equal(req.options.credentials, "omit");
     assert.equal(req.options.referrerPolicy, "no-referrer");
