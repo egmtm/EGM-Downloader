@@ -147,8 +147,6 @@ EGM Downloader makes network requests to:
 
 Nothing else reaches out. The window downloads no spellcheck dictionary and makes no early DNS lookups of links on screen, and the app ignores your own yt-dlp configuration and your pip settings, so neither can add a proxy or change what is sent. The app's window follows your system's proxy settings. On Windows, with automatic proxy detection turned on, that includes looking up a computer named "wpad" on your local network.
 
-**Known issue on Linux (v1.5.3.2 to v1.5.5.0):** after the first finished download, the app downloads a spellcheck dictionary from Google once. Nothing about you or your downloads is sent. Fixed in the next version.
-
 All network activity is related to core functionality. We do not send telemetry or analytics.
 
 #### Thumbnail Fetching — Design Decision
