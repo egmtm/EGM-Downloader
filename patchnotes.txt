@@ -1,4 +1,4 @@
-vTBD - TBD (TBD)
+v1.5.6.0 - GOTTA GO (12/02/2026)
 -----------------------------------------
 
   • [LINUX] Privacy: Since v1.5.3.2, after the first finished download, the app downloaded a spellcheck dictionary from Google once. It no longer does.
