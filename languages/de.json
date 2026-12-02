@@ -499,7 +499,7 @@
     "tooltip.sponsorblock_outro": "Endkarten und Abspann am Ende des Videos",
     "tooltip.sponsorblock_selfpromo": "Unbezahlte Eigenwerbung für den eigenen Kanal oder Inhalt des Creators",
     "tooltip.download_subtitles": "Lädt Untertitel in deiner App-Sprache und auf Englisch herunter (manuell oder automatisch generiert) und bettet sie in das Video ein",
-    "tooltip.check_updates_launch": "Sucht beim Start lautlos nach App- und Plugin-Updates",
+    "tooltip.check_updates_launch": "Sucht beim Start nach einem App-Update",
     "tooltip.quit_when_done": "Schließt die App automatisch, wenn alle Downloads abgeschlossen sind",
     "tooltip.reinstall_electron": "Installiert Electron beim nächsten Neustart neu — aktualisiert auf die neueste kompatible Version",
     "tooltip.ytdlp_channel": "yt-dlp-Updatekanal — Nightly bringt häufige Verbesserungen, kann aber Regressionen einführen",

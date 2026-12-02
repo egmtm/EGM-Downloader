@@ -499,7 +499,7 @@
     "tooltip.sponsorblock_outro": "Eindkaarten en aftiteling aan het einde van de video",
     "tooltip.sponsorblock_selfpromo": "Onbetaalde zelfpromotie voor het eigen kanaal of de content van de maker",
     "tooltip.download_subtitles": "Downloadt ondertitels in je app-taal en in het Engels (handmatig of automatisch gegenereerd) en sluit ze in de video in",
-    "tooltip.check_updates_launch": "Controleert stil op app- en plugin-updates bij het starten",
+    "tooltip.check_updates_launch": "Controleert op een app-update bij het starten",
     "tooltip.quit_when_done": "Sluit de app automatisch als alle downloads zijn voltooid",
     "tooltip.reinstall_electron": "Herinstalleert Electron bij de volgende herstart — werkt bij naar de nieuwste compatibele versie",
     "tooltip.ytdlp_channel": "yt-dlp-updatekanaal — Nightly brengt frequente verbeteringen maar kan regressies introduceren",
