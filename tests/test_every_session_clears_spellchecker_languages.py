@@ -37,6 +37,19 @@ def test_the_shell_makes_a_session_of_its_own(rel):
 
 
 @pytest.mark.parametrize("rel", MAIN_JS)
+def test_no_session_is_made_in_a_way_the_checks_here_do_not_see(rel):
+    """The checks here find a session by the text session.fromPartition( on one line. Electron has other ways to a
+    session of its own: session.fromPath, a partition named for a window (webPreferences) or for a request
+    (net.request), and fromPartition reached some other way (its bracket on the next line, session['fromPartition']).
+    The shells use none of them; one that appears would bring a spellchecker nothing here looks at."""
+    code = re.sub(r"(?m)(^|\s)//[^\n]*", "", read_source(rel))     # comments out; the // of an address in a string stays
+    assert not re.search(r"\bfromPath\b", code), f"{rel}: a session made with fromPath"
+    assert not re.search(r"\bpartition\b\s*:|['\"]partition['\"]", code), f"{rel}: a partition named for a window or a request"
+    assert len(re.findall(r"\bfromPartition\b", code)) == len(re.findall(r"\bsession\.fromPartition\(", code)), \
+        f"{rel}: fromPartition reached in a way the checks here do not read"
+
+
+@pytest.mark.parametrize("rel", MAIN_JS)
 def test_every_session_made_clears_its_languages_in_the_next_statement(rel):
     for name, nxt, at in _made(rel):
         assert nxt.startswith(f"try {{ {name}.setSpellCheckerLanguages([]); }}"), \

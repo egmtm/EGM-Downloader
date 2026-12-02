@@ -398,7 +398,11 @@ if (window.electronAPI && window.electronAPI.onThemeChanged) {
 
 // ── In-page dialog modals ────────────────────────────────────────────────────
 // Replaces native confirm/alert/prompt to avoid Electron focus theft.
+let _egmDialogCancel = null;   // answers the open question as Cancel; null while none is open
 function _egmDialog(msg, { okLabel = 'OK', showCancel = true, showInput = false, defaultValue = '', danger = false } = {}) {
+  // One question at a time. They share one box and its buttons, so a second one opened over the first (with the keyboard,
+  // from the page behind it, or a message that arrives late) had its buttons answer both: the open one is cancelled first
+  if (_egmDialogCancel) _egmDialogCancel();
   return new Promise((resolve) => {
     const overlay = document.getElementById('egm-confirm-overlay');
     const msgEl = document.getElementById('egm-confirm-msg');
@@ -418,6 +422,7 @@ function _egmDialog(msg, { okLabel = 'OK', showCancel = true, showInput = false,
     // pressed twice) must not also answer it
     if (showInput) { inputEl.focus(); inputEl.select(); } else { (danger && showCancel ? cancelBtn : okBtn).focus(); }
     function close(result) {
+      _egmDialogCancel = null;
       overlay.classList.remove('open');
       okBtn.removeEventListener('click', onOk);
       cancelBtn.removeEventListener('click', onCancel);
@@ -437,6 +442,7 @@ function _egmDialog(msg, { okLabel = 'OK', showCancel = true, showInput = false,
     overlay.addEventListener('click', onOverlay);
     if (showInput) inputEl.addEventListener('keydown', onKey);
     document.addEventListener('keydown', onEscape);
+    _egmDialogCancel = onCancel;
   });
 }
 
