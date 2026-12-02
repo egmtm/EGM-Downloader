@@ -5,6 +5,7 @@ vTBD - TBD (TBD)
   • [ALL] Changed: Swapped the Fetch and Delete buttons in a Subscriptions channel. Delete still asks before it removes a channel.
   • [ALL] Changed: The question before a channel is removed now opens on Cancel, so pressing Enter by mistake keeps the channel.
   • [ALL] Changed: In the Subscriptions window, Escape now closes a question as Cancel.
+  • [ALL] Fixed: In the Subscriptions window, a question that opens now cancels the one already open, so Delete only removes the channel its question names.
   • [WINDOWS] Changed: Portable: When the app has to download its own Node.js, it now downloads 24.23.0, the version inside Electron. A Node.js 22.12 or newer that is already there is kept.
   • [ALL] Updated to Electron version 45.6.0.
 
