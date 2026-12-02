@@ -244,7 +244,12 @@ function requestThumbnail(url) {
 // The picture's bytes, or null when anything is refused or fails. Every address, the first and each
 // redirect's, is checked before it is requested; at most 10 redirects, as urllib allows.
 async function fetchThumbnail(url) {
-  if (!thumbSession) thumbSession = session.fromPartition('egm-thumbnails', { cache: false });
+  if (!thumbSession) {
+    thumbSession = session.fromPartition('egm-thumbnails', { cache: false });
+    // A new session has a spellchecker of its own (en-US), not the default session's empty list, and would
+    // download a dictionary after the first picture (seen on Linux): clear its languages too
+    try { thumbSession.setSpellCheckerLanguages([]); } catch (e) { console.warn('[EGM] Could not clear the spellchecker languages:', e && e.message); }
+  }
   let next = url;
   for (let hop = 0; hop <= 10; hop++) {
     let u = null;

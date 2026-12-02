@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const source = (p) => readFileSync(join(repo, p, "electron", "main.js"), "utf8");
-const RAW_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) EGM Downloader/1.5.2.3 Chrome/156.0.8078.109 Electron/45.5.0 Safari/537.36";
+const RAW_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) EGM Downloader/1.5.2.3 Chrome/156.0.8078.114 Electron/45.6.0 Safari/537.36";
 const CLEAN_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36";
 // The Accept a real <img> load in the window sends (read from Electron 45 against a local server); the
 // picture request sends the same, so it looks like the window's own image loads.
@@ -74,7 +74,9 @@ const DNS = { "cdn.example": "93.184.216.34", "img.example": "151.101.1.1", "int
 function shell(platform, play, { appUrl = "http://127.0.0.1:8899", timers = { setTimeout, clearTimeout }, httpModule = http } = {}) {
   const { net, made } = fakeNet(play);
   const partitions = [];
+  const spellLanguages = [];
   const partition = {
+    setSpellCheckerLanguages(l) { spellLanguages.push(l); },
     async resolveHost(h) {
       const a = DNS[h] || (/^[\d.]+$|:/.test(h) ? h : null);
       if (!a) throw new Error("ERR_NAME_NOT_RESOLVED");
@@ -89,7 +91,7 @@ function shell(platform, play, { appUrl = "http://127.0.0.1:8899", timers = { se
     setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout,
   };
   vm.runInNewContext(blockOf(platform) + "\nthis.api = { fetchThumbnail, deliverThumbnail, noticeThumbnail, isInternalAddress };", ctx);
-  return { api: ctx.api, made, partitions, partition, ctx };
+  return { api: ctx.api, made, partitions, partition, spellLanguages, ctx };
 }
 
 const answer = (opts) => (req, step) => { if (step === "sent" || step === "followed") response(req, opts); };
@@ -106,6 +108,7 @@ for (const platform of ["windows", "mac", "linux"]) {
     assert.equal(s.ctx.app.userAgentFallback, CLEAN_UA, "one source: the value cleanUserAgent gave the windows");
     assert.equal(req.options.session, s.partition, "not the default session and its cookie jar");
     assert.equal(JSON.stringify(s.partitions), JSON.stringify([["egm-thumbnails", { cache: false }]]), "an in memory partition (no persist: prefix), made once");
+    assert.equal(JSON.stringify(s.spellLanguages), "[[]]", "the new session's spellchecker languages cleared once, where it is made");
     assert.equal(req.options.useSessionCookies, false);
     assert.equal(req.options.credentials, "omit");
     assert.equal(req.options.referrerPolicy, "no-referrer");

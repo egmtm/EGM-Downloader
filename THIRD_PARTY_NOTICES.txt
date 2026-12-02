@@ -576,14 +576,14 @@ licence files in its .dist-info folder, and the bundled Python's LICENSE.txt doe
 The macOS and Linux apps install the cryptography release and the Python release that are current when
 they are built; the versions below are the ones of this file's date.
 
-Versions:  OpenSSL 4.0.3: linked statically into the cryptography 50.0.2 wheel, on Windows, macOS and
+Versions:  OpenSSL 4.1.1: linked statically into the cryptography 51.0.0 wheel, on Windows, macOS and
            Linux (the Windows installer installs exactly this wheel).
            OpenSSL 3.5.9: in the bundled Python 3.11.18 (python-build-standalone release 20261026):
            libcrypto-3-x64.dll in the DLLs folder on Windows, built into the Python library on
            macOS and Linux.
 Licence:   Apache License 2.0 (OpenSSL's LICENSE.txt, the same at both versions). The text is in
            part 6.3, which carries the Apache License 2.0.
-Project:   https://github.com/openssl/openssl (tags openssl-4.0.3 and openssl-3.5.9)
+Project:   https://github.com/openssl/openssl (tags openssl-4.1.1 and openssl-3.5.9)
 Copyright: as OpenSSL's README.md gives it (its Copyright section, the same at both tags). Individual
            source files also name other copyright holders in their own headers.
 
@@ -1661,7 +1661,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 ------------------------------------------------------------------------------
 6.3 BoringSSL licence file
 ------------------------------------------------------------------------------
-(text: the BoringSSL entry of LICENSES.chromium.html, shipped with Electron 45.5.0)
+(text: the BoringSSL entry of LICENSES.chromium.html, shipped with Electron 45.6.0)
 
                                  Apache License
                            Version 2.0, January 2004

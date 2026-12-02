@@ -72,7 +72,7 @@ def test_the_notices_file_has_one_kind_of_line_end():
     "Copyright (c) 2019 nghttp3 contributors", "libidn2-2.3.7.tar.gz",
     "The long licence texts are in part 6.",
     # the second round: OpenSSL, curl's two ISC files, ngtcp2's Chromium line, libidn2's own Unicode licence file
-    "OpenSSL 4.0.3", "OpenSSL 3.5.9", "https://github.com/openssl/openssl",
+    "OpenSSL 4.1.1", "OpenSSL 3.5.9", "https://github.com/openssl/openssl",
     "Copyright (c) 1998-2026 The OpenSSL Project Authors", "Copyright (c) 1995-1998 Eric A. Young, Tim J. Hudson",
     "Copyright 1995-2026 The OpenSSL Project Authors. All Rights Reserved.",
     "Copyright (C) 1996-2022  Internet Software Consortium.", "Copyright (c) Internet Software Consortium.",
@@ -151,7 +151,7 @@ def _lock_version(name):
     ("curl-cffi", "curl_cffi {}"),
     ("certifi", "https://pypi.org/project/certifi/{}/"),
     ("yt-dlp-ejs", "Version:   {}"),
-    ("cryptography", "cryptography {} wheel"),   # the wheel carries OpenSSL 4.0.3 (part 5)
+    ("cryptography", "cryptography {} wheel"),   # the wheel carries OpenSSL 4.1.1 (part 5)
 ])
 def test_the_versions_named_are_the_ones_the_windows_installer_ships(package, how):
     """The Windows lock decides what the installer ships: a lock that moves on must take the
