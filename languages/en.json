@@ -499,7 +499,7 @@
     "tooltip.sponsorblock_outro": "Endcards and credits at the end of the video",
     "tooltip.sponsorblock_selfpromo": "Unpaid self-promotion for the creator's own channel or content",
     "tooltip.download_subtitles": "Download subtitles in your app language and English (manual or auto-generated) and embed them into the video",
-    "tooltip.check_updates_launch": "Silently check for app and plugin updates when the app starts",
+    "tooltip.check_updates_launch": "Check for an app update when the app starts",
     "tooltip.quit_when_done": "Automatically close the app when all downloads finish",
     "tooltip.reinstall_electron": "Reinstalls Electron on next restart — updates to latest compatible version",
     "tooltip.ytdlp_channel": "yt-dlp update channel — Nightly brings frequent improvements but may introduce regressions",

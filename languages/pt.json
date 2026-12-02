@@ -499,7 +499,7 @@
     "tooltip.sponsorblock_outro": "Cartões finais e créditos no fim do vídeo",
     "tooltip.sponsorblock_selfpromo": "Autopromoção não paga do próprio canal ou conteúdo do criador",
     "tooltip.download_subtitles": "Baixa legendas no idioma do aplicativo e em inglês (manuais ou geradas automaticamente) e as incorpora no vídeo",
-    "tooltip.check_updates_launch": "Verifica silenciosamente atualizações do aplicativo e plugins ao iniciar",
+    "tooltip.check_updates_launch": "Verifica se há uma atualização do aplicativo ao iniciar",
     "tooltip.quit_when_done": "Fecha o aplicativo automaticamente quando todos os downloads terminam",
     "tooltip.reinstall_electron": "Reinstala o Electron na próxima reinicialização — atualiza para a versão compatível mais recente",
     "tooltip.ytdlp_channel": "Canal de atualização do yt-dlp — Nightly traz melhorias frequentes mas pode introduzir regressões",

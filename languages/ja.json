@@ -499,7 +499,7 @@
     "tooltip.sponsorblock_outro": "動画の最後にあるエンドカードとクレジット",
     "tooltip.sponsorblock_selfpromo": "クリエイター自身のチャンネルやコンテンツの無償の自己宣伝",
     "tooltip.download_subtitles": "アプリの言語と英語の字幕（手動または自動生成）をダウンロードして動画に埋め込む",
-    "tooltip.check_updates_launch": "起動時にアプリとプラグインのアップデートをバックグラウンドで確認する",
+    "tooltip.check_updates_launch": "起動時にアプリの更新を確認する",
     "tooltip.quit_when_done": "すべてのダウンロードが完了したら自動的にアプリを閉じる",
     "tooltip.reinstall_electron": "次回起動時に Electron を再インストール — 最新の互換バージョンに更新されます",
     "tooltip.ytdlp_channel": "yt-dlp アップデートチャンネル — Nightly は頻繁な改善をもたらしますが、不具合が混入する場合があります",

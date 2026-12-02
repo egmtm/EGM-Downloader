@@ -499,7 +499,7 @@
     "tooltip.sponsorblock_outro": "Schermate finali e titoli di coda alla fine del video",
     "tooltip.sponsorblock_selfpromo": "Autopromozione non pagata per il canale o i contenuti del creator",
     "tooltip.download_subtitles": "Scarica i sottotitoli nella lingua dell'app e in inglese (manuali o generati automaticamente) e li incorpora nel video",
-    "tooltip.check_updates_launch": "Cerca aggiornamenti dell'app e dei plugin in modo silenzioso all'avvio",
+    "tooltip.check_updates_launch": "Cerca un aggiornamento dell'app all'avvio",
     "tooltip.quit_when_done": "Chiude automaticamente l'app quando tutti i download sono completati",
     "tooltip.reinstall_electron": "Reinstalla Electron al prossimo riavvio — aggiorna all'ultima versione compatibile",
     "tooltip.ytdlp_channel": "Canale di aggiornamento yt-dlp — Nightly porta miglioramenti frequenti ma può introdurre regressioni",

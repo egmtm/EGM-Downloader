@@ -499,7 +499,7 @@
     "tooltip.sponsorblock_outro": "شاشات النهاية والاعتمادات في نهاية الفيديو",
     "tooltip.sponsorblock_selfpromo": "ترويج ذاتي غير مدفوع لقناة المبدع أو محتواه الخاص",
     "tooltip.download_subtitles": "تحميل الترجمات بلغة التطبيق وبالإنجليزية (يدوية أو مولّدة تلقائياً) وتضمينها في الفيديو",
-    "tooltip.check_updates_launch": "فحص تحديثات التطبيق والإضافات بهدوء عند بدء التشغيل",
+    "tooltip.check_updates_launch": "التحقق من تحديث التطبيق عند بدء التشغيل",
     "tooltip.quit_when_done": "إغلاق التطبيق تلقائياً عند اكتمال جميع التحميلات",
     "tooltip.reinstall_electron": "إعادة تثبيت Electron عند إعادة التشغيل القادمة — تحديث إلى أحدث إصدار متوافق",
     "tooltip.ytdlp_channel": "قناة تحديث yt-dlp — يُحضر Nightly تحسينات متكررة لكن قد يُسبب تراجعات",
