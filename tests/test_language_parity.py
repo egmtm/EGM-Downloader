@@ -304,6 +304,23 @@ def test_every_themes_category_is_named_by_the_language_file():
     assert not unused, f"language keys for categories the page does not have: {unused}"
 
 
+def test_every_theme_category_has_a_sidebar_tab_and_a_name():
+    """The sidebar draws a tab only for the categories in a section's cats, and names them from CAT_LABELS.
+    A theme whose category is in neither still loads and shows under All, but has no tab of its own, and the
+    test above reads its ids from CAT_LABELS, so it never sees that category. Seasonal has its own tab."""
+    with open(os.path.join(ROOT, "templates", "theme_data.html"), encoding="utf-8") as fh:
+        used = set(re.findall(r"\bcat:'(\w+)'", fh.read()))
+    with open(os.path.join(ROOT, "templates", "themes.html"), encoding="utf-8") as fh:
+        page = fh.read()
+    sections = re.search(r"const SECTIONS = \[(.*?)\n\];", page, re.S).group(1)
+    tabs = set(re.findall(r"'(\w+)'", " ".join(re.findall(r"cats: \[([^\]]*)\]", sections))))
+    labels = set(re.findall(r"\b(\w+):\s*'", re.search(r"const CAT_LABELS = \{(.*?)\n\};", page, re.S).group(1)))
+    assert len(used) > 30, f"read only {len(used)} categories from theme_data.html"
+    no_tab = sorted(used - tabs - {"seasonal"})
+    assert not no_tab, f"themes in these categories have no sidebar tab (add them to a section's cats): {no_tab}"
+    no_name = sorted(used - labels)
+    assert not no_name, f"these categories have no English name in CAT_LABELS: {no_name}"
+
 
 def test_the_themes_sidebar_breaks_a_long_name_and_keeps_its_count_whole():
     """The sidebar is 135px wide. Measured in Chromium, the Russian Experimental and Imported and the Dutch
