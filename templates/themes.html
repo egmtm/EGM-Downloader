@@ -222,7 +222,7 @@
 // Sidebar structure: ordered sections + categories per section.
 // label is the stable identity (the saved collapsed state and data-section use it) and the English fallback; key is the language file's name for it.
 const SECTIONS = [
-  { label: 'Style',         key: 'themes.section.style',       cats: ['dark', 'futuristic', 'light', 'retro', 'space'] },
+  { label: 'Style',         key: 'themes.section.style',       cats: ['comfort', 'dark', 'futuristic', 'light', 'retro', 'space'] },
   { label: 'Vibe',          key: 'themes.section.vibe',        cats: ['cities', 'food', 'modern', 'moods', 'music', 'nature', 'sports', 'weather'] },
   { label: 'Pop Culture',   key: 'themes.section.pop_culture', cats: ['eightbit', 'animation', 'brands', 'characters', 'consoles', 'memes', 'movies', 'oldinternet', 'sneakers'] },
   { label: 'Heritage',      key: 'themes.section.heritage',    cats: ['architecture', 'decades', 'eras', 'mythology', 'puerto_rico', 'venues'] },
@@ -247,6 +247,7 @@ const CAT_LABELS = {
   modern:'Modern',
   sneakers:'Sneakers',
   oldinternet:'Old Internet',
+  comfort:'Comfort',
 };
 
 // The category's name in the current language. Imported and Seasonal already had keys of their own (the filter chips).
