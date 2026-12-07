@@ -513,17 +513,17 @@ Source:    the app carries certifi unchanged, its files in source form, in the b
 4. yt-dlp-ejs
 ==============================================================================
 
-Version:   0.8.0
+Version:   0.9.0
 Licence:   the package's own code is under the Unlicense (its LICENSE file, in its .dist-info folder).
            Its script yt_dlp_ejs/yt/solver/lib.min.js bundles two libraries, whose notices are
-           repeated below (they are also in the comment at the top of that file): meriyah 6.1.4 under
+           repeated below (they are also in the comment at the top of that file): meriyah 7.4.2 under
            the ISC licence and astring 1.9.0 under the MIT licence.
 Project:   https://github.com/yt-dlp/ejs
 Source:    the app carries the package unchanged, in the bundled Python's site-packages. Its source
-           distribution: https://pypi.org/project/yt-dlp-ejs/0.8.0/
+           distribution: https://pypi.org/project/yt-dlp-ejs/0.9.0/
 
 ------------------------------------------------------------------------------
-4.1 meriyah 6.1.4 (ISC licence)
+4.1 meriyah 7.4.2 (ISC licence)
 ------------------------------------------------------------------------------
 Project:   https://github.com/meriyah/meriyah
 
@@ -576,7 +576,7 @@ licence files in its .dist-info folder, and the bundled Python's LICENSE.txt doe
 The macOS and Linux apps install the cryptography release and the Python release that are current when
 they are built; the versions below are the ones of this file's date.
 
-Versions:  OpenSSL 4.1.1: linked statically into the cryptography 51.0.0 wheel, on Windows, macOS and
+Versions:  OpenSSL 4.1.1: linked statically into the cryptography 51.0.1 wheel, on Windows, macOS and
            Linux (the Windows installer installs exactly this wheel).
            OpenSSL 3.5.9: in the bundled Python 3.11.18 (python-build-standalone release 20261026):
            libcrypto-3-x64.dll in the DLLs folder on Windows, built into the Python library on
