@@ -149,8 +149,8 @@ def test_no_template_turns_the_lookups_back_on():
 
 # ── User agent ────────────────────────────────────────────────────────────────────────────────
 
-CHROME = "Chrome/156.0.8078.129 Safari/537.36"    # what Electron 45.6.1 writes
-STOCK_CHROME = "Chrome/156.0.0.0 Safari/537.36"   # what Chrome itself sends (major version only)
+CHROME = "Chrome/160.0.8195.11 Safari/537.36"    # what Electron 46.0.0-beta.1 writes
+STOCK_CHROME = "Chrome/160.0.0.0 Safari/537.36"   # what Chrome itself sends (major version only)
 WEBKIT = "AppleWebKit/537.36 (KHTML, like Gecko)"
 PLATFORMS = {
     "windows/electron/main.js": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
@@ -201,7 +201,7 @@ def test_a_user_agent_without_either_token_is_left_alone(rel):
 
 @pytest.mark.parametrize("rel", MAIN_JS)
 def test_the_chrome_build_number_is_cut_to_the_major_version_like_chrome_does(rel):
-    """Stock Chrome sends Chrome/<major>.0.0.0; Electron's full build (156.0.8078.129) would tell an
+    """Stock Chrome sends Chrome/<major>.0.0.0; Electron's full build (160.0.8195.11) would tell an
     image server that this is not Chrome but an app built on a known Electron release."""
     for full, reduced in (("Chrome/156.0.8078.100", "Chrome/156.0.0.0"), ("Chrome/99.1.22.333", "Chrome/99.0.0.0")):
         ua = f"{PLATFORMS[rel]} {WEBKIT} {full} Safari/537.36"
