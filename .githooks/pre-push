@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # EGM Downloader — pre-push hook
-# Runs the full validation suite before any push reaches GitHub.
-# Blocks the push if version sync, parity, or tests fail.
+# Checks every commit being pushed (check_outgoing.py: unsigned, egmtm,
+# the commit-msg rules), then runs the full validation suite before any push
+# reaches GitHub. Blocks the push if a commit, version sync, parity, or tests fail.
 #
 # Install once per clone:
 #   git config core.hooksPath .githooks
@@ -12,6 +13,11 @@
 # and intend to fix on the next commit.
 
 set -e
+
+echo "⏳ Checking the commits being pushed..."
+python3 "$(dirname "$0")/check_outgoing.py"
+echo "✅ Outgoing commits clean"
+echo ""
 
 echo "⏳ Running version sync + parity check..."
 python3 scripts/validate-version-sync.py

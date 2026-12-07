@@ -1,46 +1,33 @@
 #!/usr/bin/env bash
 # EGM Downloader — commit-msg hook
-# 1. Blocks commit messages that mention internal agent or tool names, and
+# 1. Blocks commits while commit signing is on in this clone.
+# 2. Blocks commit messages that mention internal agent or tool names, and
 #    any Co-Authored-By trailer. The public repo must stay free of those.
-#    The list is stored as SHA-256 hashes so this file does not itself name
-#    anything.
-# 2. Blocks commits whose author or committer is not egmtm <enrique@egerena.com>.
+#    The list is stored as SHA-256 hashes in commit_rules.py (shared with
+#    the pre-push check) so these files do not themselves name anything.
+# 3. Blocks commits whose author or committer is not egmtm <enrique@egerena.com>.
 #
 # Install once per clone:
 #   git config core.hooksPath .githooks
 
-python3 - "$1" <<'PY'
-import hashlib, re, subprocess, sys
+python3 - "$1" "$(dirname "$0")" <<'PY'
+import re, subprocess, sys
 
-BLOCKED = {
-    "8f36fa180f96592a562cce0876be408c412aa002148f7cce1db1d98e95a312ae",
-    "e117fc61b613553c380b34b0ed4f7afe087008fab3d56bb7d08b825353a55d5c",
-    "3ea125d0bff386e6754b3782b300016fc79a9cf8f8669c0a5c3db64467ddb681",
-    "eb1f4da5bd0093657e8234b1e58ae94453a0c383cc01c57435799f3965eafc74",
-    "c857d09db23e6822e3600bc06ad8d58f92ed62bc8efd81c753f77048662cb97d",
-    "c70eca6b0f88f44d81a41311647e50fda1ac454ec04ffd442b0eb4743a993131",
-    "09cf980b5ff304ac11b7f6d2c5c263da2a867425798ef5cc5d2ebcf55c4fcd23",
-    "c9ad8f2cc1294afa0ef22fc2c019ff7243cdd272b2147ddca3f34c5036b05768",
-    "aba15524b2897bcdfa5b456ea2b9408ae840d5e2987312d138429b7a61bc3a70",
-    "60965168ce762e949600281ba6d01fee136e5b6e8257b1f216f9025ed324474c",
-    "7d3194f79e645c42e4396dda38be04766810ec6a00d00aced3ffc2a0a1f1a9ef",
-    "a9e4c73e92d629bf3d7c17ae511275c45f21b9fbf1b81ae9769d0ce83dc37c7b",
-    "053ea4804ef1bb33d4a3d6fb024a614b6d257cebc2bc7cd915da9c9522f37ffc",
-    "5d72436256ada53828b51895a94bb8489e9f1ac4fe937a8024ef1594e7045ff6",
-    "553133ea03bb73bd9d747281fdfc7d1164d8cb59f4d638d198c7443c681c6848",
-    "b5cf43ae07a7364e0c0ca9e838f01f278fc6a71c207a6f8c3de8d908608b2db1",
-    "65872389ee6b3b5032637e412acdded56cafc1f71f39abc5e68f93e31da0cd86",
-}
+sys.path.insert(0, sys.argv[2])
+import commit_rules
 
-IDENTITY = ("egmtm", "enrique@egerena.com")
+if commit_rules.signing_on():
+    print("❌ Commit signing is on in this clone; commits here go out unsigned.")
+    print("   Fix with: " + commit_rules.SIGNING_FIX)
+    sys.exit(1)
 
 for var in ("GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT"):
     r = subprocess.run(["git", "var", var], capture_output=True, text=True)
     m = re.match(r"(.*) <(.*)> \d+ [+-]\d{4}$", r.stdout.strip())
-    if not m or (m.group(1), m.group(2)) != IDENTITY:
-        who = f"{m.group(1)} <{m.group(2)}>" if m else "unknown"
+    who = commit_rules.identity_problem(m.group(1), m.group(2)) if m else "unknown"
+    if who:
         print(f"❌ Commit {var.split('_')[1].lower()} is {who}. Commits in this repo must use egmtm <enrique@egerena.com>.")
-        print("   Fix with: git config user.name egmtm && git config user.email enrique@egerena.com")
+        print("   Fix with: " + commit_rules.IDENTITY_FIX)
         sys.exit(1)
 
 with open(sys.argv[1], encoding="utf-8", errors="replace") as f:
@@ -53,15 +40,11 @@ cut = next((i for i, l in enumerate(raw) if re.match(
     r"# (Please enter (the|a) commit message|-{24} >8 -{24})", l)), len(raw))
 lines = raw[:cut]
 
-trailer = [l for l in lines if re.match(r"\s*co-authored-by\s*:", l, re.I)]
-if trailer:
-    print("❌ Commit message has a Co-Authored-By trailer. Remove it and retry.")
-    sys.exit(1)
-
-bad = sorted({w for l in lines for w in re.findall(r"[A-Za-z]+", l)
-              if hashlib.sha256(w.lower().encode()).hexdigest() in BLOCKED})
-if bad:
-    print("❌ Commit message mentions internal agent/tool names: " + ", ".join(bad))
-    print("   Reword generically (e.g. 'external review', 'maintainer') and retry.")
+for problem in commit_rules.message_problems(lines):
+    if "trailer" in problem:
+        print("❌ Commit message has a Co-Authored-By trailer. Remove it and retry.")
+    else:
+        print("❌ Commit message mentions internal agent/tool names: " + problem.split(": ", 1)[1])
+        print("   Reword generically (e.g. 'external review', 'maintainer') and retry.")
     sys.exit(1)
 PY
