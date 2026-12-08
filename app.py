@@ -3788,6 +3788,11 @@ def check_app_update():
             _sec_event("Manifest ML-DSA-87 signature INVALID or MISSING — update check aborted")
             return jsonify({"error": "Manifest verification failed"}), 502
         latest_ver   = str(data.get("version", "")).strip()
+        # The page shows this text in the update window: only ASCII digits and dots, two to five
+        # numbers, as every release has had; anything else refuses the whole feed.
+        if not _re.fullmatch(r"[0-9]+(\.[0-9]+){1,4}", latest_ver):
+            _sec_event("Manifest version is not digits and dots — update check aborted")
+            return jsonify({"error": "Manifest verification failed"}), 502
         latest_build = int(data.get("build", 0))
         # _version_notes (new format) is a list; old "notes" was a plain string — handle both
         notes        = data.get("_version_notes", data.get("notes", []))
