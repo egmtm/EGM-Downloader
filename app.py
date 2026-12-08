@@ -3795,6 +3795,11 @@ def check_app_update():
         else: notes = str(notes).strip()
         # "download" was a web page URL in old format — new format has no equivalent; leave blank
         download     = str(data.get("download", "")).strip()
+        # The page opens this link in the browser (the update dialog's Open Page button): only a link
+        # on egerena.com is passed on, and any other gives way to the download page.
+        if download and not download.startswith("https://egerena.com/"):
+            _sec_event("Update link outside egerena.com — download page used instead")
+            download = "https://egerena.com/apps/egm.html"
         # "downloadUrl" in new format; "zip_url" in old format; fallback to hardcoded constant
         zip_url      = str(data.get("downloadUrl", data.get("zip_url", APP_UPDATE_ZIP_URL))).strip()
         # Decided by build number alone: builds rise with every release, so an older signed

@@ -3743,6 +3743,10 @@ def check_app_update():
         if not zip_url.startswith("https://egerena.com/"):
             _sec_event("Update link outside egerena.com — download page used instead")
             zip_url = "https://egerena.com/apps/egmac.html"
+        # The page opens the old style "download" link too (its Open Page button): the same rule.
+        if download and not download.startswith("https://egerena.com/"):
+            _sec_event("Update link outside egerena.com — download page used instead")
+            download = "https://egerena.com/apps/egmac.html"
         # Decided by build number alone: builds rise with every release, so an older signed
         # feed served again (lower build) is never an update, and a rebuild of the same
         # version (higher build) still is. A missing build reads as 0: not an update.

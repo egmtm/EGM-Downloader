@@ -168,6 +168,23 @@ def test_the_three_ml_dsa_checks_are_the_same_but_for_the_label():
     assert function("app.py") == function("mac/app.py") == function("linux/app.py")
 
 
+def test_the_ml_dsa_check_reads_one_field_of_the_feed_and_takes_its_label_from_the_code():
+    """Nothing in the feed chooses how it is checked: the function reads `signature_mldsa87`, walks the fields
+    for the payload, and verifies under the constant label. A label, key or length taken from the feed fails here."""
+    import ast
+    for rel in APP_FILES:
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        check = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_verify_manifest_mldsa87")
+        from_feed = sorted(ast.unparse(n) for n in ast.walk(check)
+                           if isinstance(n, (ast.Attribute, ast.Subscript)) and getattr(n.value, "id", None) == "data")
+        assert from_feed == ["data.get", "data.items"], (rel, from_feed)
+        calls = [n for n in ast.walk(check) if isinstance(n, ast.Call)]
+        gets = [ast.unparse(n) for n in calls if ast.unparse(n.func) == "data.get"]
+        assert gets == ["data.get('signature_mldsa87')"], (rel, gets)
+        verifies = [ast.unparse(n) for n in calls if ast.unparse(n.func) == "pub_key.verify"]
+        assert verifies == ["pub_key.verify(sig, payload, _MANIFEST_MLDSA87_LABEL)"], (rel, verifies)
+
+
 # ── What the tool writes, the check accepts ──────────────────────────────────────────────────────────
 
 def test_the_feed_the_tool_writes_passes_both_checks_with_a_non_ascii_note(backend, kit):
@@ -332,6 +349,23 @@ def test_the_route_refuses_a_feed_without_the_ml_dsa_signature_and_logs_it(backe
     assert events == ["Manifest ML-DSA-87 signature INVALID or MISSING — update check aborted"]
 
 
+def test_the_address_each_backend_asks_is_the_feed_its_own_label_is_for(backend, kit, monkeypatch):
+    """The label a backend checks under and the address it fetches are two constants. Were they for two different
+    feeds, that app would refuse every feed for good. So the address the route really asks is looked up in the
+    signing tool's own table of labels."""
+    asked = []
+
+    def answer(req, timeout):
+        asked.append(req if isinstance(req, str) else req.full_url)
+        return _Resp(json.dumps(kit.sign(kit.own)).encode())
+    monkeypatch.setattr(backend, "PORTABLE_MODE", False, raising=False)
+    monkeypatch.setattr(backend, "APP_BUILD", 100)
+    monkeypatch.setattr(backend, "_safe_urlopen", answer)
+    assert _route(backend).get("latest_build") == 999
+    assert asked == ["https://egerena.com/apps/" + OWN[backend._rel][0]]
+    assert kit.tool.LABELS[asked[0].rsplit("/", 1)[-1]] == backend._MANIFEST_MLDSA87_LABEL
+
+
 @pytest.mark.parametrize("body", [b"[1, 2]", b'"a feed"', b"7", b"null"])
 def test_the_route_refuses_a_feed_that_is_not_an_object(backend, monkeypatch, events, body):
     monkeypatch.setattr(backend, "_verify_manifest", lambda d: pytest.fail("checked a feed that is not an object"))
@@ -384,6 +418,51 @@ def test_on_mac_an_old_style_zip_url_is_held_to_egerena_com_too(backend, monkeyp
         pytest.skip("only the Mac route reads zip_url")
     d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "zip_url": "https://egerena.com@evil.com/"})
     assert d["zip_url"] == d["download_url"] == PAGE["mac/app.py"]
+
+
+@pytest.mark.parametrize("url", [u for u in FOREIGN if u])
+def test_on_mac_the_old_style_download_link_is_held_to_egerena_com_too(backend, monkeypatch, events, url):
+    """The Mac route also hands the page a `download` link, which the update dialog opens from its Open Page
+    button. Today's feeds carry none; one that does is held to the same rule as the other two links."""
+    if backend._rel != "mac/app.py":
+        pytest.skip("only the Mac route is held here: Linux hands on no download link")
+    good = "https://egerena.com/apps/EGMdM.zip"
+    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": good, "download": url})
+    assert (d["zip_url"], d["download_url"], d["download"]) == (good, good, PAGE["mac/app.py"]), d
+    assert events == ["Update link outside egerena.com — download page used instead"]
+
+
+def test_on_mac_a_download_link_on_egerena_com_is_passed_on_and_none_stays_none(backend, monkeypatch, events):
+    if backend._rel != "mac/app.py":
+        pytest.skip("only the Mac route is held here: Linux hands on no download link")
+    good = "https://egerena.com/apps/EGMdM.zip"
+    page = "https://egerena.com/apps/egmac.html"
+    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": good, "download": page})
+    assert d["download"] == page
+    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": good})
+    assert d["download"] == "" and events == []            # no link, so the dialog shows no Open Page button
+
+
+@pytest.mark.parametrize("url", [u for u in FOREIGN if u])
+def test_on_windows_the_old_style_download_link_is_held_to_egerena_com(backend, monkeypatch, events, url):
+    """Windows downloads its update itself, but its update dialog has the same Open Page button for `download`."""
+    if backend._rel != "app.py":
+        pytest.skip("the Mac route is held above, and Linux hands on no download link")
+    good = "https://egerena.com/apps/EGMd.zip"
+    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": good, "download": url})
+    assert (d["zip_url"], d["download"]) == (good, "https://egerena.com/apps/egm.html"), d
+    assert events == ["Update link outside egerena.com — download page used instead"]
+
+
+def test_on_windows_a_download_link_on_egerena_com_is_passed_on_and_none_stays_none(backend, monkeypatch, events):
+    if backend._rel != "app.py":
+        pytest.skip("the Mac route is held above, and Linux hands on no download link")
+    good = "https://egerena.com/apps/EGMd.zip"
+    page = "https://egerena.com/apps/egm.html"
+    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": good, "download": page})
+    assert d["download"] == page
+    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": good})
+    assert d["download"] == "" and events == []
 
 
 # ── The builds (Mac and Linux run the Python they pack) ──────────────────────────────────────────────
@@ -440,3 +519,30 @@ def test_the_build_check_passes_on_the_real_app_py_and_stops_on_a_wrong_key_or_l
         bad_file = tmp_path / f"{what}.py"
         bad_file.write_text(text, encoding="utf-8")
         assert _run(program, bad_file).returncode != 0, what
+
+
+# A stand in for the key the build check makes for itself: its verify does what the case says.
+_OWN_KEY_STAND_IN = """
+from cryptography.exceptions import InvalidSignature as _Invalid
+from cryptography.hazmat.primitives.asymmetric import mldsa as _mldsa
+class _Public:
+    def verify(self, signature, message, context=None):
+        {verify}
+class _Private:
+    def sign(self, message, context=None):
+        return b"signature"
+    def public_key(self):
+        return _Public()
+_mldsa.MLDSA87PrivateKey.generate = classmethod(lambda cls: _Private())
+"""
+
+
+@pytest.mark.parametrize("rel,arg,app_rel,label", BUILDS)
+@pytest.mark.parametrize("verify,says", [("raise _Invalid()", "InvalidSignature"),
+                                         ("pass", "accepted a signature over another message")])
+def test_the_build_check_stops_when_its_own_sign_and_verify_does_not_hold(rel, arg, app_rel, label, verify, says):
+    """The key and label loading alone is not the proof: the packed Python has to sign and verify, and has to
+    refuse a signature over another message. With a library that verifies nothing, or anything, the build stops."""
+    program = _OWN_KEY_STAND_IN.format(verify=verify) + _build_check(rel)[3]
+    r = _run(program, ROOT / app_rel)
+    assert r.returncode != 0 and says in r.stderr, (r.stdout, r.stderr)
