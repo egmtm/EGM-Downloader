@@ -375,6 +375,17 @@ def test_the_four_labels_are_distinct_and_name_the_four_published_feeds():
     assert len(set(mod.LABELS.values())) == 4
 
 
+def test_the_four_labels_are_exactly_these_bytes():
+    """A check of a feed has to use the same bytes as its label. A label changed here alone would sign feeds
+    that verify under no label a checker knows, and a signature made under a label is published for good."""
+    assert _load().LABELS == {
+        "egm-version.json": b"egm-feed:windows",
+        "egm-portable-version.json": b"egm-feed:portable",
+        "egmac-update.json": b"egm-feed:mac",
+        "egmlinux-update.json": b"egm-feed:linux",
+    }
+
+
 # ── Making the ML-DSA-87 key ─────────────────────────────────────────────────────────────────
 
 def _answers(monkeypatch, mod, *answers):
