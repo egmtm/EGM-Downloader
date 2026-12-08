@@ -1,6 +1,7 @@
 vTBD - TBD (TBD)
 -----------------------------------------
 
+  • [ALL] Changed: Update feeds now also carry a post quantum signature (ML-DSA-87) next to the current one. The app starts checking it in a coming release.
   • [WINDOWS] Updated: The installer now brings yt-dlp 2026.12.6 and its challenge solver 0.9.0.
   • [MAC] Updated: yt-dlp 2026.12.6 and its challenge solver 0.9.0 now come with the app.
   • [LINUX] Updated: yt-dlp 2026.12.6 and its challenge solver 0.9.0 now come with the app.
