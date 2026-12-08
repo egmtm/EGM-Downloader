@@ -288,6 +288,39 @@ def test_the_command_line_takes_a_feed_and_two_keys_or_makes_the_key(tmp_path):
     assert list(tmp_path.iterdir()) == []
 
 
+# ── Passphrases come from the prompt and from nowhere else ───────────────────────────────────
+
+def test_a_passphrase_that_is_refused_is_never_shown(kit, monkeypatch, capsys):
+    typed = "a wrong phrase nobody should see"
+    for answer in (lambda prompt, *a, **k: typed,                                    # refused for the first key
+                   lambda prompt, *a, **k: "pw" if "ed.pem" in prompt else typed):   # refused for the second
+        monkeypatch.setattr(kit.mod.getpass, "getpass", answer)
+        _refused(kit)
+        shown = capsys.readouterr()
+        assert "could not load" in shown.out
+        assert typed not in shown.out + shown.err
+
+
+def test_the_command_line_has_no_place_for_a_passphrase(tmp_path):
+    """Three file names and nothing else: a fourth argument, or one that starts with a dash, gets the usage."""
+    for args in (["egm-version.json", "a.pem", "b.pem", "a passphrase"],
+                 ["egm-version.json", "a.pem", "--passphrase=x"],
+                 ["egm-version.json", "-p", "b.pem"]):
+        r = subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True, cwd=tmp_path,
+                           stdin=subprocess.DEVNULL)
+        assert r.returncode == 1 and "Usage" in r.stdout, args
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_the_script_reads_no_environment_variable_and_its_arguments_in_one_place():
+    import ast
+    tree = ast.parse(SCRIPT.read_text(encoding="utf-8"))
+    names = [node.attr if isinstance(node, ast.Attribute) else node.id
+             for node in ast.walk(tree) if isinstance(node, (ast.Attribute, ast.Name))]
+    assert not {"environ", "environb", "getenv", "getenvb"} & set(names)
+    assert names.count("argv") == 1
+
+
 # ── The pins and the copy of today's check ──────────────────────────────────────────────────
 
 def _app_key(rel):
