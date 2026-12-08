@@ -44,6 +44,14 @@ def test_the_tests_job_installs_the_yt_dlp_pair_of_the_windows_lock():
         assert re.search(rf"\s{re.escape(name)}=={re.escape(locked)}(\s|$)", step), f"{name}=={locked} is not installed by the Tests job"
 
 
+
+def test_the_system_package_install_has_a_time_limit():
+    """A hung package download held a Tests job for over half an hour with no end before the job's own 6 hour
+    limit. The step now stops at 20 minutes; the slowest good run of it took about 13."""
+    step = _step(read_source(".github/workflows/tests.yml"), "Install ffmpeg, NSIS and 7-Zip")
+    m = re.search(r"^\s*timeout-minutes:\s*(\d+)\s*$", step, re.M)
+    assert m and 15 <= int(m.group(1)) <= 30, "the apt step needs a time limit above its slowest good run"
+
 def test_the_lint_and_the_validator_run_on_the_shipped_python():
     for rel in (".github/workflows/lint-python.yml", ".github/workflows/validate-version.yml"):
         text = read_source(rel)
