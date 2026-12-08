@@ -168,6 +168,23 @@ def test_the_three_ml_dsa_checks_are_the_same_but_for_the_label():
     assert function("app.py") == function("mac/app.py") == function("linux/app.py")
 
 
+def test_the_ml_dsa_check_reads_one_field_of_the_feed_and_takes_its_label_from_the_code():
+    """Nothing in the feed chooses how it is checked: the function reads `signature_mldsa87`, walks the fields
+    for the payload, and verifies under the constant label. A label, key or length taken from the feed fails here."""
+    import ast
+    for rel in APP_FILES:
+        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
+        check = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_verify_manifest_mldsa87")
+        from_feed = sorted(ast.unparse(n) for n in ast.walk(check)
+                           if isinstance(n, (ast.Attribute, ast.Subscript)) and getattr(n.value, "id", None) == "data")
+        assert from_feed == ["data.get", "data.items"], (rel, from_feed)
+        calls = [n for n in ast.walk(check) if isinstance(n, ast.Call)]
+        gets = [ast.unparse(n) for n in calls if ast.unparse(n.func) == "data.get"]
+        assert gets == ["data.get('signature_mldsa87')"], (rel, gets)
+        verifies = [ast.unparse(n) for n in calls if ast.unparse(n.func) == "pub_key.verify"]
+        assert verifies == ["pub_key.verify(sig, payload, _MANIFEST_MLDSA87_LABEL)"], (rel, verifies)
+
+
 # ── What the tool writes, the check accepts ──────────────────────────────────────────────────────────
 
 def test_the_feed_the_tool_writes_passes_both_checks_with_a_non_ascii_note(backend, kit):
