@@ -48,10 +48,16 @@ def _save(key, path):
     return path
 
 
+ARCHIVE_OF = {"egm-version.json": "EGMd.zip", "egm-portable-version.json": "EGMd-portable.zip",
+              "egmac-update.json": "EGMdM.zip", "egmlinux-update.json": "EGMdL.zip"}
+
+
 def _feed_content(name):
+    archive = ARCHIVE_OF.get(name, "Other.zip")
     return {"_comment": f"feed {name}", "version": "9.9.9.9", "build": 999,
             "notes": ["[ALL] Fixed: a line with ü and ✓"], "downloadUrl": f"https://egerena.com/apps/{name}",
-            "_checksums": {"sha256": "ab" * 32}, "history": [{"version": "9.9.9.8", "notes": ["x"]}]}
+            "zip": archive, "_checksums": {"sha256": "ab" * 32, "algorithm": "SHA-256", "file": archive},
+            "history": [{"version": "9.9.9.8", "notes": ["x"]}]}
 
 
 @pytest.fixture
@@ -184,6 +190,8 @@ def test_a_signature_verifies_only_under_its_own_feeds_label(kit):
 
 def test_signatures_swapped_between_two_feeds_are_refused(kit, app_module, monkeypatch):
     same = _feed_content("egm-version.json")      # the same content in two feeds: only the label differs
+    # the tool would refuse EGMd.zip in the Mac feed; that check is set aside so the label alone is tested
+    monkeypatch.setitem(kit.mod.ARCHIVES, "egmac-update.json", "EGMd.zip")
     for name in ("egm-version.json", "egmac-update.json"):
         kit.feeds[name].write_text(json.dumps(same), encoding="utf-8")
     win, mac = _sign(kit, "egm-version.json"), _sign(kit, "egmac-update.json")
@@ -251,9 +259,52 @@ def test_a_file_that_is_not_one_of_the_four_feeds_is_refused(kit):
     _refused(kit, name="other.json")
 
 
+def test_each_feed_names_its_own_archive_and_no_other():
+    assert _load().ARCHIVES == ARCHIVE_OF
+    assert set(ARCHIVE_OF) == set(_load().LABELS)
+
+
+@pytest.mark.parametrize("name", list(ARCHIVE_OF))
+@pytest.mark.parametrize("change", ["zip of another feed", "no zip", "checksums file of another feed"])
+def test_a_feed_pointing_at_another_archive_is_refused_before_any_key_is_asked(kit, monkeypatch, capsys, name,
+                                                                              change):
+    data = _feed_content(name)
+    other = next(a for n, a in ARCHIVE_OF.items() if n != name)
+    if change == "zip of another feed":
+        data["zip"] = other
+    elif change == "no zip":
+        del data["zip"]
+    else:
+        data["_checksums"]["file"] = other
+    kit.feeds[name].write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(kit.mod.getpass, "getpass", lambda *a, **k: pytest.fail("no passphrase asked"))
+    _refused(kit, name=name)
+    assert f"must point at {ARCHIVE_OF[name]}" in capsys.readouterr().out
+
+
+def test_a_checksums_block_without_a_file_name_is_still_signed(kit, app_module, monkeypatch):
+    data = _feed_content("egm-version.json")
+    del data["_checksums"]["file"]
+    kit.feeds["egm-version.json"].write_text(json.dumps(data), encoding="utf-8")
+    assert _app_accepts(app_module, monkeypatch, kit, _sign(kit, "egm-version.json")) is True
+
+
 def test_without_ml_dsa_in_cryptography_it_stops_and_writes_nothing(kit, monkeypatch):
     _without_mldsa(monkeypatch)
     _refused(kit)
+
+
+def test_a_cryptography_with_the_module_but_no_working_ml_dsa_87_stops_before_any_key_is_asked(kit, monkeypatch,
+                                                                                               capsys):
+    """As in cryptography 47: the module imports, but ML-DSA-87 is not supported."""
+    from cryptography.exceptions import UnsupportedAlgorithm
+
+    def unsupported():
+        raise UnsupportedAlgorithm("ML-DSA-87 is not supported by this backend")
+    monkeypatch.setattr(mldsa.MLDSA87PrivateKey, "generate", staticmethod(unsupported))
+    monkeypatch.setattr(kit.mod.getpass, "getpass", lambda *a, **k: pytest.fail("no passphrase asked"))
+    _refused(kit)
+    assert "has no ML-DSA-87" in capsys.readouterr().out
 
 
 def test_a_feed_the_installed_apps_would_refuse_is_not_written(kit, monkeypatch):
@@ -312,6 +363,31 @@ def test_the_command_line_has_no_place_for_a_passphrase(tmp_path):
     assert list(tmp_path.iterdir()) == []
 
 
+def test_it_prints_its_own_sha256_first(tmp_path):
+    r = subprocess.run([sys.executable, str(SCRIPT)], capture_output=True, text=True, cwd=tmp_path,
+                       stdin=subprocess.DEVNULL)
+    first = r.stdout.splitlines()[0]
+    assert first == f"sign-manifest.py SHA-256: {hashlib.sha256(SCRIPT.read_bytes()).hexdigest()}"
+    assert "not proof against tampering" in SCRIPT.read_text(encoding="utf-8")
+
+
+def test_a_console_that_cannot_show_the_tick_does_not_fail_a_good_run(tmp_path, monkeypatch):
+    """As on a Windows console in a legacy code page: the run that wrote the files must still end well."""
+    import getpass
+    import io
+    import runpy
+    out = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(out, encoding="ascii", errors="strict"))
+    monkeypatch.setattr(sys, "argv", [str(SCRIPT), "--new-mldsa87-key"])
+    monkeypatch.setattr(getpass, "getpass", lambda *a, **k: "secret phrase")
+    monkeypatch.chdir(tmp_path)
+    runpy.run_path(str(SCRIPT), run_name="__main__")
+    sys.stdout.flush()
+    assert "? Made" in out.getvalue().decode("ascii")
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(
+        ["egm_manifest_mldsa87_private.pem", "egm_manifest_mldsa87_public.pem"])
+
+
 def test_the_script_reads_no_environment_variable_and_its_arguments_in_one_place():
     import ast
     tree = ast.parse(SCRIPT.read_text(encoding="utf-8"))
@@ -344,6 +420,15 @@ def test_the_ml_dsa_pin_and_the_public_key_file_in_the_repository_agree():
     from cryptography.hazmat.primitives.serialization import load_pem_public_key
     assert hashlib.sha256(public_file.read_bytes()).hexdigest() == mod.TRUSTED_MLDSA87_PEM_SHA256
     assert isinstance(load_pem_public_key(public_file.read_bytes()), mldsa.MLDSA87PublicKey)
+
+
+def test_the_key_files_are_never_given_other_line_ends_on_checkout():
+    """A checkout that converts line ends would change the key file's bytes, and its SHA-256 with them."""
+    if shutil.which("git") is None:
+        pytest.skip("git is not installed")
+    r = subprocess.run(["git", "-C", str(ROOT), "check-attr", "text", "--", "keys/egm_manifest_mldsa87_public.pem"],
+                       capture_output=True, text=True)
+    assert r.stdout.strip() == "keys/egm_manifest_mldsa87_public.pem: text: unset"
 
 
 def test_the_ml_dsa_key_is_made_so_the_pin_is_set_and_the_key_file_is_there():
@@ -490,6 +575,30 @@ def test_without_ml_dsa_no_key_is_made(tmp_path, monkeypatch):
     _answers(monkeypatch, mod, "secret phrase", "secret phrase")
     with pytest.raises(SystemExit):
         mod.new_mldsa87_key(tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_a_key_file_that_fails_to_write_is_removed_too(tmp_path, monkeypatch, capsys):
+    """The file exists once open() succeeds, so a write that fails after it must not leave it behind."""
+    mod = _load()
+    _answers(monkeypatch, mod, "secret phrase", "secret phrase")
+
+    class _DiskFull:
+        def __init__(self, f):
+            self.f = f
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self.f.close()
+
+        def write(self, data):
+            raise OSError("no space left on device")
+    monkeypatch.setattr(mod, "open", lambda path, mode: _DiskFull(open(path, mode)), raising=False)
+    with pytest.raises(SystemExit):
+        mod.new_mldsa87_key(tmp_path)
+    assert "both files removed" in capsys.readouterr().out
     assert list(tmp_path.iterdir()) == []
 
 

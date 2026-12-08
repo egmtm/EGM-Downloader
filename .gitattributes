@@ -1,0 +1,2 @@
+# The public key files keep their exact bytes: their SHA-256 is pinned.
+keys/*.pem -text

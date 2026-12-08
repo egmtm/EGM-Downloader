@@ -14,7 +14,8 @@ Signing a feed, in order. Nothing is written unless every check passes, so a fee
 signature, or a wrong one, never leaves the signing folder:
   1. Reads the feed and drops an old `signature` and `signature_mldsa87` from an earlier run.
      Any other field whose name starts with "signature" stops it: the ML-DSA-87 signature
-     does not cover such fields.
+     does not cover such fields. So does a `zip`, or a `_checksums.file`, that is not the
+     feed's own archive (EGMd.zip, EGMd-portable.zip, EGMdM.zip or EGMdL.zip, by file name).
   2. Loads the Ed25519 key and checks it is the one every installed app trusts (pinned below,
      equal to the key in app.py, mac/app.py and linux/app.py). Loads the ML-DSA-87 key and
      checks its public key against the pinned SHA-256.
@@ -37,6 +38,8 @@ script stops and writes nothing.
 
 Passphrases are always asked interactively, never read from arguments or the environment, to
 keep them out of shell history and the process list.
+
+It prints its own SHA-256 first, to compare with the one sent with the script.
 """
 import base64
 import getpass
@@ -55,6 +58,15 @@ LABELS = {
     "egm-portable-version.json": b"egm-feed:portable",
     "egmac-update.json": b"egm-feed:mac",
     "egmlinux-update.json": b"egm-feed:linux",
+}
+
+# The archive each feed points at, in `zip` and in `_checksums.file` when present, so a feed is
+# never signed under a file name that is not its own.
+ARCHIVES = {
+    "egm-version.json": "EGMd.zip",
+    "egm-portable-version.json": "EGMd-portable.zip",
+    "egmac-update.json": "EGMdM.zip",
+    "egmlinux-update.json": "EGMdL.zip",
 }
 
 # The public key every installed app checks feeds with: the same bytes as
@@ -83,8 +95,9 @@ def _mldsa():
     """The ML-DSA module, or a stop: without it there is no second signature."""
     try:
         from cryptography.hazmat.primitives.asymmetric import mldsa
-    except ImportError:
-        _stop("this Python's cryptography has no ML-DSA (it needs 48.0.0 or newer with its own "
+        mldsa.MLDSA87PrivateKey.generate()      # the module alone is not enough: ML-DSA-87 must work
+    except Exception:
+        _stop("this Python's cryptography has no ML-DSA-87 (it needs 48.0.0 or newer with its own "
               "OpenSSL 3.5 or newer); nothing written")
     return mldsa
 
@@ -173,6 +186,13 @@ def sign_manifest(json_path: str, ed25519_key_path: str, mldsa87_key_path: str) 
     if stray:
         _stop(f"{feed.name} has fields the ML-DSA-87 signature would not cover: {stray}; "
               "nothing written")
+    archive = ARCHIVES[feed.name]
+    named = {"zip": data.get("zip")}
+    if isinstance(data.get("_checksums"), dict) and "file" in data["_checksums"]:
+        named["_checksums.file"] = data["_checksums"]["file"]
+    wrong = {k: v for k, v in named.items() if v != archive}
+    if wrong:
+        _stop(f"{feed.name} must point at {archive}, but has {wrong}; nothing written")
     content = dict(data)
 
     ed_key = _load_private_key(ed_path, Ed25519PrivateKey)
@@ -243,8 +263,8 @@ def new_mldsa87_key(folder: Path) -> None:
     try:
         for path, content in ((private_file, private_pem), (public_file, public_pem)):
             with open(path, "xb") as f:
+                made.append(path)               # made now, so a failed write below removes it too
                 f.write(content)
-            made.append(path)
         loaded = load_pem_private_key(private_file.read_bytes(), password=passphrase)
         if not isinstance(loaded, mldsa.MLDSA87PrivateKey):
             raise ValueError("the saved private key is not ML-DSA-87")
@@ -271,6 +291,10 @@ def new_mldsa87_key(folder: Path) -> None:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="replace")   # a console that cannot show ✓ must not fail a good run
+    # Compare this with the SHA-256 sent with the script. It is a check against running an old
+    # copy, not proof against tampering: a changed script can print any hash.
+    print(f"sign-manifest.py SHA-256: {hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}")
     args = sys.argv[1:]
     if args == ["--new-mldsa87-key"]:
         new_mldsa87_key(Path.cwd())
