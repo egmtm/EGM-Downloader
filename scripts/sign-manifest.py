@@ -67,9 +67,8 @@ TRUSTED_ED25519_PEM = (
 )
 
 # SHA-256 of the ML-DSA-87 public key file, keys/egm_manifest_mldsa87_public.pem in the
-# repository (a repository test holds them equal). None until the key is made: signing refuses
-# while it is None.
-TRUSTED_MLDSA87_PEM_SHA256 = None
+# repository (a repository test holds them equal). Signing refuses while it is None.
+TRUSTED_MLDSA87_PEM_SHA256 = "b8403d0de30e6be5b267a0331b8e0b85a125b4cd747b7ccf6b75641186af6a8f"
 
 NEW_PRIVATE_KEY_FILE = "egm_manifest_mldsa87_private.pem"
 NEW_PUBLIC_KEY_FILE = "egm_manifest_mldsa87_public.pem"

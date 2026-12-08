@@ -56,6 +56,9 @@ electron/build_electron.bat
 secrets.json
 *.key
 *.pem
+# The one public key the repository keeps: the ML-DSA-87 key for update feeds. Every other
+# .pem stays ignored, so a private key is never added by accident.
+!keys/egm_manifest_mldsa87_public.pem
 .env
 .env.local
 
