@@ -173,3 +173,4 @@ def test_each_apps_update_check_offers_its_own_real_feed(own, monkeypatch):
     monkeypatch.setattr(app, "_safe_urlopen", lambda req, t: _Resp(body))
     d = app.app.test_client().get("/api/check-app-update", headers={"X-EGM-Token": app._API_TOKEN}).get_json()
     assert d.get("up_to_date") is False and d.get("latest_build") == 180, d
+    assert d.get("latest_version") == json.loads(body)["version"] == "1.5.6.0"     # passes the version rule

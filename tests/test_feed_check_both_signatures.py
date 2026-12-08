@@ -400,7 +400,7 @@ def _links(backend, d):
 def test_a_link_on_egerena_com_is_passed_on(backend, monkeypatch, events, url):
     if backend._rel == "app.py":
         pytest.skip("Windows downloads the zip itself, and its download route holds it to egerena.com")
-    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": url})
+    d = _link_check(backend, monkeypatch, {"version": "9.9", "build": 999, "downloadUrl": url})
     assert _links(backend, d) == [url] * len(_links(backend, d)) and events == []
 
 
@@ -408,7 +408,7 @@ def test_a_link_on_egerena_com_is_passed_on(backend, monkeypatch, events, url):
 def test_any_other_link_gives_way_to_the_download_page(backend, monkeypatch, events, url):
     if backend._rel == "app.py":
         pytest.skip("Windows downloads the zip itself, and its download route holds it to egerena.com")
-    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": url})
+    d = _link_check(backend, monkeypatch, {"version": "9.9", "build": 999, "downloadUrl": url})
     assert _links(backend, d) == [PAGE[backend._rel]] * len(_links(backend, d)), d
     assert events == ["Update link outside egerena.com — download page used instead"]
 
@@ -416,7 +416,7 @@ def test_any_other_link_gives_way_to_the_download_page(backend, monkeypatch, eve
 def test_on_mac_an_old_style_zip_url_is_held_to_egerena_com_too(backend, monkeypatch, events):
     if backend._rel != "mac/app.py":
         pytest.skip("only the Mac route reads zip_url")
-    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "zip_url": "https://egerena.com@evil.com/"})
+    d = _link_check(backend, monkeypatch, {"version": "9.9", "build": 999, "zip_url": "https://egerena.com@evil.com/"})
     assert d["zip_url"] == d["download_url"] == PAGE["mac/app.py"]
 
 
@@ -427,7 +427,7 @@ def test_on_mac_the_old_style_download_link_is_held_to_egerena_com_too(backend, 
     if backend._rel != "mac/app.py":
         pytest.skip("only the Mac route is held here: Linux hands on no download link")
     good = "https://egerena.com/apps/EGMdM.zip"
-    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": good, "download": url})
+    d = _link_check(backend, monkeypatch, {"version": "9.9", "build": 999, "downloadUrl": good, "download": url})
     assert (d["zip_url"], d["download_url"], d["download"]) == (good, good, PAGE["mac/app.py"]), d
     assert events == ["Update link outside egerena.com — download page used instead"]
 
@@ -437,9 +437,9 @@ def test_on_mac_a_download_link_on_egerena_com_is_passed_on_and_none_stays_none(
         pytest.skip("only the Mac route is held here: Linux hands on no download link")
     good = "https://egerena.com/apps/EGMdM.zip"
     page = "https://egerena.com/apps/egmac.html"
-    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": good, "download": page})
+    d = _link_check(backend, monkeypatch, {"version": "9.9", "build": 999, "downloadUrl": good, "download": page})
     assert d["download"] == page
-    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": good})
+    d = _link_check(backend, monkeypatch, {"version": "9.9", "build": 999, "downloadUrl": good})
     assert d["download"] == "" and events == []            # no link, so the dialog shows no Open Page button
 
 
@@ -449,7 +449,7 @@ def test_on_windows_the_old_style_download_link_is_held_to_egerena_com(backend, 
     if backend._rel != "app.py":
         pytest.skip("the Mac route is held above, and Linux hands on no download link")
     good = "https://egerena.com/apps/EGMd.zip"
-    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": good, "download": url})
+    d = _link_check(backend, monkeypatch, {"version": "9.9", "build": 999, "downloadUrl": good, "download": url})
     assert (d["zip_url"], d["download"]) == (good, "https://egerena.com/apps/egm.html"), d
     assert events == ["Update link outside egerena.com — download page used instead"]
 
@@ -459,9 +459,9 @@ def test_on_windows_a_download_link_on_egerena_com_is_passed_on_and_none_stays_n
         pytest.skip("the Mac route is held above, and Linux hands on no download link")
     good = "https://egerena.com/apps/EGMd.zip"
     page = "https://egerena.com/apps/egm.html"
-    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": good, "download": page})
+    d = _link_check(backend, monkeypatch, {"version": "9.9", "build": 999, "downloadUrl": good, "download": page})
     assert d["download"] == page
-    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": good})
+    d = _link_check(backend, monkeypatch, {"version": "9.9", "build": 999, "downloadUrl": good})
     assert d["download"] == "" and events == []
 
 
@@ -546,3 +546,44 @@ def test_the_build_check_stops_when_its_own_sign_and_verify_does_not_hold(rel, a
     program = _OWN_KEY_STAND_IN.format(verify=verify) + _build_check(rel)[3]
     r = _run(program, ROOT / app_rel)
     assert r.returncode != 0 and says in r.stderr, (r.stdout, r.stderr)
+
+
+# ── The version text (the page shows it in the update window) ────────────────────────────────────────
+
+BAD_VERSIONS = [
+    "9.9<img src=x onerror=alert(1)>", "", "1", "1.2.3.4.5.6", "1..2", "1.2.", ".1.2", "1.2.3a",
+    "１.５.６.１",                     # fullwidth digits: \d would take them
+    "١.٥.٦.١",                         # Arabic-Indic digits: \d would take them too
+    "1.5.6.1\n2", "1.5.6.1<b>", ["1.5.6.1"], {"v": "1.5.6.1"}, None, True,
+]
+
+
+@pytest.mark.parametrize("version", BAD_VERSIONS, ids=repr)
+def test_a_feed_whose_version_is_not_digits_and_dots_is_refused_whole(backend, kit, monkeypatch, events, version):
+    """Signed with both keys, so only the version rule stands between it and the update window."""
+    content = dict(_feed_content(kit.own), version=version)
+    data = kit.sign(kit.own, content)
+    assert _both(backend, data) is True
+    _serve(backend, monkeypatch, json.dumps(data).encode())
+    r = backend.app.test_client().get("/api/check-app-update", headers={"X-EGM-Token": backend._API_TOKEN})
+    assert r.status_code == 502 and r.get_json() == {"error": "Manifest verification failed"}, r.get_json()
+    assert events == ["Manifest version is not digits and dots — update check aborted"]
+
+
+@pytest.mark.parametrize("version,shown", [("1.5.6.1", "1.5.6.1"), ("10.20", "10.20"), ("1.2.3.4.5", "1.2.3.4.5"),
+                                           (" 1.5.6.1\n", "1.5.6.1"),
+                                           (1.5, "1.5")])          # a plain number reads as its text
+def test_a_version_of_two_to_five_numbers_is_passed_on(backend, kit, monkeypatch, events, version, shown):
+    data = kit.sign(kit.own, dict(_feed_content(kit.own), version=version))
+    _serve(backend, monkeypatch, json.dumps(data).encode())
+    d = _route(backend)
+    assert d.get("latest_version") == shown and d.get("latest_build") == 999 and events == [], d
+
+
+def test_the_version_rule_is_the_same_in_the_three_routes():
+    rule = 'if not _re.fullmatch(r"[0-9]+(\\.[0-9]+){1,4}", latest_ver):'
+    for rel in APP_FILES:
+        src = (ROOT / rel).read_text(encoding="utf-8")
+        assert src.count(rule) == 1, rel
+        at = src.index(rule)
+        assert src.index("if not _verify_manifest_mldsa87(data):") < at < src.index('"latest_version":  latest_ver')
