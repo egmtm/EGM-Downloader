@@ -205,22 +205,37 @@ echo ""
 
 # ── The bundled Python must check ML-DSA-87 ───────────────────────────────────
 # The app requires an ML-DSA-87 signature on its update feed, and a Python whose cryptography cannot
-# check one refuses every feed. So the Python just packed verifies the real mac feed kept in
-# tests/signed_feeds with the real key, under this app's label, or the build stops here.
+# check one refuses every feed. So the Python just packed loads the key and label written in this
+# app's own app.py, and signs and verifies with a key of its own under that label, or the build stops
+# here. It reads app.py only, which the source zip carries; CI verifies the real signed feeds.
 echo "🔏 Checking ML-DSA-87 in the bundled Python..."
-"$PYTHON_DIR/bin/python3" -I -B - "$REPO_ROOT/keys/egm_manifest_mldsa87_public.pem" \
-        "$REPO_ROOT/tests/signed_feeds/egmac-update.signed.json" <<'PYEOF' || { echo "   ✗ the bundled Python cannot check ML-DSA-87: the app would refuse every update feed"; exit 1; }
-import base64, json, sys
+"$PYTHON_DIR/bin/python3" -I -B - "$MAC_DIR/app.py" <<'PYEOF' || { echo "   ✗ the bundled Python cannot check ML-DSA-87: the app would refuse every update feed"; exit 1; }
+import ast, sys
+from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric import mldsa
 from cryptography.hazmat.primitives.serialization import load_pem_public_key
-key = load_pem_public_key(open(sys.argv[1], "rb").read())
-if not isinstance(key, mldsa.MLDSA87PublicKey):
-    sys.exit("   ✗ the key file is not an ML-DSA-87 key")
-data = json.load(open(sys.argv[2], encoding="utf-8"))
-payload = json.dumps({k: v for k, v in data.items() if not k.startswith("signature")},
-                     sort_keys=True, separators=(",", ":")).encode("utf-8")
-key.verify(base64.b64decode(data["signature_mldsa87"], validate=True), payload, b"egm-feed:mac")
-print("   ✓ ML-DSA-87 verifies in the bundled Python")
+names = ("_MANIFEST_MLDSA87_PUBLIC_KEY_PEM", "_MANIFEST_MLDSA87_LABEL")
+found = {}
+for node in ast.parse(open(sys.argv[1], encoding="utf-8").read()).body:
+    if isinstance(node, ast.Assign) and len(node.targets) == 1 and getattr(node.targets[0], "id", None) in names:
+        found[node.targets[0].id] = ast.literal_eval(node.value)
+if sorted(found) != sorted(names):
+    sys.exit("   ✗ app.py does not hold the ML-DSA-87 key and label")
+if not isinstance(load_pem_public_key(found[names[0]]), mldsa.MLDSA87PublicKey):
+    sys.exit("   ✗ the key in app.py is not an ML-DSA-87 key")
+label = found[names[1]]
+if label != b"egm-feed:mac":
+    sys.exit("   ✗ the label in app.py is not this app's")
+own = mldsa.MLDSA87PrivateKey.generate()
+signature = own.sign(b"build check", label)
+own.public_key().verify(signature, b"build check", label)
+try:
+    own.public_key().verify(signature, b"another message", label)
+except InvalidSignature:
+    pass
+else:
+    sys.exit("   ✗ ML-DSA-87 accepted a signature over another message")
+print("   ✓ ML-DSA-87 works in the bundled Python, with the key and label in app.py")
 PYEOF
 echo ""
 
