@@ -332,6 +332,23 @@ def test_the_route_refuses_a_feed_without_the_ml_dsa_signature_and_logs_it(backe
     assert events == ["Manifest ML-DSA-87 signature INVALID or MISSING — update check aborted"]
 
 
+def test_the_address_each_backend_asks_is_the_feed_its_own_label_is_for(backend, kit, monkeypatch):
+    """The label a backend checks under and the address it fetches are two constants. Were they for two different
+    feeds, that app would refuse every feed for good. So the address the route really asks is looked up in the
+    signing tool's own table of labels."""
+    asked = []
+
+    def answer(req, timeout):
+        asked.append(req if isinstance(req, str) else req.full_url)
+        return _Resp(json.dumps(kit.sign(kit.own)).encode())
+    monkeypatch.setattr(backend, "PORTABLE_MODE", False, raising=False)
+    monkeypatch.setattr(backend, "APP_BUILD", 100)
+    monkeypatch.setattr(backend, "_safe_urlopen", answer)
+    assert _route(backend).get("latest_build") == 999
+    assert asked == ["https://egerena.com/apps/" + OWN[backend._rel][0]]
+    assert kit.tool.LABELS[asked[0].rsplit("/", 1)[-1]] == backend._MANIFEST_MLDSA87_LABEL
+
+
 @pytest.mark.parametrize("body", [b"[1, 2]", b'"a feed"', b"7", b"null"])
 def test_the_route_refuses_a_feed_that_is_not_an_object(backend, monkeypatch, events, body):
     monkeypatch.setattr(backend, "_verify_manifest", lambda d: pytest.fail("checked a feed that is not an object"))
