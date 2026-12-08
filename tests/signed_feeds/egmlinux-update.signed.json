@@ -1,0 +1,98 @@
+{
+  "_comment": "EGM Downloader Linux \u2014 informational, no auto-update. Upload to egerena.com/apps/egmlinux-update.json",
+  "_version_notes": [
+    "Privacy: Since v1.5.3.2, after the first finished download, the app downloaded a spellcheck dictionary from Google once. It no longer does.",
+    "Changed: Swapped the Fetch and Delete buttons in a Subscriptions channel. Delete still asks before it removes a channel.",
+    "Changed: The question before a channel is removed now opens on Cancel, so pressing Enter by mistake keeps the channel.",
+    "Changed: In the Subscriptions window, Escape now closes a question as Cancel.",
+    "Fixed: In the Subscriptions window, a question that opens now cancels the one already open, so Delete only removes the channel its question names.",
+    "Updated to Electron version 45.6.0."
+  ],
+  "_history": [
+    {
+      "version": "1.5.6.0",
+      "date": "12/02/2026",
+      "notes": [
+        "Privacy: Since v1.5.3.2, after the first finished download, the app downloaded a spellcheck dictionary from Google once. It no longer does.",
+        "Changed: Swapped the Fetch and Delete buttons in a Subscriptions channel. Delete still asks before it removes a channel.",
+        "Changed: The question before a channel is removed now opens on Cancel, so pressing Enter by mistake keeps the channel.",
+        "Changed: In the Subscriptions window, Escape now closes a question as Cancel.",
+        "Fixed: In the Subscriptions window, a question that opens now cancels the one already open, so Delete only removes the channel its question names.",
+        "Updated to Electron version 45.6.0."
+      ]
+    },
+    {
+      "version": "1.5.5.0",
+      "date": "11/26/2026",
+      "notes": [
+        "New: EGM Downloader is now also offered as a .deb package for 64 bit Debian, Ubuntu and distributions built on them. It needs no libfuse2 and shares your settings and history with the AppImage.",
+        "New: EGM Downloader is now also offered as an .rpm package for 64 bit Fedora and openSUSE. It needs no FUSE and shares your settings and history with the AppImage and the .deb.",
+        "Security: The .deb and .rpm packages run the app's interface in Chromium's sandbox, as the other platforms do. The AppImage keeps running without it, as before.",
+        "New: MP4 \u00b7 H.265 video output, under MP4 \u00b7 H.264 in the Video list. A video that is already H.265 is kept as it is; any other video is converted after the download, on a supported GPU when there is one. Without one the conversion is slow, so it is not recommended.",
+        "Fixed: Upscale now works on videos recorded with a rotation, like many phone videos, which it skipped without a word.",
+        "Fixed: A direct link to a video file no longer keeps showing Fetching quality. It has no quality choices and is downloaded in your chosen format.",
+        "Updated: yt-dlp 2026.11.23 now comes with the app.",
+        "Updated to Electron version 45.5.0."
+      ]
+    },
+    {
+      "version": "1.5.4.1",
+      "date": "11/18/2026",
+      "notes": [
+        "New: Pause and Resume for live recordings. Paused time is not recorded, and the pieces are joined into one file.",
+        "New: Quitting during a live recording asks whether to save it, discard it, or keep the app open.",
+        "Changed: A finished download stays on screen for a moment, then fades away. A live recording that saved with a note keeps it on screen for 15 seconds.",
+        "Fixed: Update Plugins now ignores your pip settings and pip cache at every step, including when it builds the yt-dlp nightly.",
+        "Fixed: The MP3 descriptions in the Audio Quality list now show in your language.",
+        "Changed: In the quality lists, a long description gets a little smaller to stay on one line.",
+        "New: A switch in Advanced hides the footer. The language selector keeps its own switch.",
+        "Changed: The History, Themes and Advanced panel is a little narrower. In Advanced, the Interface switches share one row and have shorter names.",
+        "Electron runtime updated to v45.4.1, with backported ANGLE, Chromium, Dawn, FFmpeg, PDFium and V8 security fixes."
+      ]
+    },
+    {
+      "version": "1.5.3.2",
+      "date": "11/13/2026",
+      "notes": [
+        "Fixed: Error messages at start up no longer open behind the splash screen.",
+        "Security: The Python that comes with the app no longer reads your own Python packages or settings, so a stray file or setting there cannot change it or run code in it.",
+        "Privacy: Spellcheck is off and the app no longer downloads a spellcheck dictionary. Deno and pip no longer look for their own updates, and What's New reads only the notes that come with the app.",
+        "Privacy: The app no longer tells image servers which app is asking: no app name or Electron in the user agent, only the Chrome version number a browser sends, no referrer, and no early lookups of the links on screen.",
+        "Privacy: History pictures are now fetched the way a browser would, with no cookies and no referrer, and only over HTTPS.",
+        "Privacy: The app's own update checks and its ffmpeg and Deno downloads now identify themselves only as EGM-Downloader.",
+        "Privacy: Clear History now also removes the debug and error logs, empties the Console and deletes leftover request files. Import History and the 500 entry limit also delete the pictures of entries that leave the list.",
+        "Privacy: yt-dlp's challenge solver now comes with the app, and Update Plugins keeps it matched to yt-dlp, so it is normally not downloaded while you use the app.",
+        "Fixed: Check for Updates now offers yt-dlp again when the solver package does not match it, and Update Plugins reports it if the solver could not be updated.",
+        "Changed: The app now ignores your own yt-dlp configuration file, so options set there, like a proxy, no longer change what the app does. It also ignores your pip settings, except when it installs the yt-dlp nightly.",
+        "New: The app now includes THIRD_PARTY_NOTICES.txt, with the licenses of the libraries it bundles.",
+        "Electron runtime updated to v45.3.2. It no longer trusts certificates issued by eMudhra's revoked RSA intermediates."
+      ]
+    },
+    {
+      "version": "1.5.2.3",
+      "date": "11/05/2026",
+      "notes": [
+        "Fixed: Random theme on launch no longer picks a seasonal theme outside its dates.",
+        "Fixed: The message when ffmpeg could not be downloaded now names the buttons that exist, in every language.",
+        "Fixed: 7 themes (Dark World, Mermaid, Woodgrain, Odd Cab, Havana, Hangang and Seoul) have clearer accents, error colors and quiet text. Hangang is now cyan instead of pink.",
+        "Fixed: The color dots in the theme lists now match the real colors of every theme.",
+        "Security: Thumbnail file names in History are checked the same strict way everywhere.",
+        "Electron runtime updated to v45.2.3."
+      ]
+    }
+  ],
+  "_last_updated": "2026-12-02T08:28:23-05:00",
+  "version": "1.5.6.0",
+  "build": 180,
+  "label": "v1.5.6.0 - Build 180 - 12/2/2026 3:10 AM EST",
+  "downloadUrl": "https://egerena.com/apps/egml.html",
+  "zip": "EGMdL.zip",
+  "_checksums": {
+    "sha256": "75f1e0c4ab789eaeebfff8162fc970e66be33ff648c1ab81a54877efea733666",
+    "algorithm": "SHA-256",
+    "file": "EGMdL.zip"
+  },
+  "size_bytes": 180717336,
+  "signature_mldsa87": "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",
+  "signature": "sAHYDlfbKRmTBSZJ5z/X/7Z60zEsm+2FFPhSfBpr7a5jbtfSTU/sahw3FAw9tEXLz5+K4sKNL7UkU6spRAU1BA=="
+}

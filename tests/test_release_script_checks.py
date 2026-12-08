@@ -65,7 +65,7 @@ def test_the_signer_signs_the_canonical_payload_without_any_old_signature(tmp_pa
     monkeypatch.setattr(signer, "TRUSTED_MLDSA87_PEM_SHA256", hashlib.sha256(ml_pub).hexdigest())
     feed = tmp_path / "egm-version.json"
     # keys deliberately out of order, and stale signatures from an earlier run
-    feed.write_text(json.dumps({"version": "9.9.9.9", "build": 999, "_checksums": {"sha256": "ab" * 32},
+    feed.write_text(json.dumps({"version": "9.9.9.9", "build": 999, "zip": "EGMd.zip", "_checksums": {"sha256": "ab" * 32},
                                 "signature": base64.b64encode(b"old").decode(),
                                 "signature_mldsa87": base64.b64encode(b"old").decode()}), encoding="utf-8")
     signer.sign_manifest(str(feed), str(key_file), str(ml_file))
