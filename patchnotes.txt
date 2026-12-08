@@ -1,7 +1,9 @@
 vTBD - TBD (TBD)
 -----------------------------------------
 
-  • [ALL] Changed: Update feeds now also carry a post quantum signature (ML-DSA-87) next to the current one. The app starts checking it in a coming release.
+  • [ALL] Security: Update feeds now carry a second, post quantum signature (ML-DSA-87), and the app checks both signatures before it trusts an update (the portable app does not check for updates).
+  • [MAC] Security: The update link now opens only on egerena.com; any other link opens the download page instead.
+  • [LINUX] Security: The update link now opens only on egerena.com; any other link opens the download page instead.
   • [WINDOWS] Updated: The installer now brings yt-dlp 2026.12.6 and its challenge solver 0.9.0.
   • [MAC] Updated: yt-dlp 2026.12.6 and its challenge solver 0.9.0 now come with the app.
   • [LINUX] Updated: yt-dlp 2026.12.6 and its challenge solver 0.9.0 now come with the app.

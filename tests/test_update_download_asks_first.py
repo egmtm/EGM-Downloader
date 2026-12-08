@@ -53,6 +53,8 @@ def feed_of(app_module, monkeypatch):
                         key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
     monkeypatch.setattr(app_module, "PORTABLE_MODE", False)
     monkeypatch.setattr(app_module, "APP_BUILD", 100)
+    # The size is what is tested here; both signatures are tested in test_update_checks.py.
+    monkeypatch.setattr(app_module, "_verify_manifest_mldsa87", lambda d: True)
 
     def serve(**over):
         feed = {"version": "1.0.0.1", "build": 101, "downloadUrl": "https://egerena.com/apps/EGMd.zip",

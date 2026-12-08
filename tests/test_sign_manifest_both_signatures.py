@@ -81,8 +81,9 @@ def _sign(kit, name):
 
 
 def _app_accepts(app_module, monkeypatch, kit, data):
-    monkeypatch.setattr(app_module, "_MANIFEST_PUBLIC_KEY_PEM", _pem(kit.ed))
-    return app_module._verify_manifest(data)
+    """What an app already installed accepts: the check as released, the script's frozen copy (held to the
+    v1.5.6.0 tag below), never the working tree's, which a later release may change."""
+    return kit.mod._old_app_check(data, _pem(kit.ed))
 
 
 def _new_checker_accepts(app_module, monkeypatch, kit, data, label):
@@ -519,8 +520,7 @@ def _answers(monkeypatch, mod, *answers):
     monkeypatch.setattr(mod.getpass, "getpass", lambda *a, **k: next(it))
 
 
-def test_it_makes_a_passphrase_protected_key_pair_that_signs_once_pinned(tmp_path, monkeypatch, capsys,
-                                                                       app_module):
+def test_it_makes_a_passphrase_protected_key_pair_that_signs_once_pinned(tmp_path, monkeypatch, capsys):
     from cryptography.hazmat.primitives.serialization import load_pem_private_key
     mod = _load()
     _answers(monkeypatch, mod, "secret phrase", "secret phrase")
@@ -544,8 +544,7 @@ def test_it_makes_a_passphrase_protected_key_pair_that_signs_once_pinned(tmp_pat
     mod.sign_manifest(str(feed), str(_save(ed, tmp_path / "ed.pem")), str(private_file))
     signed = json.loads(feed.read_text(encoding="utf-8"))
     assert mod._mldsa_verifies(signed, key.public_key(), b"egm-feed:windows")
-    monkeypatch.setattr(app_module, "_MANIFEST_PUBLIC_KEY_PEM", _pem(ed))
-    assert app_module._verify_manifest(signed) is True
+    assert mod._old_app_check(signed, _pem(ed)) is True
 
 
 @pytest.mark.parametrize("existing", ["private", "public"])

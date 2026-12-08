@@ -46,7 +46,7 @@ def test_the_feed_generator_refuses_a_bad_checksum_or_size(args, message):
 
 # ── sign-manifest.py ────────────────────────────────────────────────────────────────────────
 
-def test_the_signer_signs_the_canonical_payload_without_any_old_signature(tmp_path, monkeypatch, app_module):
+def test_the_signer_signs_the_canonical_payload_without_any_old_signature(tmp_path, monkeypatch):
     import hashlib
 
     from cryptography.hazmat.primitives.asymmetric import mldsa
@@ -70,8 +70,7 @@ def test_the_signer_signs_the_canonical_payload_without_any_old_signature(tmp_pa
                                 "signature_mldsa87": base64.b64encode(b"old").decode()}), encoding="utf-8")
     signer.sign_manifest(str(feed), str(key_file), str(ml_file))
     signed = json.loads(feed.read_text(encoding="utf-8"))
-    monkeypatch.setattr(app_module, "_MANIFEST_PUBLIC_KEY_PEM", pub)
-    assert app_module._verify_manifest(signed) is True
+    assert signer._old_app_check(signed, pub) is True        # the check installed apps run, as released
     assert signer._mldsa_verifies(signed, ml.public_key(), b"egm-feed:windows") is True
 
 
