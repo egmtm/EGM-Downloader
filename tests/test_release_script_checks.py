@@ -47,25 +47,32 @@ def test_the_feed_generator_refuses_a_bad_checksum_or_size(args, message):
 # ── sign-manifest.py ────────────────────────────────────────────────────────────────────────
 
 def test_the_signer_signs_the_canonical_payload_without_any_old_signature(tmp_path, monkeypatch, app_module):
+    import hashlib
+
+    from cryptography.hazmat.primitives.asymmetric import mldsa
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from cryptography.hazmat.primitives.serialization import (BestAvailableEncryption, Encoding,
                                                               PrivateFormat, PublicFormat)
     signer = _load("sign-manifest")
-    key = Ed25519PrivateKey.generate()
-    key_file = tmp_path / "k.pem"
-    key_file.write_bytes(key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, BestAvailableEncryption(b"pw")))
+    key, ml = Ed25519PrivateKey.generate(), mldsa.MLDSA87PrivateKey.generate()
+    key_file, ml_file = tmp_path / "k.pem", tmp_path / "ml.pem"
+    for k, f in ((key, key_file), (ml, ml_file)):
+        f.write_bytes(k.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, BestAvailableEncryption(b"pw")))
+    pub = key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
+    ml_pub = ml.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
     monkeypatch.setattr(signer.getpass, "getpass", lambda *a, **k: "pw")
-    if hasattr(signer, "_trusted_public_keys"):      # newer signer: let it trust the throwaway key
-        pub = key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
-        monkeypatch.setattr(signer, "_trusted_public_keys", lambda: {"app.py": pub})
-    feed = tmp_path / "feed.json"
-    # keys deliberately out of order, and a stale signature from an earlier run
+    monkeypatch.setattr(signer, "TRUSTED_ED25519_PEM", pub)     # let it trust the throwaway keys
+    monkeypatch.setattr(signer, "TRUSTED_MLDSA87_PEM_SHA256", hashlib.sha256(ml_pub).hexdigest())
+    feed = tmp_path / "egm-version.json"
+    # keys deliberately out of order, and stale signatures from an earlier run
     feed.write_text(json.dumps({"version": "9.9.9.9", "build": 999, "_checksums": {"sha256": "ab" * 32},
-                                "signature": base64.b64encode(b"old").decode()}), encoding="utf-8")
-    signer.sign_manifest(str(feed), str(key_file))
-    monkeypatch.setattr(app_module, "_MANIFEST_PUBLIC_KEY_PEM",
-                        key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
-    assert app_module._verify_manifest(json.loads(feed.read_text(encoding="utf-8"))) is True
+                                "signature": base64.b64encode(b"old").decode(),
+                                "signature_mldsa87": base64.b64encode(b"old").decode()}), encoding="utf-8")
+    signer.sign_manifest(str(feed), str(key_file), str(ml_file))
+    signed = json.loads(feed.read_text(encoding="utf-8"))
+    monkeypatch.setattr(app_module, "_MANIFEST_PUBLIC_KEY_PEM", pub)
+    assert app_module._verify_manifest(signed) is True
+    assert signer._mldsa_verifies(signed, ml.public_key(), b"egm-feed:windows") is True
 
 
 # ── apply-signed-checksums.py ───────────────────────────────────────────────────────────────

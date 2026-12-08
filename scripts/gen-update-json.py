@@ -59,8 +59,9 @@ Typical Workflow:
     1. python scripts/bump-version.py
     2. Build platform(s)
     3. python scripts/gen-update-json.py --notes "What changed" [--checksum <sha256>]
-    4. SIGN: python scripts/sign-manifest.py dist/<feed>.json <private-key.pem>
-             (repeat for every dist/*.json feed you intend to publish)
+    4. SIGN: python scripts/sign-manifest.py dist/<feed>.json <ed25519-key.pem> <mldsa87-key.pem>
+             (repeat for every dist/*.json feed you intend to publish; ML-DSA-87 first,
+             Ed25519 last, both checked before anything is written)
     5. Upload the signed dist/*.json files to egerena.com/apps/
     6. Upload platform binaries (EGMd.zip, EGMdM.zip, etc.)
 
