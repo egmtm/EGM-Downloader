@@ -219,6 +219,27 @@ find "$SITE" -type d -name "tests" -exec rm -rf {} + 2>/dev/null || true
 echo "   ✓ Python bundle stripped"
 echo ""
 
+# ── The bundled Python must check ML-DSA-87 ───────────────────────────────────
+# The app requires an ML-DSA-87 signature on its update feed, and a Python whose cryptography cannot
+# check one refuses every feed. So the Python just packed verifies the real linux feed kept in
+# tests/signed_feeds with the real key, under this app's label, or the build stops here.
+echo "🔏 Checking ML-DSA-87 in the bundled Python..."
+"$PYTHON_DIR/bin/python3" -I -B - "$REPO_ROOT/keys/egm_manifest_mldsa87_public.pem" \
+        "$REPO_ROOT/tests/signed_feeds/egmlinux-update.signed.json" <<'PYEOF' || { echo "   ✗ the bundled Python cannot check ML-DSA-87: the app would refuse every update feed"; exit 1; }
+import base64, json, sys
+from cryptography.hazmat.primitives.asymmetric import mldsa
+from cryptography.hazmat.primitives.serialization import load_pem_public_key
+key = load_pem_public_key(open(sys.argv[1], "rb").read())
+if not isinstance(key, mldsa.MLDSA87PublicKey):
+    sys.exit("   ✗ the key file is not an ML-DSA-87 key")
+data = json.load(open(sys.argv[2], encoding="utf-8"))
+payload = json.dumps({k: v for k, v in data.items() if not k.startswith("signature")},
+                     sort_keys=True, separators=(",", ":")).encode("utf-8")
+key.verify(base64.b64decode(data["signature_mldsa87"], validate=True), payload, b"egm-feed:linux")
+print("   ✓ ML-DSA-87 verifies in the bundled Python")
+PYEOF
+echo ""
+
 # ── Build Electron AppImage, .deb and .rpm ────────────────────────────────────
 # One electron-builder run packs the app once and makes the three files from that one folder,
 # so the AppImage, the .deb and the .rpm hold the same app.

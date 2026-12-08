@@ -1,8 +1,8 @@
 """What the app does with update information and downloads it receives, on all three backends.
 
-* The app's own update feed: only a feed signed with the app's key is used. The tests sign feeds
-  with a throwaway key made here and put its public half in place of the app's key, so the real
-  _verify_manifest runs (the other update tests replace it with a stub).
+* The app's own update feed: only a feed signed with both of the app's keys is used. The tests sign
+  feeds with throwaway keys made here and put their public halves in place of the app's keys, so the
+  real _verify_manifest and _verify_manifest_mldsa87 run (the other update tests replace them with stubs).
 * The Windows update download (/api/download-update): a wrong checksum, a download that
   is cut short and a foreign address all fail with nothing left behind. The cut short download
   comes from a loopback server started here.
@@ -77,16 +77,20 @@ def _client_post(mod, path, body):
 
 @pytest.fixture
 def signing(backend, monkeypatch):
-    """A throwaway key pair; the backend trusts its public half for the length of one test."""
+    """Throwaway key pairs, Ed25519 and ML-DSA-87; the backend trusts their public halves for the length
+    of one test. Signed as the release does: ML-DSA-87 first under the backend's own label, Ed25519 last."""
+    from cryptography.hazmat.primitives.asymmetric import mldsa
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
-    key = Ed25519PrivateKey.generate()
-    pem = key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
-    monkeypatch.setattr(backend, "_MANIFEST_PUBLIC_KEY_PEM", pem)
+    key, ml = Ed25519PrivateKey.generate(), mldsa.MLDSA87PrivateKey.generate()
+    for name, k in (("_MANIFEST_PUBLIC_KEY_PEM", key), ("_MANIFEST_MLDSA87_PUBLIC_KEY_PEM", ml)):
+        monkeypatch.setattr(backend, name, k.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
 
     def sign(feed, with_key=None):
-        payload = json.dumps(feed, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        sig = (with_key or key).sign(payload)
+        canon = lambda d: json.dumps(d, sort_keys=True, separators=(",", ":")).encode("utf-8")  # noqa: E731
+        feed = dict(feed, signature_mldsa87=base64.b64encode(
+            ml.sign(canon(feed), backend._MANIFEST_MLDSA87_LABEL)).decode("ascii"))
+        sig = (with_key or key).sign(canon(feed))
         return dict(feed, signature=base64.b64encode(sig).decode("ascii"))
     return sign
 

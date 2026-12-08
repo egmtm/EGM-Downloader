@@ -109,3 +109,67 @@ def test_a_changed_copy_is_refused(name):
     without = {k: v for k, v in data.items() if k != "signature_mldsa87"}
     assert _verifies(without, LABELS[name]) is False
     assert mod._old_app_check(without, mod.TRUSTED_ED25519_PEM) is False
+
+
+# ── The check 1.5.6.1 and later run, with the keys they embed (nothing replaced) ─────────────────────
+
+APP_OF = {"egm-version.json": "app.py", "egmac-update.json": "mac/app.py", "egmlinux-update.json": "linux/app.py"}
+
+
+@pytest.fixture(scope="module", params=sorted(APP_OF.items()))
+def own(request, tmp_path_factory):
+    """Each checker with its own feed. The portable feed has no checker: the portable app does not update."""
+    name, rel = request.param
+    if rel == "app.py":
+        return name, request.getfixturevalue("app_module")
+    home = str(tmp_path_factory.mktemp("home"))
+    mp = pytest.MonkeyPatch()
+    for var in ("HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
+        mp.setenv(var, home)
+    try:
+        spec = importlib.util.spec_from_file_location("egm_known_answer_" + rel.split("/")[0], ROOT / rel)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    finally:
+        mp.undo()
+    return name, mod
+
+
+def test_each_app_accepts_its_own_real_feed_with_both_signatures(own):
+    name, app = own
+    data = _feed(name)
+    assert app._verify_manifest(data) is True
+    assert app._verify_manifest_mldsa87(data) is True
+
+
+def test_each_app_refuses_the_other_real_feeds_on_the_ml_dsa_signature(own):
+    name, app = own
+    for other in sorted(LABELS):
+        if other != name:
+            assert app._verify_manifest_mldsa87(_feed(other)) is False, other
+
+
+def test_each_app_refuses_its_own_real_feed_changed(own):
+    name, app = own
+    data = _feed(name)
+    assert app._verify_manifest_mldsa87(dict(data, signature_mldsa87=_flip(data["signature_mldsa87"]))) is False
+    assert app._verify_manifest_mldsa87(dict(data, build=data["build"] + 1)) is False
+    assert app._verify_manifest_mldsa87({k: v for k, v in data.items() if k != "signature_mldsa87"}) is False
+
+
+def test_each_apps_update_check_offers_its_own_real_feed(own, monkeypatch):
+    import io
+
+    class _Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+    name, app = own
+    body = (FEEDS / name.replace(".json", ".signed.json")).read_bytes()
+    monkeypatch.setattr(app, "PORTABLE_MODE", False, raising=False)
+    monkeypatch.setattr(app, "APP_BUILD", 179)
+    monkeypatch.setattr(app, "_safe_urlopen", lambda req, t: _Resp(body))
+    d = app.app.test_client().get("/api/check-app-update", headers={"X-EGM-Token": app._API_TOKEN}).get_json()
+    assert d.get("up_to_date") is False and d.get("latest_build") == 180, d
