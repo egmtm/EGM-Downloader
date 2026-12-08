@@ -497,3 +497,30 @@ def test_the_build_check_passes_on_the_real_app_py_and_stops_on_a_wrong_key_or_l
         bad_file = tmp_path / f"{what}.py"
         bad_file.write_text(text, encoding="utf-8")
         assert _run(program, bad_file).returncode != 0, what
+
+
+# A stand in for the key the build check makes for itself: its verify does what the case says.
+_OWN_KEY_STAND_IN = """
+from cryptography.exceptions import InvalidSignature as _Invalid
+from cryptography.hazmat.primitives.asymmetric import mldsa as _mldsa
+class _Public:
+    def verify(self, signature, message, context=None):
+        {verify}
+class _Private:
+    def sign(self, message, context=None):
+        return b"signature"
+    def public_key(self):
+        return _Public()
+_mldsa.MLDSA87PrivateKey.generate = classmethod(lambda cls: _Private())
+"""
+
+
+@pytest.mark.parametrize("rel,arg,app_rel,label", BUILDS)
+@pytest.mark.parametrize("verify,says", [("raise _Invalid()", "InvalidSignature"),
+                                         ("pass", "accepted a signature over another message")])
+def test_the_build_check_stops_when_its_own_sign_and_verify_does_not_hold(rel, arg, app_rel, label, verify, says):
+    """The key and label loading alone is not the proof: the packed Python has to sign and verify, and has to
+    refuse a signature over another message. With a library that verifies nothing, or anything, the build stops."""
+    program = _OWN_KEY_STAND_IN.format(verify=verify) + _build_check(rel)[3]
+    r = _run(program, ROOT / app_rel)
+    assert r.returncode != 0 and says in r.stderr, (r.stdout, r.stderr)
