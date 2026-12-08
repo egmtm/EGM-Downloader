@@ -333,6 +333,41 @@ def test_the_scripts_copy_of_todays_check_is_word_for_word_the_apps():
     assert without_imports(bodies["mac/app.py"]) == without_imports(script)
 
 
+# The installed apps keep the check they were released with. When the apps' own check changes, the test above
+# changes with it; the two below must not, so the script's copy stays the rule of the apps already installed.
+# The SHA-256 is of the copy's lines below its docstring, joined by "\n": _verify_manifest as app.py and
+# linux/app.py have it at the tag. Every release that checks feeds (v0.99.12 and later, all three apps) has
+# these lines; only the import lines were written on other lines before v1.5.3.2 and in mac/app.py.
+RELEASED_CHECK_TAG = "v1.5.6.0"
+RELEASED_CHECK_SHA256 = "54b46f50a5eef8d9ef75de39d0a5025ae79a12753836710b114f0d593fb35a83"
+
+
+def _without_imports(lines):
+    return [line for line in lines if not re.match(r"\s*(import |from )", line)]
+
+
+def test_the_scripts_copy_is_the_check_as_released_whatever_the_apps_check_today():
+    script = _body_after_docstring(SCRIPT.read_text(encoding="utf-8"), "_old_app_check")
+    assert hashlib.sha256("\n".join(script).encode("utf-8")).hexdigest() == RELEASED_CHECK_SHA256
+
+
+def test_the_three_apps_at_the_release_tag_hold_the_check_the_script_copies():
+    """Where the SHA-256 above comes from: the apps as released, read from the tag and not from this tree."""
+    if shutil.which("git") is None:
+        pytest.skip("git is not installed")
+    script = _body_after_docstring(SCRIPT.read_text(encoding="utf-8"), "_old_app_check")
+    bodies = {}
+    for rel in APP_FILES:
+        shown = subprocess.run(["git", "-C", str(ROOT), "show", f"{RELEASED_CHECK_TAG}:{rel}"],
+                               capture_output=True, text=True, encoding="utf-8")
+        if shown.returncode != 0:
+            pytest.skip(f"the {RELEASED_CHECK_TAG} tag is not in this clone")
+        bodies[rel] = _body_after_docstring(shown.stdout, "_verify_manifest")
+    assert bodies["app.py"] == script
+    assert bodies["linux/app.py"] == script
+    assert _without_imports(bodies["mac/app.py"]) == _without_imports(script)
+
+
 def test_the_four_labels_are_distinct_and_name_the_four_published_feeds():
     mod = _load()
     assert set(mod.LABELS) == {"egm-version.json", "egm-portable-version.json", "egmac-update.json",
