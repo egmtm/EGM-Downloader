@@ -313,6 +313,14 @@ def test_the_ml_dsa_pin_and_the_public_key_file_in_the_repository_agree():
     assert isinstance(load_pem_public_key(public_file.read_bytes()), mldsa.MLDSA87PublicKey)
 
 
+def test_the_ml_dsa_key_is_made_so_the_pin_is_set_and_the_key_file_is_there():
+    """The test above still allows a script with no pin beside a repository with no key file, as things stood
+    before the key was made. The key exists now, so taking both away again must not pass."""
+    mod = _load()
+    assert re.fullmatch(r"[0-9a-f]{64}", mod.TRUSTED_MLDSA87_PEM_SHA256 or ""), "the ML-DSA-87 pin is not set"
+    assert (ROOT / "keys" / "egm_manifest_mldsa87_public.pem").is_file()
+
+
 def _body_after_docstring(src, name):
     lines = re.search(rf"^def {name}\(.*?(?=^\S)", src, re.S | re.M).group(0).splitlines()
     start = next(i for i, line in enumerate(lines) if line.strip() == "try:")
