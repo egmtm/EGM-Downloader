@@ -443,6 +443,28 @@ def test_on_mac_a_download_link_on_egerena_com_is_passed_on_and_none_stays_none(
     assert d["download"] == "" and events == []            # no link, so the dialog shows no Open Page button
 
 
+@pytest.mark.parametrize("url", [u for u in FOREIGN if u])
+def test_on_windows_the_old_style_download_link_is_held_to_egerena_com(backend, monkeypatch, events, url):
+    """Windows downloads its update itself, but its update dialog has the same Open Page button for `download`."""
+    if backend._rel != "app.py":
+        pytest.skip("the Mac route is held above, and Linux hands on no download link")
+    good = "https://egerena.com/apps/EGMd.zip"
+    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": good, "download": url})
+    assert (d["zip_url"], d["download"]) == (good, "https://egerena.com/apps/egm.html"), d
+    assert events == ["Update link outside egerena.com — download page used instead"]
+
+
+def test_on_windows_a_download_link_on_egerena_com_is_passed_on_and_none_stays_none(backend, monkeypatch, events):
+    if backend._rel != "app.py":
+        pytest.skip("the Mac route is held above, and Linux hands on no download link")
+    good = "https://egerena.com/apps/EGMd.zip"
+    page = "https://egerena.com/apps/egm.html"
+    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": good, "download": page})
+    assert d["download"] == page
+    d = _link_check(backend, monkeypatch, {"version": "9", "build": 999, "downloadUrl": good})
+    assert d["download"] == "" and events == []
+
+
 # ── The builds (Mac and Linux run the Python they pack) ──────────────────────────────────────────────
 
 def _build_check(rel):
