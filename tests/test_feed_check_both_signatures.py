@@ -392,25 +392,51 @@ def _build_check(rel):
     src = (ROOT / rel).read_text(encoding="utf-8")
     start = src.index("# ── The bundled Python must check ML-DSA-87")
     begin = src.index("\n", src.index("<<'PYEOF'", start)) + 1      # the program starts on the next line
-    return src, start, src[begin:src.index("\nPYEOF\n", start)]
+    end = src.index("\nPYEOF\n", start)
+    return src, start, src[start:begin], src[begin:end]
 
 
-@pytest.mark.parametrize("rel,feed,label", [("mac/BUILD.sh", "egmac-update", b"egm-feed:mac"),
-                                            ("linux/BUILD.sh", "egmlinux-update", b"egm-feed:linux")])
-def test_the_build_checks_ml_dsa_87_in_the_python_it_packs_and_stops_if_it_cannot(rel, feed, label, tmp_path):
+BUILDS = [("mac/BUILD.sh", "$MAC_DIR/app.py", "mac/app.py", b"egm-feed:mac"),
+          ("linux/BUILD.sh", "$LINUX_DIR/app.py", "linux/app.py", b"egm-feed:linux")]
+
+
+def _run(program, app_file):
     import subprocess
-    src, start, program = _build_check(rel)
+    return subprocess.run([sys.executable, "-I", "-B", "-", str(app_file)], input=program, text=True,
+                          capture_output=True)
+
+
+@pytest.mark.parametrize("rel,arg,app_rel,label", BUILDS)
+def test_the_build_check_sits_after_the_strip_and_reads_only_the_apps_own_app_py(rel, arg, app_rel, label):
+    """The Mac source zip carries app.py but no keys/ and no tests/: the check must need nothing else."""
+    src, start, shell, program = _build_check(rel)
     assert src.index('echo "   ✓ Python bundle stripped"') < start < src.index("# ── Build Electron")
-    shell = src[start:src.index("<<'PYEOF'", start)]
-    assert '"$PYTHON_DIR/bin/python3" -I -B -' in shell and "exit 1; }" in src[start:src.index("PYEOF", start) + 200]
-    assert label.decode() in program
-    key = ROOT / "keys" / "egm_manifest_mldsa87_public.pem"
-    real = ROOT / "tests" / "signed_feeds" / f"{feed}.signed.json"
-    ok = subprocess.run([sys.executable, "-I", "-B", "-", str(key), str(real)], input=program, text=True,
-                        capture_output=True)
-    assert ok.returncode == 0 and "✓ ML-DSA-87 verifies" in ok.stdout, ok.stderr
-    changed = tmp_path / "changed.json"
-    changed.write_text(json.dumps(dict(json.loads(real.read_bytes()), build=181)), encoding="utf-8")
-    bad = subprocess.run([sys.executable, "-I", "-B", "-", str(key), str(changed)], input=program, text=True,
-                         capture_output=True)
-    assert bad.returncode != 0
+    assert f'"$PYTHON_DIR/bin/python3" -I -B - "{arg}"' in shell and shell.rstrip().endswith("exit 1; }")
+    block = src[start:src.index("\nPYEOF\n", start)]
+    for outside in ("keys/", "tests/", "signed_feeds", "REPO_ROOT"):
+        assert outside not in block, outside
+    assert f'label != b"{label.decode()}"' in program
+
+
+@pytest.mark.parametrize("rel,arg,app_rel,label", BUILDS)
+def test_the_build_check_passes_on_the_real_app_py_and_stops_on_a_wrong_key_or_label(rel, arg, app_rel, label,
+                                                                                    tmp_path):
+    program = _build_check(rel)[3]
+    ok = _run(program, ROOT / app_rel)
+    assert ok.returncode == 0 and "✓ ML-DSA-87 works in the bundled Python" in ok.stdout, ok.stderr
+    app_src = (ROOT / app_rel).read_text(encoding="utf-8")
+    pem_start = app_src.index("_MANIFEST_MLDSA87_PUBLIC_KEY_PEM = (")
+    pem_end = app_src.index(")\n", pem_start) + 2
+    ed_pem = ("_MANIFEST_MLDSA87_PUBLIC_KEY_PEM = (\n" + "".join(f'    b"{line}\\n"\n' for line in
+              ED25519_PEM_AS_RELEASED.decode().splitlines()) + ")\n")
+    wrong = {
+        "an Ed25519 key": app_src[:pem_start] + ed_pem + app_src[pem_end:],
+        "another label": app_src.replace(f'_MANIFEST_MLDSA87_LABEL = b"{label.decode()}"',
+                                         '_MANIFEST_MLDSA87_LABEL = b"egm-feed:windows"'),
+        "no key": app_src.replace("_MANIFEST_MLDSA87_PUBLIC_KEY_PEM = (", "_SOMETHING_ELSE = ("),
+    }
+    for what, text in wrong.items():
+        assert text != app_src, what
+        bad_file = tmp_path / f"{what}.py"
+        bad_file.write_text(text, encoding="utf-8")
+        assert _run(program, bad_file).returncode != 0, what
