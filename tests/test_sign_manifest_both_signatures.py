@@ -217,6 +217,15 @@ def test_an_ed25519_key_the_apps_do_not_trust_writes_nothing(kit, tmp_path):
     _refused(kit, ed=_save(Ed25519PrivateKey.generate(), tmp_path / "other_ed.pem"))
 
 
+def test_an_untrusted_ed25519_key_is_refused_by_name_before_the_ml_dsa_key_is_asked(kit, tmp_path, monkeypatch,
+                                                                                    capsys):
+    asked = []
+    monkeypatch.setattr(kit.mod.getpass, "getpass", lambda prompt, *a, **k: asked.append(prompt) or "pw")
+    _refused(kit, ed=_save(Ed25519PrivateKey.generate(), tmp_path / "other_ed.pem"))
+    assert "is not the key the apps trust" in capsys.readouterr().out
+    assert asked == ["Passphrase for other_ed.pem: "]
+
+
 def test_an_ml_dsa_key_that_is_not_the_pinned_one_writes_nothing(kit, tmp_path):
     _refused(kit, ml=_save(mldsa.MLDSA87PrivateKey.generate(), tmp_path / "other_ml.pem"))
 
