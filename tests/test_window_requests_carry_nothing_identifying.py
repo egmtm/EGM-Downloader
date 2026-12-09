@@ -149,7 +149,7 @@ def test_no_template_turns_the_lookups_back_on():
 
 # ── User agent ────────────────────────────────────────────────────────────────────────────────
 
-CHROME = "Chrome/160.0.8195.11 Safari/537.36"    # what Electron 46.0.0-beta.1 writes
+CHROME = "Chrome/160.0.8195.11 Safari/537.36"    # what Electron 46.0.0-beta.2 writes
 STOCK_CHROME = "Chrome/160.0.0.0 Safari/537.36"   # what Chrome itself sends (major version only)
 WEBKIT = "AppleWebKit/537.36 (KHTML, like Gecko)"
 PLATFORMS = {
