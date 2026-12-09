@@ -61,9 +61,9 @@ def test_the_notices_file_has_one_kind_of_line_end():
 @pytest.mark.parametrize("marker", [
     "bgutil-ytdlp-pot-provider",
     "GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007",
-    "libcurl-impersonate", "curl_cffi 0.17.0",
+    "libcurl-impersonate", "curl_cffi 0.17.1",
     "curl 8.23.0", "BoringSSL", "nghttp2 1.63.0", "ngtcp2 1.20.0", "nghttp3 1.15.0", "brotli 1.2.1",
-    "zstd 1.5.7", "zlib 1.3.1", "c-ares 1.34.9", "libidn2 2.3.7",
+    "zstd 1.6.0", "zlib 1.4", "c-ares 1.34.9", "libidn2 2.3.7",
     "certifi", "Mozilla Public License Version 2.0",
     "yt-dlp-ejs", "meriyah 7.4.2", "astring 1.9.0", "ISC License",
     # the copyright lines and the revision filled from the upstream files (the six gaps of the session 6 report)
