@@ -53,6 +53,7 @@ def _check(app, monkeypatch, current, feed):
     monkeypatch.setattr(app, "APP_BUILD", current[1])
     monkeypatch.setattr(app, "PORTABLE_MODE", False, raising=False)
     monkeypatch.setattr(app, "_verify_manifest", lambda d: True)
+    monkeypatch.setattr(app, "_verify_manifest_mldsa87", lambda d: True)
     monkeypatch.setattr(app, "_safe_urlopen", lambda req, t: _Resp(json.dumps(feed).encode()))
     return app.app.test_client().get("/api/check-app-update",
                                      headers={"X-EGM-Token": app._API_TOKEN}).get_json()

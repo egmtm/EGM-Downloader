@@ -105,6 +105,100 @@ def _verify_manifest(data: dict) -> bool:
     except Exception:
         return False
 
+# The ML-DSA-87 key (keys/egm_manifest_mldsa87_public.pem), and the label this app's feed is signed
+# under. Both signatures are required; the list is fixed here, never read from the feed.
+_MANIFEST_MLDSA87_PUBLIC_KEY_PEM = (
+    b"-----BEGIN PUBLIC KEY-----\n"
+    b"MIIKMjALBglghkgBZQMEAxMDggohANmtbIpYriCSRGRCdCb3ZrezqKvFcuC8yO67\n"
+    b"EgfERqdReVaRTtuoSUkMMN/0SW+mlVakrCYuu0clX+ebN16h/JFg8T0SOLWH8JfQ\n"
+    b"3SfxoNYknEKnm7RFXTR9FyUu7mPFGbzR/oCooo5jEHhV5pW2jeKfHiO0rLGJ7GG1\n"
+    b"rWRoHoj0b/xjUp15tB5++Us+GrI4QFXeMpfjmxuR/5PKnKZz9DgS0pRzLgF4Sp4b\n"
+    b"Okj7ghhXaN8qaPUtaF/MuSYWQZrRNa41JzyHZ+0OpFdyB4uW8Mp8DDz2wsuqCpnu\n"
+    b"xiJmZ4oQFXRjAc0200zA2khBhaVQtJ7IMXxjnS4rw4RMDnsIzfUPMSlctVbX7F0S\n"
+    b"snBFXzQO2ZBlzMIVPmMVe7JIRYn5ECJosBVGFLtNA65wfCugAHr8QH3gazqr9TRU\n"
+    b"K6ppXB8+dxadunUHuyQ0l9hYyLk5cue1QMTHT7i7aZZ+MuBqV1LssV4IB1qYriWS\n"
+    b"5/nSHZg2aFmDRJEHkePmJrZp6zltOM2DoGIvLQIS1RtYbBAj5AXjtAEyc8daJgmM\n"
+    b"9sSxk4G12+akx/vh/CEfRVu3xgAOS9OTFh/hnYIpusM6rKND/f0uMdzG14JDsRgx\n"
+    b"NqoNMzBhgFIEPjDmKJxeNnLkqcIetdn8bJW3Sug2oefSJxNzIGCjW0iDls2Mjz8k\n"
+    b"iOH3J/oxdwH+PLp5z8FI7QijIwouCtwZmm/q52FJaoSNnL/olj0pOyr+CITnyveH\n"
+    b"hcc+U8Wg6XgEOfP2QyT0YMe9LBQYv5aexEzDUroM7mgaEldQBnJdn8PTZo0JoD4/\n"
+    b"2Jy7HLcbI6p4VEcCC8fQj/lx4rWivJopUv+doVcxyKrI25w3Hkb0ZhwgcVeZBVWl\n"
+    b"iOOgm+eBej26cX4r9XhDs4sl1yvtlcWSr8MfopiK7iX3DhTWNBIdasO/ewck0bI4\n"
+    b"q3ZjhNPQ4QVJC5FCMbI9NsZj33Lm1AyoipE07GBDDgwUEgN+UdDn50D/cRqE103H\n"
+    b"87cTJ1nNmMUMsryOdx+Hasyhji3rARUGxHIsCgMLpg63IUmNKPXWAbJRMBpmQPWi\n"
+    b"3X3jCS11NsciVOhlKrQiMYzmXqI+uTr1nMOD7kI02CNjpuXCRkIgl4WQHb0iDn6a\n"
+    b"glxYk0d5zlCEMRp82/5xSxa7SJ/m9tJ3lBQZ81tOAePnCMIVGAJNlUMxDIp06+Cw\n"
+    b"sapRO7MncYb3qi5WSmloXP9H5yQO58Dc9AJR/TmxaVnOJOj+a25+YmFohmgUyz5k\n"
+    b"o9S6G+CuGAC8i17LmkTG61Wb9TzfUgnN0NPZOcmzpNligc/2wwP5SDpihuI0L6bd\n"
+    b"mZedK6lttMpdPztBbxN/HcBzAMBLCAikdsyLZ+l3KV20KECDIiQJD9wIe4k7OT4E\n"
+    b"ys7mcZrTcEc6ULvuX/NvoUYDrPvwJQHCcQ7irEwpHa2pnuPVPz6jiLsZngfuclR0\n"
+    b"5eZ0gAos37RPBCpEH0tmAtTygf567EP7fZaN2QvOP6IuVKPtH77qmXxHNVfCWocH\n"
+    b"qrEZpzhKjGjSRwmFj9o4pboXJmQBhy0ZJUg2/VIIKqBrGvjA0MR93FOCqKUCg4nS\n"
+    b"IlvplP32AJOpG0tqFGBsqS1EBX1IAbv3lWWEI7EKaztV7QY8uRpRL5sGcYLUHWtU\n"
+    b"pbhFB+NeHRirhKYNmJsikxv7YdQo57WLWi57EU8xr0yJLtVtZtTY0Nv4KenMyMr+\n"
+    b"b+SKsXzA3jn3xCDksEGKL9iBbvK+4R3gRN8/e/vBNmdU6uw6Nxl9zNs8mF7NHjVX\n"
+    b"b+W5OlgDjH1gsEmZwXiJcCTpLn1/9TTyh8PW0BgjExbvH9NIG/iptA3fqH38Hd+8\n"
+    b"1pPL9iCX4lIcA1DnepfNf2UJ3GH/NADb5FAbKwPrbIcJSlSJwNcyxJBT5HPIDEBp\n"
+    b"bLaUPuQp+gTAOzGNEVy456cTTwZV3YIPfRn3wocykuuYX6uDEv7PTfZfPEbPPT7J\n"
+    b"p6BCwIMVvLBd4tks7LcehJmub/VDmIx3XSLvOL/K+W7p6xXq+nKd7U+Hj6Ul9IAi\n"
+    b"CmGc9Tmfy4T4m9tAY1o1ZD/LoW47HDEkFOeX9AdAyJQYtFF+W6yircKn5QxNznTN\n"
+    b"HZRRjn9djZdaGjKGFmpV1uGxJ9vtsXS8YWR1NWA6Smr8WmQw44h1+PqixZn5KfKf\n"
+    b"xeW4lEA8MPQMemYne8iRbowh3ElsmSZFEzK3Hnb3jwu74/LHN05IqrzTrTOrybwx\n"
+    b"VLoeHWtcf9faNJuR/j/LyZdpFsVkHvyMAYQWvRAA99E1+/Ze7axV5ZipbtCbjf0H\n"
+    b"1LxslJCTvN4vxTeG6zn4bA0TjVwte5j5WHCKoW0/ZU//O6yCZ5+R+9RaOwHJSj2t\n"
+    b"AQbb7/tYzrYp6El4EyufK0Ml7nJQppb1eepiRc76pOlG9E1yHtxhkfqDWTxrtgmL\n"
+    b"F8UQcAhlBo2Wl4y4+Op0O9AoJuYKbsd0L81ns4zOeR0/raLG2rb4ZGAcRJQFOTGt\n"
+    b"injClj3f5qekblIqA5wUdGgwwuzzcgrf74+kGDxPaRcrKlimZxAJAz1+JlCS8MPj\n"
+    b"Hx+tAHARYzPCzxQbBcYfFEjNBJdl7PzF19k83aTEetepwWOe2HXmDc7AOZBgK0+y\n"
+    b"GDLKlQqTPeEpzFIdeoOuJIntuE/N65X/TYB4CJ+VsjXdglOYrfcV02SEUhmG3rEz\n"
+    b"BSj20pS/JtcOU11m9fA7e/LY1TFNFh6eu0YcZlyII9W8h9M8J+eb4k6kHi5qczfO\n"
+    b"gFeLEvnjHE1nz1+blUcBKTt++pci/8K61r1RZeUC7WBcqBL5IcTQB0sapbFbCb04\n"
+    b"5oY5+khPp9hB5QApQ+aASIDFWy4iNnAqkbXx5A+8IGEOrnldVcNeswfl6RSAjLeI\n"
+    b"fboaw5ypa71O5asEJPb97OWq3YoDbz06McioGvyApFpfbGK7ZpJfXCxjAHeK+3qd\n"
+    b"3MD6V/O5B8H856/EIyG15zxyWbHCVeDvcdjmZTvvPzGvF6TcDMjAcscHt2sc0mgn\n"
+    b"h+UVecmIkX5qOjnVABIfQckKwww0WvoYX1ZNuVV5pKx/EBRNgfA0Z0SAcGm8ztGO\n"
+    b"uP2AuvNom8z2V9zBHrGgGq5nqG/6SRHCygWAHrxws4GTen9as6ltMBPu9sxdxjRc\n"
+    b"mLUVUjQMXjd9ul2uUWs3HCAztvLnHStEyT5Renn0/U3WeCeXorQf3foNsld4117V\n"
+    b"HxBCHpEWYQf0mpRsO9hXojM23iOt4m742P1lOlKDTFQp6jsH9VfyOxJ/27S/XFMF\n"
+    b"gk0UsEwJMNqF1/NJBd+KHqWQy2sEOmPdlYZq+v5CjKwXyBgzV4fQbZR5rTegC4if\n"
+    b"+1qdvkdJVvAiul5rV07BVTXS7LTBfvyBpWZ35CyD0kg8ICunO54mOhTnRODUj8mE\n"
+    b"SEwR2IRFOH6b4rwJRRc/N35At681AaEgoNtBDoeCKwVusRraDcUusI+PppSFSbgP\n"
+    b"gSoGxxR2r6QPEwZz2qKAqCtuVIGyhA==\n"
+    b"-----END PUBLIC KEY-----\n"
+)
+_MANIFEST_MLDSA87_LABEL = b"egm-feed:linux"
+_MLDSA87_SIGNATURE_BYTES = 4627
+
+def _verify_manifest_mldsa87(data: dict) -> bool:
+    """Verify the ML-DSA-87 signature on an update manifest, required beside the ed25519 one.
+    It covers the manifest without every field whose name starts with "signature", under this
+    app's own label. Returns True only if it is present and valid. A build whose cryptography
+    cannot check ML-DSA-87 refuses every manifest and logs why."""
+    try:
+        from cryptography.hazmat.primitives.asymmetric import mldsa
+        from cryptography.hazmat.primitives.serialization import load_pem_public_key
+        pub_key = load_pem_public_key(_MANIFEST_MLDSA87_PUBLIC_KEY_PEM)
+        if not isinstance(pub_key, mldsa.MLDSA87PublicKey):
+            raise TypeError("the embedded key is not an ML-DSA-87 key")
+    except Exception as e:
+        _sec_event(f"ML-DSA-87 cannot be checked in this build ({type(e).__name__}) — update check aborted")
+        return False
+    try:
+        import base64
+        import json as _json
+        sig_b64 = data.get("signature_mldsa87")
+        if not isinstance(sig_b64, str):
+            return False
+        sig = base64.b64decode(sig_b64, validate=True)
+        if len(sig) != _MLDSA87_SIGNATURE_BYTES:
+            return False
+        payload_dict = {k: v for k, v in data.items() if not k.startswith("signature")}
+        payload = _json.dumps(payload_dict, sort_keys=True, separators=(',', ':')).encode('utf-8')
+        pub_key.verify(sig, payload, _MANIFEST_MLDSA87_LABEL)
+        return True
+    except Exception:
+        return False
+
 def _is_allowed_host(url):
     """Return True if the URL\'s hostname is in the outbound whitelist."""
     try:
@@ -266,8 +360,8 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 FFMPEG_DIR    = DATA_DIR / "ffmpeg_bin"
 
 # ── App version ───────────────────────────────────────────────────────────────
-APP_VERSION           = "1.5.6.0"
-APP_BUILD             = 180
+APP_VERSION           = "1.5.7.0"
+APP_BUILD             = 181
 APP_UPDATE_URL = "https://egerena.com/apps/egmlinux-update.json"
 
 # Settings and cookies: writable user data under DATA_DIR
@@ -3658,16 +3752,30 @@ def check_app_update():
             headers={"User-Agent": "EGM-Downloader"})
         with _safe_urlopen(req, HTTP_TIMEOUT_SHORT) as r:
             data = json.loads(r.read().decode())
-        # Verify manifest signature before trusting any content
-        if not _verify_manifest(data):
+        # Verify manifest signature before trusting any content. Parsed once: every value used
+        # below comes from this same object, and both signatures must hold on it.
+        if not isinstance(data, dict) or not _verify_manifest(data):
             _sec_event("Manifest signature INVALID or MISSING — update check aborted")
             return jsonify({"error": "Manifest verification failed"}), 502
+        if not _verify_manifest_mldsa87(data):
+            _sec_event("Manifest ML-DSA-87 signature INVALID or MISSING — update check aborted")
+            return jsonify({"error": "Manifest verification failed"}), 502
         latest_ver   = str(data.get("version", "")).strip()
+        # The page shows this text in the update window: only ASCII digits and dots, two to five
+        # numbers, as every release has had; anything else refuses the whole feed.
+        if not _re.fullmatch(r"[0-9]+(\.[0-9]+){1,4}", latest_ver):
+            _sec_event("Manifest version is not digits and dots — update check aborted")
+            return jsonify({"error": "Manifest verification failed"}), 502
         latest_build = int(data.get("build", 0))
         notes        = data.get("_version_notes", data.get("notes", []))
         if isinstance(notes, list): notes = "\n".join(notes)
         else: notes = str(notes).strip()
         download_url = str(data.get("downloadUrl", "https://egerena.com/apps/egml.html")).strip()
+        # The page opens this link in the browser: only a link on egerena.com is passed on, and
+        # any other gives way to the download page.
+        if not download_url.startswith("https://egerena.com/"):
+            _sec_event("Update link outside egerena.com — download page used instead")
+            download_url = "https://egerena.com/apps/egml.html"
         # Decided by build number alone: builds rise with every release, so an older signed
         # feed served again (lower build) is never an update, and a rebuild of the same
         # version (higher build) still is. A missing build reads as 0: not an update.

@@ -39,23 +39,23 @@ Source:    the app carries the plugin's Python source unchanged, in the bundled 
            source distribution: https://pypi.org/project/bgutil-ytdlp-pot-provider/2.0.2/
 
 ==============================================================================
-2. libcurl-impersonate, as bundled by curl_cffi 0.17.0
+2. libcurl-impersonate, as bundled by curl_cffi 0.17.1
 ==============================================================================
 
-curl_cffi 0.17.0 (MIT licence, in its .dist-info folder) contains libcurl-impersonate, built from
-the libcurl-impersonate 2.3.1 release (the version curl_cffi names in scripts/build.py of its source
+curl_cffi 0.17.1 (MIT licence, in its .dist-info folder) contains libcurl-impersonate, built from
+the libcurl-impersonate 2.4.2 release (the version curl_cffi names in scripts/build.py of its source
 distribution). On Windows it is curl_cffi.libs/libcurl-impersonate-<hash>.dll; on macOS and Linux
 it is linked into curl_cffi/_wrapper.abi3.so. The versions below are the ones the shipped libraries
-report. Source: https://github.com/lexiforest/curl-impersonate (release v2.3.1) and the projects
+report. Source: https://github.com/lexiforest/curl-impersonate (release v2.4.2) and the projects
 named in each section.
 
 ------------------------------------------------------------------------------
 2.1 curl-impersonate (the changes to curl and BoringSSL that make libcurl-impersonate)
 ------------------------------------------------------------------------------
-Project:   https://github.com/lexiforest/curl-impersonate (release v2.3.1). Its README says it is an
+Project:   https://github.com/lexiforest/curl-impersonate (release v2.4.2). Its README says it is an
            active fork of https://github.com/lwthiker/curl-impersonate; its LICENSE file, copied here
            unchanged, names only the copyright line below.
-Licence:   MIT (the repository's LICENSE file at release v2.3.1):
+Licence:   MIT (the repository's LICENSE file at release v2.4.2):
 
 MIT License
 
@@ -82,7 +82,7 @@ SOFTWARE.
 ------------------------------------------------------------------------------
 2.2 curl 8.23.0 (as "8.23.0-IMPERSONATE")
 ------------------------------------------------------------------------------
-Project:   https://github.com/curl/curl (tag curl-8_23_0, the release libcurl-impersonate 2.3.1 builds)
+Project:   https://github.com/curl/curl (tag curl-8_23_0, the release libcurl-impersonate 2.4.2 builds)
 Licence:   the curl licence (curl's COPYING file at that tag, copied here unchanged, with its
            copyright line):
 
@@ -134,11 +134,14 @@ WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 2.3 BoringSSL
 ------------------------------------------------------------------------------
 Revision:  156c7b75ae9b8c3b3f847acf264f17594c3859fb (the BORINGSSL_COMMIT of the CMakeLists.txt of
-           curl-impersonate v2.3.1, which builds
+           curl-impersonate v2.4.2, which builds
            https://github.com/google/boringssl/archive/156c7b75ae9b8c3b3f847acf264f17594c3859fb.zip
            with its patches/boringssl.patch applied)
 Licence:   Apache License 2.0. BoringSSL's licence file is in part 6.3 (as Chromium reproduces it in
            LICENSES.chromium.html, which Electron ships).
+Also:      libcurl-impersonate 2.4.2 builds its src/webcrypto.cc into the library; that file's header
+           says "Copyright 2026 The BoringSSL Authors" and "SPDX-License-Identifier: Apache-2.0" (the
+           Apache License 2.0, in part 6.3).
 Project:   https://boringssl.googlesource.com/boringssl
 
 ------------------------------------------------------------------------------
@@ -262,11 +265,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ------------------------------------------------------------------------------
-2.8 zstd 1.5.7
+2.8 zstd 1.6.0
 ------------------------------------------------------------------------------
 zstd is offered under the BSD licence below or the GNU General Public License version 2, at the
-recipient's choice. Licence (zstd 1.5.7's own LICENSE file, as the zstandard 0.25.0 source
-distribution carries it):
+recipient's choice. Licence (zstd 1.6.0's own LICENSE file, as its release archive zstd-1.6.0.tar.gz
+carries it):
 
 BSD License
 
@@ -300,9 +303,9 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ------------------------------------------------------------------------------
-2.9 zlib 1.3.1
+2.9 zlib 1.4
 ------------------------------------------------------------------------------
-Copyright: Copyright 1995-2024 Jean-loup Gailly and Mark Adler (as the shipped library records it)
+Copyright: Copyright 1995-2026 Jean-loup Gailly and Mark Adler (as the shipped library records it)
 Licence (the zlib licence; text from Debian's copyright file for zlib 1.3):
 
 This software is provided 'as-is', without any express or implied
@@ -377,7 +380,7 @@ Project:   https://www.gnu.org/software/libidn/#libidn2
 Source:    libidn2 2.3.7 is built into libcurl-impersonate from the GNU release
            https://ftp.gnu.org/gnu/libidn/libidn2-2.3.7.tar.gz (SHA-256
            4c21a791b610b9519b9d0e12b8097bf2f359b12f8dd92647611a929e6bfd7d64) by scripts/build-libidn2.sh
-           of https://github.com/lexiforest/curl-impersonate (tag v2.3.1), the release that curl_cffi's
+           of https://github.com/lexiforest/curl-impersonate (tag v2.4.2), the release that curl_cffi's
            scripts/build.py downloads. curl_cffi's own build scripts: https://github.com/lexiforest/curl_cffi
 
 COPYING.unicode of libidn2 2.3.7:
@@ -513,17 +516,17 @@ Source:    the app carries certifi unchanged, its files in source form, in the b
 4. yt-dlp-ejs
 ==============================================================================
 
-Version:   0.8.0
+Version:   0.9.0
 Licence:   the package's own code is under the Unlicense (its LICENSE file, in its .dist-info folder).
            Its script yt_dlp_ejs/yt/solver/lib.min.js bundles two libraries, whose notices are
-           repeated below (they are also in the comment at the top of that file): meriyah 6.1.4 under
+           repeated below (they are also in the comment at the top of that file): meriyah 7.4.2 under
            the ISC licence and astring 1.9.0 under the MIT licence.
 Project:   https://github.com/yt-dlp/ejs
 Source:    the app carries the package unchanged, in the bundled Python's site-packages. Its source
-           distribution: https://pypi.org/project/yt-dlp-ejs/0.8.0/
+           distribution: https://pypi.org/project/yt-dlp-ejs/0.9.0/
 
 ------------------------------------------------------------------------------
-4.1 meriyah 6.1.4 (ISC licence)
+4.1 meriyah 7.4.2 (ISC licence)
 ------------------------------------------------------------------------------
 Project:   https://github.com/meriyah/meriyah
 
@@ -576,7 +579,7 @@ licence files in its .dist-info folder, and the bundled Python's LICENSE.txt doe
 The macOS and Linux apps install the cryptography release and the Python release that are current when
 they are built; the versions below are the ones of this file's date.
 
-Versions:  OpenSSL 4.1.1: linked statically into the cryptography 51.0.0 wheel, on Windows, macOS and
+Versions:  OpenSSL 4.1.1: linked statically into the cryptography 51.0.1 wheel, on Windows, macOS and
            Linux (the Windows installer installs exactly this wheel).
            OpenSSL 3.5.9: in the bundled Python 3.11.18 (python-build-standalone release 20261026):
            libcrypto-3-x64.dll in the DLLs folder on Windows, built into the Python library on
@@ -1661,7 +1664,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 ------------------------------------------------------------------------------
 6.3 BoringSSL licence file
 ------------------------------------------------------------------------------
-(text: the BoringSSL entry of LICENSES.chromium.html, shipped with Electron 45.6.0)
+(text: the BoringSSL entry of LICENSES.chromium.html, shipped with Electron 45.7.0)
 
                                  Apache License
                            Version 2.0, January 2004

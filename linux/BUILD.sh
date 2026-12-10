@@ -219,6 +219,42 @@ find "$SITE" -type d -name "tests" -exec rm -rf {} + 2>/dev/null || true
 echo "   ✓ Python bundle stripped"
 echo ""
 
+# ── The bundled Python must check ML-DSA-87 ───────────────────────────────────
+# The app requires an ML-DSA-87 signature on its update feed, and a Python whose cryptography cannot
+# check one refuses every feed. So the Python just packed loads the key and label written in this
+# app's own app.py, and signs and verifies with a key of its own under that label, or the build stops
+# here. It reads app.py only, which the source zip carries; CI verifies the real signed feeds.
+echo "🔏 Checking ML-DSA-87 in the bundled Python..."
+"$PYTHON_DIR/bin/python3" -I -B - "$LINUX_DIR/app.py" <<'PYEOF' || { echo "   ✗ the bundled Python cannot check ML-DSA-87: the app would refuse every update feed"; exit 1; }
+import ast, sys
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric import mldsa
+from cryptography.hazmat.primitives.serialization import load_pem_public_key
+names = ("_MANIFEST_MLDSA87_PUBLIC_KEY_PEM", "_MANIFEST_MLDSA87_LABEL")
+found = {}
+for node in ast.parse(open(sys.argv[1], encoding="utf-8").read()).body:
+    if isinstance(node, ast.Assign) and len(node.targets) == 1 and getattr(node.targets[0], "id", None) in names:
+        found[node.targets[0].id] = ast.literal_eval(node.value)
+if sorted(found) != sorted(names):
+    sys.exit("   ✗ app.py does not hold the ML-DSA-87 key and label")
+if not isinstance(load_pem_public_key(found[names[0]]), mldsa.MLDSA87PublicKey):
+    sys.exit("   ✗ the key in app.py is not an ML-DSA-87 key")
+label = found[names[1]]
+if label != b"egm-feed:linux":
+    sys.exit("   ✗ the label in app.py is not this app's")
+own = mldsa.MLDSA87PrivateKey.generate()
+signature = own.sign(b"build check", label)
+own.public_key().verify(signature, b"build check", label)
+try:
+    own.public_key().verify(signature, b"another message", label)
+except InvalidSignature:
+    pass
+else:
+    sys.exit("   ✗ ML-DSA-87 accepted a signature over another message")
+print("   ✓ ML-DSA-87 works in the bundled Python, with the key and label in app.py")
+PYEOF
+echo ""
+
 # ── Build Electron AppImage, .deb and .rpm ────────────────────────────────────
 # One electron-builder run packs the app once and makes the three files from that one folder,
 # so the AppImage, the .deb and the .rpm hold the same app.
