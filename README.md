@@ -61,7 +61,7 @@
 - 🖱️ **Drag & Drop + Keyboard Shortcuts** - Drop URLs directly into the app; Ctrl+V / ⌘V fetches, Ctrl+Enter / ⌘Return fetches the links in the box, Esc clears
 - 📜 **Download History** - Your last 500 downloads, with search, filter, and re-download capability
 - 💼 **Settings Export / Import** - Back up and restore your settings and subscriptions, including each subscription's own folder, format, quality, auto fetch and SponsorBlock settings
-- 🔄 **Updates** - Built-in update checker that only trusts a signed release feed (on Windows the app also downloads the update and checks its SHA256 before installing; on Mac and Linux it opens the download page), plus in app updates for yt-dlp, ffmpeg, and optional libraries without reinstalling
+- 🔄 **Updates** - Built-in update checker that only trusts a release feed signed twice, with Ed25519 and the post quantum ML-DSA-87, and checks both (on Windows the app also downloads the update and checks its SHA256 before installing; on Mac and Linux it opens the download page), plus in app updates for yt-dlp, ffmpeg, and optional libraries without reinstalling
 - 💼 **Windows Portable** - Run from any folder or USB drive, no installer and no registry. Downloads its own private Python on first run.
 - 📋 **Diagnostics** - Live log viewer in the footer and the Subscriptions window, with optional raw yt-dlp output and export to file for troubleshooting. The footer can be hidden with a switch in Advanced.
 - 🧹 **Smart Cleanup** - Automatic removal of temporary files and failed downloads
@@ -73,7 +73,7 @@
 
 ## 🖼️ Screenshots
 
-> 📸 *Screenshots of v1.5.6.0, GOTTA GO. The UI is identical across Windows, macOS, and Linux.*
+> 📸 *Screenshots of v1.5.7.0, BACK HOME. The UI is identical across Windows, macOS, and Linux.*
 
 <table>
   <tr>
@@ -82,12 +82,12 @@
       <br/><sub><b>Splash Screen</b></sub>
     </td>
     <td align="center" width="33%">
-      <a href="screenshots/02-main-ui.png"><img src="screenshots/02-main-ui.png" width="260" alt="Main UI, Green Hill Zone theme"/></a>
-      <br/><sub><b>Main UI</b> (Green Hill Zone theme)</sub>
+      <a href="screenshots/02-main-ui.png"><img src="screenshots/02-main-ui.png" width="260" alt="Main UI, Yellow Family theme"/></a>
+      <br/><sub><b>Main UI</b> (Yellow Family theme)</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screenshots/03-advanced-panel.png"><img src="screenshots/03-advanced-panel.png" width="260" alt="Advanced Panel, Athens theme"/></a>
-      <br/><sub><b>Advanced Panel</b> (Athens theme)</sub>
+      <a href="screenshots/03-advanced-panel.png"><img src="screenshots/03-advanced-panel.png" width="260" alt="Advanced Panel, Hurricane theme"/></a>
+      <br/><sub><b>Advanced Panel</b> (Hurricane theme)</sub>
     </td>
   </tr>
 </table>
@@ -95,25 +95,12 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="screenshots/08-live-streams.png"><img src="screenshots/08-live-streams.png" width="271" alt="Live streams recording and a download running, Arcade theme"/></a>
-      <br/><sub><b>Live Streams</b> (Arcade theme)</sub>
+      <a href="screenshots/08-live-streams.png"><img src="screenshots/08-live-streams.png" width="271" alt="Live streams recording and a download running, Rage theme"/></a>
+      <br/><sub><b>Live Streams</b> (Rage theme)</sub>
     </td>
     <td align="center" width="50%">
-      <a href="screenshots/09-live-reconnecting.png"><img src="screenshots/09-live-reconnecting.png" width="371" alt="A live stream reconnecting, Shiva theme"/></a>
-      <br/><sub><b>Live Stream Reconnecting</b> (Shiva theme)</sub>
-    </td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <a href="screenshots/10-quit-when-done.png"><img src="screenshots/10-quit-when-done.png" width="308" alt="Quit when done countdown, Lavender theme"/></a>
-      <br/><sub><b>Quit When Done</b> (Lavender theme)</sub>
-    </td>
-    <td align="center" width="50%">
-      <a href="screenshots/06-advanced-plugins.png"><img src="screenshots/06-advanced-plugins.png" width="308" alt="Advanced Panel with the plugins list, Rust theme"/></a>
-      <br/><sub><b>Advanced Panel, Plugins</b> (Rust theme)</sub>
+      <a href="screenshots/09-live-reconnecting.png"><img src="screenshots/09-live-reconnecting.png" width="371" alt="A live stream reconnecting, El Morro theme"/></a>
+      <br/><sub><b>Live Stream Reconnecting</b> (El Morro theme)</sub>
     </td>
   </tr>
 </table>
@@ -121,12 +108,12 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="screenshots/04-all-themes.png"><img src="screenshots/04-all-themes.png" width="459" alt="All Themes, Cassette theme"/></a>
-      <br/><sub><b>All Themes</b> (Cassette theme)</sub>
+      <a href="screenshots/10-quit-when-done.png"><img src="screenshots/10-quit-when-done.png" width="308" alt="Quit when done countdown, Peach theme"/></a>
+      <br/><sub><b>Quit When Done</b> (Peach theme)</sub>
     </td>
     <td align="center" width="50%">
-      <a href="screenshots/11-theme-creator.png"><img src="screenshots/11-theme-creator.png" width="320" alt="Theme Creator with a custom theme, Ink Coral"/></a>
-      <br/><sub><b>Theme Creator</b> (custom Ink Coral theme)</sub>
+      <a href="screenshots/06-advanced-plugins.png"><img src="screenshots/06-advanced-plugins.png" width="308" alt="Advanced Panel with the plugins list, Espresso theme"/></a>
+      <br/><sub><b>Advanced Panel, Plugins</b> (Espresso theme)</sub>
     </td>
   </tr>
 </table>
@@ -134,12 +121,25 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="screenshots/05-subscriptions.png"><img src="screenshots/05-subscriptions.png" width="444" alt="Subscriptions, Quantum theme"/></a>
-      <br/><sub><b>Subscriptions</b> (Quantum theme)</sub>
+      <a href="screenshots/04-all-themes.png"><img src="screenshots/04-all-themes.png" width="459" alt="All Themes, Jump City theme"/></a>
+      <br/><sub><b>All Themes</b> (Jump City theme)</sub>
     </td>
     <td align="center" width="50%">
-      <a href="screenshots/07-download-history.png"><img src="screenshots/07-download-history.png" width="334" alt="Download History, London Fog theme"/></a>
-      <br/><sub><b>Download History</b> (London Fog theme)</sub>
+      <a href="screenshots/11-theme-creator.png"><img src="screenshots/11-theme-creator.png" width="320" alt="Theme Creator with a custom theme, Pine Lilac"/></a>
+      <br/><sub><b>Theme Creator</b> (custom Pine Lilac theme)</sub>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screenshots/05-subscriptions.png"><img src="screenshots/05-subscriptions.png" width="444" alt="Subscriptions, Studio Midnight theme"/></a>
+      <br/><sub><b>Subscriptions</b> (Studio Midnight theme)</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screenshots/07-download-history.png"><img src="screenshots/07-download-history.png" width="334" alt="Download History, Overcast theme"/></a>
+      <br/><sub><b>Download History</b> (Overcast theme)</sub>
     </td>
   </tr>
 </table>
@@ -150,7 +150,7 @@
 🔗 **Platform page:** [windows.egmdownloader.app](https://windows.egmdownloader.app)
 **Latest:** v1.5.7.0  
 **Download:** [EGMd.zip](https://egerena.com/apps/EGMd.zip) (122 MB · ~800 MB after install)  
-**SHA256:** `2bc851526e01aaae0f5154d7cacc52bc40270ad9c5019c43a153fdc4367b0057`  
+**SHA256:** `6dcaef44d1e862ce66b9478513413f7beddf7c1deffd29912895c7352a433254`  
 **Install:** Extract `EGMd.zip`, run `egm-setup.exe` and follow the installer. Then paste a video URL, fetch the info, and click Download.  
 **Requirements:** Windows 10/11 (64-bit), on an Intel or AMD processor. Windows 11 on ARM also works through Windows' own x64 emulation, but it is not officially supported. Nothing else: Electron and Python come with the installer  
 **Code Signed:** Installer is signed with an IV code signing certificate. SmartScreen may show a warning on first run until the certificate builds reputation.
@@ -158,8 +158,8 @@
 
 ### Windows Portable
 **Latest:** v1.5.7.0  
-**Download:** [EGMd-portable.zip](https://egerena.com/apps/EGMd-portable.zip) (726 KB · ~1 GB after first run)  
-**SHA256:** `7b8b2e870cddef42e8877eff84a9139fcd23edd0aed587c3124338606322510d`  
+**Download:** [EGMd-portable.zip](https://egerena.com/apps/EGMd-portable.zip) (731 KB · ~1 GB after first run)  
+**SHA256:** `ac535d7c5ff02008bdcb0ae9d035f85a4909c76c4ac1476e742a634eef9a6d50`  
 **Install:** Extract `EGMd-portable.zip` and run `EGM Downloader.exe`. Settings and data stay in the same folder, so you can take it anywhere.  
 **Requirements:** Windows 10/11 (64-bit) · **Python 3.10+** — install from [python.org](https://www.python.org/downloads/) and tick “Add Python to PATH”  
 **No installer, no registry** — runs from any folder or USB drive (system Python 3.10+ is used only to bootstrap; the app then downloads a private Python and runs on that. Node, Electron, ffmpeg & Deno are fetched on first run, and a newer Electron after an app update that needs one)  
@@ -170,7 +170,7 @@
 🔗 **Platform page:** [mac.egmdownloader.app](https://mac.egmdownloader.app)
 **Latest:** v1.5.7.0  
 **Download:** [EGMdM.zip](https://egerena.com/apps/EGMdM.zip) (145 MB · ~300 MB after install)  
-**SHA256:** `d6cfc6eadd677f42b077799b7999b87ae4dfe3c8f8f5a3c9d67fc2da98733e33`  
+**SHA256:** `5a5ef8c8b46dca4c24f590a5fed21ee0ee8b96942c9dd17b5b97cc4caea6da57`  
 **Install:** Extract `EGMdM.zip`, open the `.dmg`, drag "EGM Downloader" to Applications, and launch it.  
 **Requirements:** macOS 13.0 (Ventura) or later · Apple Silicon (M1–M5) only  
 **Signed & Notarized:** This build is Apple notarized — runs without Gatekeeper warnings
@@ -180,13 +180,13 @@
 🔗 **Platform page:** [linux.egmdownloader.app](https://linux.egmdownloader.app)
 **Latest:** v1.5.7.0  
 **Download:** [EGMdL.zip](https://egerena.com/apps/EGMdL.zip) (172 MB · ~300 MB after install)  
-**SHA256:** `75f1e0c4ab789eaeebfff8162fc970e66be33ff648c1ab81a54877efea733666`  
+**SHA256:** `359606c4fb28872504ddc0089678cd22bbba031515640fb3fea7a556efbcc129`  
 **Install:** Extract `EGMdL.zip`, make it executable with `chmod +x "EGM Downloader.AppImage"`, then double-click to launch (or run it from a terminal).  
 **Download (.deb):** [EGMdL.deb](https://egerena.com/apps/EGMdL.deb) (138 MB)  
-**SHA256 (.deb):** `8ae9113b45f37d1c571e6ea1def4e0359ec351072792b1247ea85d72900aa028`  
+**SHA256 (.deb):** `6dd4722ed43e401ab35aacc289b803c85b54574210b39cc90a912058d53bb21e`  
 **Install (.deb):** `sudo apt install ./EGMdL.deb`, then open "EGM Downloader" from the applications menu.  
-**Download (.rpm):** [EGMdL.rpm](https://egerena.com/apps/EGMdL.rpm) (124 MB)  
-**SHA256 (.rpm):** `8fa52ccb9877f9506375c640898e6886652d1c0ddca710b59a218739203c1fc2`  
+**Download (.rpm):** [EGMdL.rpm](https://egerena.com/apps/EGMdL.rpm) (123 MB)  
+**SHA256 (.rpm):** `c14a422b3a87ae4a4a5d48246d691dde50276bededb162b399118c2008249fd3`  
 **Install (.rpm):** `sudo dnf install ./EGMdL.rpm` on Fedora or `sudo zypper install --allow-unsigned-rpm ./EGMdL.rpm` on openSUSE, then open "EGM Downloader" from the applications menu.  
 **Format:** AppImage (Universal), .deb (Debian, Ubuntu and distributions built on them) and .rpm (tested on Fedora 45, openSUSE Tumbleweed and openSUSE Leap 16.1)  
 **Not signed:** The .deb and .rpm are not signed, so your system may warn that the package comes from a third party. Check the file against its SHA256 before installing.  
@@ -207,6 +207,8 @@
 | `EGMdL.rpm` (Linux, Fedora and openSUSE) | the package itself, not zipped | `sudo dnf install ./EGMdL.rpm` |
 
 Every download comes from egerena.com. The GitHub release pages carry the notes and link there. Check your download against the SHA256 listed above.
+
+**Signed updates:** The release feeds the app reads carry two signatures, Ed25519 and ML-DSA-87 (post quantum, NIST FIPS 204). From v1.5.7.0 the app checks both and refuses an update if either fails; versions from v0.99.12 to v1.5.6.x check Ed25519 only and keep updating as usual. The Windows portable does not check for updates: download each new version from the platform page. If an update ever fails to verify, download the app again from egerena.com and check it against the SHA256 above. The ML-DSA-87 public key is `keys/egm_manifest_mldsa87_public.pem` in this repository, SHA256 `b8403d0de30e6be5b267a0331b8e0b85a125b4cd747b7ccf6b75641186af6a8f`.
 
 ---
 

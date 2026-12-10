@@ -162,6 +162,18 @@ Thumbnail URLs come from yt-dlp metadata and point to arbitrary content delivery
 
 This is the same threat-model decision other download-manager apps make (e.g., Downie) when handling arbitrary video sources.
 
+### Signed Update Feeds
+
+The app learns about new versions from a release feed on egerena.com. Each feed carries two signatures:
+- **Ed25519**, the signature the app has checked until now;
+- **ML-DSA-87**, a post quantum signature (NIST FIPS 204), added in v1.5.7.0. Each feed's ML-DSA-87 signature is bound to its own platform, so from v1.5.7.0 a feed for one platform is refused by another.
+
+From v1.5.7.0 the installed app (Windows, macOS, Linux) checks both and refuses the feed if either fails. Versions from v0.99.12 to v1.5.6.x check Ed25519 only, which still passes, so they keep updating normally. The Windows portable does not check a feed: it shows no update notice, and each new version is downloaded from the site.
+
+From v1.5.7.0, on Windows, macOS and Linux, the update link only opens pages on egerena.com; any other link opens the download page instead.
+
+This covers the update check. The downloads themselves keep their platform signatures (Windows code signing, Apple notarization) and their SHA256 in the README. If an update fails to verify, do not work around it: download the app again from https://egerena.com and report it as described above.
+
 ### Cookies
 
 Cookies you add under *Site Cookies* are saved as `cookies.txt` in the app's data folder, in plain text like any cookies.txt:
