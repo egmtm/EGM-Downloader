@@ -148,7 +148,7 @@
 
 ### Windows
 🔗 **Platform page:** [windows.egmdownloader.app](https://windows.egmdownloader.app)
-**Latest:** v1.5.6.0  
+**Latest:** v1.5.7.0  
 **Download:** [EGMd.zip](https://egerena.com/apps/EGMd.zip) (122 MB · ~800 MB after install)  
 **SHA256:** `2bc851526e01aaae0f5154d7cacc52bc40270ad9c5019c43a153fdc4367b0057`  
 **Install:** Extract `EGMd.zip`, run `egm-setup.exe` and follow the installer. Then paste a video URL, fetch the info, and click Download.  
@@ -157,7 +157,7 @@
 **Auto-Update:** ✅ Built-in update checker with SHA256 verification
 
 ### Windows Portable
-**Latest:** v1.5.6.0  
+**Latest:** v1.5.7.0  
 **Download:** [EGMd-portable.zip](https://egerena.com/apps/EGMd-portable.zip) (726 KB · ~1 GB after first run)  
 **SHA256:** `7b8b2e870cddef42e8877eff84a9139fcd23edd0aed587c3124338606322510d`  
 **Install:** Extract `EGMd-portable.zip` and run `EGM Downloader.exe`. Settings and data stay in the same folder, so you can take it anywhere.  
@@ -168,7 +168,7 @@
 
 ### macOS
 🔗 **Platform page:** [mac.egmdownloader.app](https://mac.egmdownloader.app)
-**Latest:** v1.5.6.0  
+**Latest:** v1.5.7.0  
 **Download:** [EGMdM.zip](https://egerena.com/apps/EGMdM.zip) (145 MB · ~300 MB after install)  
 **SHA256:** `d6cfc6eadd677f42b077799b7999b87ae4dfe3c8f8f5a3c9d67fc2da98733e33`  
 **Install:** Extract `EGMdM.zip`, open the `.dmg`, drag "EGM Downloader" to Applications, and launch it.  
@@ -178,7 +178,7 @@
 
 ### Linux
 🔗 **Platform page:** [linux.egmdownloader.app](https://linux.egmdownloader.app)
-**Latest:** v1.5.6.0  
+**Latest:** v1.5.7.0  
 **Download:** [EGMdL.zip](https://egerena.com/apps/EGMdL.zip) (172 MB · ~300 MB after install)  
 **SHA256:** `75f1e0c4ab789eaeebfff8162fc970e66be33ff648c1ab81a54877efea733666`  
 **Install:** Extract `EGMdL.zip`, make it executable with `chmod +x "EGM Downloader.AppImage"`, then double-click to launch (or run it from a terminal).  

@@ -1,10 +1,11 @@
-vTBD - TBD (TBD)
+v1.5.7.0 - BACK HOME (12/09/2026)
 -----------------------------------------
 
   • [ALL] Security: Update feeds now carry a second, post quantum signature (ML-DSA-87), and the app checks both signatures before it trusts an update (the portable app does not check for updates).
   • [WINDOWS] Security: The update link now opens only on egerena.com; any other link opens the download page instead.
   • [MAC] Security: The update link now opens only on egerena.com; any other link opens the download page instead.
   • [LINUX] Security: The update link now opens only on egerena.com; any other link opens the download page instead.
+  • [MAC] Fixed: THIRD_PARTY_NOTICES.txt is now in the app, as the v1.5.3.2 notes said. The Mac builds since then left it out by mistake.
   • [WINDOWS] Updated: The installer now brings yt-dlp 2026.12.6 and its challenge solver 0.9.0.
   • [MAC] Updated: yt-dlp 2026.12.6 and its challenge solver 0.9.0 now come with the app.
   • [LINUX] Updated: yt-dlp 2026.12.6 and its challenge solver 0.9.0 now come with the app.

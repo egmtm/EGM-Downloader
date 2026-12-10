@@ -1,9 +1,9 @@
 {
-  "version": "1.5.6.0",
-  "build": 180,
+  "version": "1.5.7.0",
+  "build": 181,
   "channel": "stable",
-  "date": "12/2/2026",
-  "time": "3:10 AM EST",
+  "date": "12/9/2026",
+  "time": "10:50 PM EST",
   "platforms": {
     "windows": {
       "installer": "egm-setup.exe",
@@ -27,5 +27,5 @@
       "updateJson": "egmlinux-update.json"
     }
   },
-  "buildDate": "12/2/2026 3:10 AM EST"
+  "buildDate": "12/9/2026 10:50 PM EST"
 }
