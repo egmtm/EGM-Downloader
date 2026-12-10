@@ -8,6 +8,9 @@ vTBD - TBD (TBD)
   • [WINDOWS] Updated: The installer now brings yt-dlp 2026.12.6 and its challenge solver 0.9.0.
   • [MAC] Updated: yt-dlp 2026.12.6 and its challenge solver 0.9.0 now come with the app.
   • [LINUX] Updated: yt-dlp 2026.12.6 and its challenge solver 0.9.0 now come with the app.
+  • [WINDOWS] Updated: The installer now brings curl_cffi 0.17.1, the library that lets the app download from sites that check which browser is asking.
+  • [MAC] Updated: curl_cffi 0.17.1, the library that lets the app download from sites that check which browser is asking, now comes with the app.
+  • [LINUX] Updated: curl_cffi 0.17.1, the library that lets the app download from sites that check which browser is asking, now comes with the app.
   • [ALL] Updated to Electron version 46.
 
 v1.5.6.0 - GOTTA GO (12/02/2026)
