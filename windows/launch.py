@@ -97,7 +97,7 @@ ROOT         = Path(__file__).parent.resolve()
 NODE_DIR     = ROOT / "node_bin"
 ELECTRON_DIR = ROOT / "electron"
 NODE_MIN     = (22, 12, 0)  # minimum Node.js version (Electron's installer, @electron/get 5, needs 22.12+)
-NODE_VERSION = "26.14.0"    # version to download if not found / outdated (Node 26 LTS)
+NODE_VERSION = "26.15.0"    # version to download if not found / outdated (Node 26 LTS)
 NODE_ZIP_NAME = f"node-v{NODE_VERSION}-win-x64.zip"
 NODE_ZIP_URL = f"https://nodejs.org/dist/v{NODE_VERSION}/{NODE_ZIP_NAME}"
 # PINNED SHA-256 of the exact zip above, keyed by the Node version it was taken from
@@ -109,7 +109,7 @@ NODE_ZIP_URL = f"https://nodejs.org/dist/v{NODE_VERSION}/{NODE_ZIP_NAME}"
 # Then check it against nodejs.org (a mistyped pin is not caught by the tests):
 #   python3 scripts/check-node-pin.py --download
 NODE_ZIP_SHA256 = {
-    "26.14.0": "3a86e25cddbf8d669289f91130c59ba6b0d4a0f4726a5a1d85f26ea50806920c",
+    "26.15.0": "879421a4c4fc4c77a55c8e12ac1e1dadb3c4d4a52292d89d86a853468ba97f53",
 }
 NODE_ZIP_DIR = f"node-v{NODE_VERSION}-win-x64"
 NODE_EXE     = NODE_DIR / "node.exe"
