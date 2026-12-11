@@ -172,7 +172,7 @@ From v1.5.7.0 the installed app (Windows, macOS, Linux) checks both and refuses 
 
 **Checking them yourself.** The feeds are public: `egm-version.json` (Windows), `egm-portable-version.json`, `egmac-update.json` and `egmlinux-update.json` under https://egerena.com/apps/. Each signature is base64 in its own field. Both cover the feed's JSON as Python writes it with `json.dumps(feed, sort_keys=True, separators=(',', ':'))`, encoded as UTF-8:
 - `signature` (Ed25519) covers the feed without the `signature` field. The public key is `_MANIFEST_PUBLIC_KEY_PEM` in `app.py`.
-- `signature_mldsa87` (ML-DSA-87) covers the feed without every field whose name starts with `signature`, with the feed's label as the context: `egm-feed:windows`, `egm-feed:portable`, `egm-feed:mac` or `egm-feed:linux`. The public key is `keys/egm_manifest_mldsa87_public.pem`.
+- `signature_mldsa87` (ML-DSA-87) covers the feed without any field whose name starts with `signature`, with the feed's label as the context: `egm-feed:windows`, `egm-feed:portable`, `egm-feed:mac` or `egm-feed:linux`. The public key is `keys/egm_manifest_mldsa87_public.pem`.
 
 The app's own checks are `_verify_manifest` and `_verify_manifest_mldsa87` in `app.py`, `mac/app.py` and `linux/app.py`. Python's `cryptography` 48.0.0 or newer can check both.
 
