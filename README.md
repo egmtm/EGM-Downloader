@@ -92,6 +92,9 @@
   </tr>
 </table>
 
+<details>
+<summary><b>More screenshots</b> (8, click to open)</summary>
+
 <table>
   <tr>
     <td align="center" width="50%">
@@ -143,6 +146,8 @@
     </td>
   </tr>
 </table>
+
+</details>
 
 ## 📥 Download
 
