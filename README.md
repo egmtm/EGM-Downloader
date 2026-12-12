@@ -267,18 +267,23 @@ So I asked: what if you could just download an app and go? No terminal, no comma
 
 **What changed since ReClip**
 
-ReClip is the starting point, and it is intentionally small. Here is what this project added on top, using details you can check in both repos. Last checked November 1, 2026.
+ReClip is the starting point, and it is intentionally small. Here is what this project added on top, using details you can check in both repos. Last checked December 12, 2026.
+
+<details>
+<summary><b>Side by side: ReClip and EGM Downloader</b> (click to open)</summary>
 
 | | [ReClip](https://github.com/averygan/reclip), where it started | EGM Downloader today |
 |---|---|---|
 | **Setup** | Install yt-dlp and ffmpeg, clone the repo and run `./reclip.sh`, or build the Docker image ([Quick Start](https://github.com/averygan/reclip#quick-start)) | Download the installer, portable zip, DMG, AppImage, .deb or .rpm and open or install it. The Windows installer, macOS and Linux bundle Electron and Python and fetch ffmpeg and Deno on first launch; the Windows portable zip needs Python 3.10+ for its first launch |
 | **How you use it** | A local web server you start yourself, then open `localhost:8899` in a browser ([Quick Start](https://github.com/averygan/reclip#quick-start)) | A native desktop app window, nothing to start |
 | **Platforms** | Install commands for Homebrew or apt, or a Docker image ([Quick Start](https://github.com/averygan/reclip#quick-start)) | Windows 10/11, macOS 13+ (Apple Silicon), Linux AppImage, .deb and .rpm |
-| **Formats and quality** | MP4 video or MP3 audio, resolution picker ([Features](https://github.com/averygan/reclip#features)) | MP4, MKV or H.264 MP4 video; MP3, M4A, OPUS or FLAC audio; up to 8K, HDR kept as MKV |
+| **Formats and quality** | MP4 video or MP3 audio, resolution picker ([Features](https://github.com/averygan/reclip#features)) | MP4, MKV, H.264 MP4 or H.265 MP4 video; MP3, M4A, OPUS or FLAC audio; up to 8K, HDR kept as MKV |
 | **Login required content** | Not built in ([source](https://github.com/averygan/reclip/blob/main/app.py)) | Import cookies from Chrome, Edge, Brave or Firefox, kept on your machine |
 | **Subtitles and metadata** | Not built in ([source](https://github.com/averygan/reclip/blob/main/app.py)) | Embed subtitles, thumbnail, chapters and metadata |
 | **Beyond single downloads** | Bulk paste of URLs, files saved to a downloads folder ([Features](https://github.com/averygan/reclip#features)) | Subscriptions with a live download queue, searchable history, GPU conversion, 10 languages, 500 themes (30 seasonal) |
 | **Staying current** | `reclip.sh` updates yt-dlp on every start ([script](https://github.com/averygan/reclip/blob/main/reclip.sh)) | In app updates for yt-dlp and ffmpeg, plus an app update checker |
+
+</details>
 
 ReClip stays deliberately small: a [single Python file backend](https://github.com/averygan/reclip#features), [two dependencies](https://github.com/averygan/reclip#stack) and an [MIT license](https://github.com/averygan/reclip/blob/main/LICENSE). EGM Downloader trades that simplicity for more features and a bigger download (145 MB on macOS, 172 MB on Linux).
 
