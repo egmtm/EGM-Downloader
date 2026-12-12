@@ -202,6 +202,9 @@
 
 ### What's inside each download
 
+<details>
+<summary><b>Files in each download</b> (6, click to open)</summary>
+
 | Download | Contents | Start with |
 |---|---|---|
 | `EGMd.zip` (Windows installer) | `egm-setup.exe`, `instructions.txt`, `LICENSE` | `egm-setup.exe` |
@@ -210,6 +213,8 @@
 | `EGMdL.zip` (Linux) | `EGM Downloader.AppImage`, `INSTRUCTIONS.txt`, `LICENSE` | `EGM Downloader.AppImage` |
 | `EGMdL.deb` (Linux, Debian and Ubuntu) | the package itself, not zipped | `sudo apt install ./EGMdL.deb` |
 | `EGMdL.rpm` (Linux, Fedora and openSUSE) | the package itself, not zipped | `sudo dnf install ./EGMdL.rpm` |
+
+</details>
 
 Every download comes from egerena.com. The GitHub release pages carry the notes and link there. Check your download against the SHA256 listed above.
 
