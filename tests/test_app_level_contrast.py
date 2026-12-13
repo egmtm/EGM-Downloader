@@ -169,13 +169,25 @@ def test_windows_95_and_98_history_badges_are_white_on_the_teal_desktop_and_dark
 
 
 @pytest.mark.parametrize("tree", TREES)
-def test_windows_98_hover_blue_keeps_the_downloading_badge_readable(tree):
-    """--acc-h is the Downloading badge text as well as the hover colour: on Windows 98's light cards a bright
-    hover blue (#0e78c4) read at 2.6:1. It stays lighter than the navy accent, and reads at 4.5:1."""
+def test_the_downloading_badge_text_reads_on_every_theme(tree):
+    """The Fetching and Downloading badge (.b-dl) is text on a faint gold tint over the card. Its text was the
+    hover colour --acc-h, which follows each theme's hover choice and read under 4.5:1 in many themes; it is
+    whatever colour .b-dl names (--text since 1.6), and it reads at 4.5:1 in every theme, on --surf and --surf2."""
     css = (ROOT / tree / "index_styles.html").read_text(encoding="utf-8")
-    r, g, b, a = re.search(r"\.b-dl\s*\{\s*background:\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)\s*;\s*color:\s*var\(--acc-h\)", css).groups()
+    r, g, b, a, name = re.search(
+        r"\.b-dl\s*\{\s*background:\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)\s*;\s*color:\s*var\((--[\w-]+)\)", css).groups()
+    low = []
+    for key, v in _theme_vars(tree).items():
+        text = _rgb(v[name])
+        for surf in ("--surf", "--surf2"):
+            behind = tuple(round(int(t) * float(a) + s * (1 - float(a))) for t, s in zip((r, g, b), _rgb(v[surf])))
+            if _ratio(text, behind) < 4.5:
+                low.append(f"{key} on {surf}: {_ratio(text, behind):.2f}")
+    assert not low, f"the Downloading badge text ({name}) is under 4.5:1: {low}"
+
+
+@pytest.mark.parametrize("tree", TREES)
+def test_windows_98_hover_blue_stays_lighter_than_its_accent(tree):
+    """Windows 98's hover is a lighter blue than its navy accent, so its buttons light up when hovered."""
     v = _theme_vars(tree)["windows98"]
-    surf = _rgb(v["--surf"])
-    behind = tuple(round(int(t) * float(a) + s * (1 - float(a))) for t, s in zip((r, g, b), surf))
-    assert _ratio(_rgb(v["--acc-h"]), behind) >= 4.5, "the Windows 98 Downloading badge is under 4.5:1"
     assert _lum(_rgb(v["--acc-h"])) > _lum(_rgb(v["--acc"])), "the Windows 98 hover blue is no longer lighter than its accent"
