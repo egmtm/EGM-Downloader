@@ -1,6 +1,9 @@
 vTBD - TBD (TBD)
 -----------------------------------------
 
+  • [WINDOWS] Updated: The installer now brings yt-dlp 2026.12.12.
+  • [MAC] Updated: yt-dlp 2026.12.12 now comes with the app.
+  • [LINUX] Updated: yt-dlp 2026.12.12 now comes with the app.
   • [ALL] Updated to Electron version 46.
 
 v1.5.7.0 - BACK HOME (12/09/2026)
