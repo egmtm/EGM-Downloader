@@ -187,6 +187,23 @@ def test_the_downloading_badge_text_reads_on_every_theme(tree):
 
 
 @pytest.mark.parametrize("tree", TREES)
+def test_the_subscriptions_download_selected_label_reads_on_every_theme(tree):
+    """The Subscriptions "Download selected" button (.dl-bar-btn) is text on --acc. Its text was --btn-on-accent,
+    which read under 4.5:1 in many themes; it is whatever colour .dl-bar-btn names (--btn-primary-text since 1.6,
+    the pair the Download and Fetch Info buttons use), and it reads at 4.5:1 on --acc in every theme."""
+    css = (ROOT / tree / "subscriptions.html").read_text(encoding="utf-8")
+    rule = re.search(r"\.dl-bar-btn\s*\{([^}]*)\}", css).group(1)
+    assert re.search(r"background:\s*var\(--acc\)", rule), "the Download selected button no longer sits on --acc"
+    name, fallback = re.search(r"(?<!-)color:\s*var\((--[\w-]+)\s*,\s*(#\w+)\s*\)", rule).groups()
+    low = []
+    for key, v in _theme_vars(tree).items():
+        r = _ratio(_rgb(v.get(name, fallback)), _rgb(v["--acc"]))
+        if r < 4.5:
+            low.append(f"{key}: {r:.2f}")
+    assert not low, f"the Download selected label ({name}) is under 4.5:1 on --acc: {low}"
+
+
+@pytest.mark.parametrize("tree", TREES)
 def test_windows_98_hover_blue_stays_lighter_than_its_accent(tree):
     """Windows 98's hover is a lighter blue than its navy accent, so its buttons light up when hovered."""
     v = _theme_vars(tree)["windows98"]
