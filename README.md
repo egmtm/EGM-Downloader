@@ -161,14 +161,14 @@
 
 ## 📥 Download
 
-| Platform | File | Platform page |
-|---|---|---|
-| Windows | [EGMd.zip](https://egerena.com/apps/EGMd.zip) | [windows.egmdownloader.app](https://windows.egmdownloader.app) |
-| Windows Portable | [EGMd-portable.zip](https://egerena.com/apps/EGMd-portable.zip) | [windows.egmdownloader.app](https://windows.egmdownloader.app) |
-| macOS | [EGMdM.zip](https://egerena.com/apps/EGMdM.zip) | [mac.egmdownloader.app](https://mac.egmdownloader.app) |
-| Linux AppImage | [EGMdL.zip](https://egerena.com/apps/EGMdL.zip) | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
-| Linux .deb | [EGMdL.deb](https://egerena.com/apps/EGMdL.deb) | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
-| Linux .rpm | [EGMdL.rpm](https://egerena.com/apps/EGMdL.rpm) | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
+| Platform | File | Size | Platform page |
+|---|---|---|---|
+| Windows | [EGMd.zip](https://egerena.com/apps/EGMd.zip) | 122 MB | [windows.egmdownloader.app](https://windows.egmdownloader.app) |
+| Windows Portable | [EGMd-portable.zip](https://egerena.com/apps/EGMd-portable.zip) | 731 KB | [windows.egmdownloader.app](https://windows.egmdownloader.app) |
+| macOS | [EGMdM.zip](https://egerena.com/apps/EGMdM.zip) | 145 MB | [mac.egmdownloader.app](https://mac.egmdownloader.app) |
+| Linux AppImage | [EGMdL.zip](https://egerena.com/apps/EGMdL.zip) | 172 MB | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
+| Linux .deb | [EGMdL.deb](https://egerena.com/apps/EGMdL.deb) | 138 MB | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
+| Linux .rpm | [EGMdL.rpm](https://egerena.com/apps/EGMdL.rpm) | 123 MB | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
 
 ### Windows
 🔗 **Platform page:** [windows.egmdownloader.app](https://windows.egmdownloader.app)  
