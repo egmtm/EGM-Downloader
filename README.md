@@ -12,14 +12,18 @@
     <img src="https://github.com/egmtm/EGM-Downloader/workflows/Lint%20Python/badge.svg" alt="Python Lint"/>
     <img src="https://github.com/egmtm/EGM-Downloader/workflows/Lint%20JavaScript/badge.svg" alt="JavaScript Lint"/>
     <img src="https://github.com/egmtm/EGM-Downloader/workflows/Tests/badge.svg" alt="Tests"/>
-    <a href="https://www.gnu.org/licenses/agpl-3.0"><img src="https://img.shields.io/badge/License-AGPL_3.0-blue.svg" alt="License"/></a>
-    <a href="https://x.com/EGMDownloader"><img src="https://img.shields.io/badge/follow-%40EGMDownloader-000000?logo=x&logoColor=white" alt="Follow on X"/></a>
-    <a href="https://www.instagram.com/egmdownloader"><img src="https://img.shields.io/badge/follow-%40EGMDownloader-E4405F?logo=instagram&logoColor=white" alt="Follow on Instagram"/></a>
+  </p>
+  <p>
     <img src="https://img.shields.io/badge/Windows-10%2F11-0078D6?logo=windows&logoColor=white" alt="Windows"/>
     <img src="https://img.shields.io/badge/Windows-Code_Signed-0078D6?logo=windows&logoColor=white" alt="Windows Code Signed"/>
     <img src="https://img.shields.io/badge/macOS-Ventura+-000000?logo=apple&logoColor=white" alt="macOS"/>
     <img src="https://img.shields.io/badge/macOS-Notarized-000000?logo=apple&logoColor=white" alt="macOS Notarized"/>
     <img src="https://img.shields.io/badge/Linux-AppImage%2C_.deb%2C_.rpm-FCC624?logo=linux&logoColor=black" alt="Linux"/>
+    <a href="https://www.gnu.org/licenses/agpl-3.0"><img src="https://img.shields.io/badge/License-AGPL_3.0-blue.svg" alt="License"/></a>
+  </p>
+  <p>
+    <a href="https://x.com/EGMDownloader"><img src="https://img.shields.io/badge/follow-%40EGMDownloader-000000?logo=x&logoColor=white" alt="Follow on X"/></a>
+    <a href="https://www.instagram.com/egmdownloader"><img src="https://img.shields.io/badge/follow-%40EGMDownloader-E4405F?logo=instagram&logoColor=white" alt="Follow on Instagram"/></a>
   </p>
 
   <p><strong>A powerful, multi-platform video and audio downloader for 1000+ websites.</strong></p>
@@ -46,26 +50,32 @@
 - 🔒 **Privacy First** - Runs entirely on your machine. No account required, no cloud processing, no analytics, and no usage tracking. Site cookies are handled locally and never pass through our servers.
 - 🖥️ **Cross-Platform** - Native apps for Windows, macOS, and Linux
 - 🎬 **Video & Audio Downloads** - MP4, MKV, MP4 H.264 (max compatibility), or MP4 H.265 video up to 8K; MP3 (up to 320 kbps), M4A, OPUS, or FLAC audio
+- 🔴 **Live Stream Recording** - Live streams show a LIVE tag with recording time and size. Pause and Resume leave the paused time out and join the pieces into one file. "Stop and save" keeps what was captured, and a recording that fails partway is saved instead of lost. Quitting during a recording asks whether to save it, discard it, or keep the app open. If the stream drops, it reconnects on its own (up to 5 times in a row) and joins the pieces into one file, with a notice when a few seconds may be missing or repeated.
+- 📡 **Subscriptions** - Save channels and playlists, auto-fetch new videos, and download with per-channel settings and a live download queue
+- 🎨 **500 Themes + Theme Creator** - 470 permanent themes across 32 categories plus 30 seasonal ones that rotate through the year, so you may see fewer than 500 out of season. Build your own with 10 live-preview color pickers, export as `.json`, save to your library, and favorite it alongside the built-in themes.
+- 🔄 **Updates** - Built-in update checker that only trusts a release feed signed twice, with Ed25519 and the post quantum ML-DSA-87, and checks both (on Windows the app also downloads the update and checks its SHA256 before installing; on Mac and Linux it opens the download page), plus in app updates for yt-dlp, ffmpeg, and optional libraries without reinstalling
+
+<details>
+<summary><b>More features</b> (16, click to open)</summary>
+
 - 🌈 **HDR Downloads** - Videos with HDR10, HDR10+, HLG, or Dolby Vision show as a separate option per resolution; saves as MKV to preserve HDR data untouched
 - 📋 **Playlist Support** - Download entire playlists with one click
 - ➕ **Add While Downloading** - Paste more links while downloads are running. New videos join the list and the current run, Clear keeps the downloads in progress, and one progress bar with Cancel All covers everything.
-- 🔴 **Live Stream Recording** - Live streams show a LIVE tag with recording time and size. Pause and Resume leave the paused time out and join the pieces into one file. "Stop and save" keeps what was captured, and a recording that fails partway is saved instead of lost. Quitting during a recording asks whether to save it, discard it, or keep the app open. If the stream drops, it reconnects on its own (up to 5 times in a row) and joins the pieces into one file, with a notice when a few seconds may be missing or repeated.
-- 📡 **Subscriptions** - Save channels and playlists, auto-fetch new videos, and download with per-channel settings and a live download queue
 - 🚫 **SponsorBlock** - Optionally cut sponsor reads, self promotion, intros and outros out of downloaded YouTube videos, using the community [SponsorBlock](https://sponsor.ajay.app/) database. Off by default; choose categories globally or per subscription.
 - 🔤 **Subtitles & Metadata** - Embed subtitles and rich metadata (thumbnail, chapters, title/artist/date) directly into video files
 - ⚡ **GPU-Accelerated Conversion** - Video conversion and Upscale use your GPU when available, cutting CPU load and heat; falls back to software encoding automatically
 - 📐 **Upscale to Quality** - Opt-in upscaling proportionally scales videos smaller than your chosen quality preset after download; off by default, adds pixels not detail
 - 🌍 **10 Languages** - English, Arabic, German, Spanish, French, Italian, Japanese, Dutch, Portuguese, and Russian — auto-detected from your system, changeable anytime from the footer
 - ↔️ **Native Right to Left** - Arabic reads right to left with the whole layout mirrored: panels, menus, progress bars, buttons and windows. Web addresses and file paths stay left to right.
-- 🎨 **500 Themes + Theme Creator** - 470 permanent themes across 32 categories plus 30 seasonal ones that rotate through the year, so you may see fewer than 500 out of season. Build your own with 10 live-preview color pickers, export as `.json`, save to your library, and favorite it alongside the built-in themes.
 - 🖱️ **Drag & Drop + Keyboard Shortcuts** - Drop URLs directly into the app; Ctrl+V / ⌘V fetches, Ctrl+Enter / ⌘Return fetches the links in the box, Esc clears
 - 📜 **Download History** - Your last 500 downloads, with search, filter, and re-download capability
 - 💼 **Settings Export / Import** - Back up and restore your settings and subscriptions, including each subscription's own folder, format, quality, auto fetch and SponsorBlock settings
-- 🔄 **Updates** - Built-in update checker that only trusts a release feed signed twice, with Ed25519 and the post quantum ML-DSA-87, and checks both (on Windows the app also downloads the update and checks its SHA256 before installing; on Mac and Linux it opens the download page), plus in app updates for yt-dlp, ffmpeg, and optional libraries without reinstalling
 - 💼 **Windows Portable** - Run from any folder or USB drive, no installer and no registry. Downloads its own private Python on first run.
 - 📋 **Diagnostics** - Live log viewer in the footer and the Subscriptions window, with optional raw yt-dlp output and export to file for troubleshooting. The footer can be hidden with a switch in Advanced.
 - 🧹 **Smart Cleanup** - Automatic removal of temporary files and failed downloads
 - ⏱️ **Quit When Done** - Close the app automatically once every download has finished, from the main window or the Subscriptions queue. A 30 second countdown appears in the middle of the window and stops with Cancel or Esc. It won't close if a download failed or was cancelled.
+
+</details>
 
 ---
 
@@ -151,14 +161,23 @@
 
 ## 📥 Download
 
+| Platform | File | Platform page |
+|---|---|---|
+| Windows | [EGMd.zip](https://egerena.com/apps/EGMd.zip) | [windows.egmdownloader.app](https://windows.egmdownloader.app) |
+| Windows Portable | [EGMd-portable.zip](https://egerena.com/apps/EGMd-portable.zip) | [windows.egmdownloader.app](https://windows.egmdownloader.app) |
+| macOS | [EGMdM.zip](https://egerena.com/apps/EGMdM.zip) | [mac.egmdownloader.app](https://mac.egmdownloader.app) |
+| Linux AppImage | [EGMdL.zip](https://egerena.com/apps/EGMdL.zip) | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
+| Linux .deb | [EGMdL.deb](https://egerena.com/apps/EGMdL.deb) | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
+| Linux .rpm | [EGMdL.rpm](https://egerena.com/apps/EGMdL.rpm) | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
+
 ### Windows
-🔗 **Platform page:** [windows.egmdownloader.app](https://windows.egmdownloader.app)
+🔗 **Platform page:** [windows.egmdownloader.app](https://windows.egmdownloader.app)  
 **Latest:** v1.5.7.0  
 **Download:** [EGMd.zip](https://egerena.com/apps/EGMd.zip) (122 MB · ~800 MB after install)  
 **SHA256:** `6dcaef44d1e862ce66b9478513413f7beddf7c1deffd29912895c7352a433254`  
 **Install:** Extract `EGMd.zip`, run `egm-setup.exe` and follow the installer. Then paste a video URL, fetch the info, and click Download.  
 **Requirements:** Windows 10/11 (64-bit), on an Intel or AMD processor. Windows 11 on ARM also works through Windows' own x64 emulation, but it is not officially supported. Nothing else: Electron and Python come with the installer  
-**Code Signed:** Installer is signed with an IV code signing certificate. SmartScreen may show a warning on first run until the certificate builds reputation.
+**Code Signed:** Installer is signed with an IV code signing certificate. SmartScreen may show a warning on first run until the certificate builds reputation.  
 **Auto-Update:** ✅ Built-in update checker with SHA256 verification
 
 ### Windows Portable
@@ -168,21 +187,21 @@
 **Install:** Extract `EGMd-portable.zip` and run `EGM Downloader.exe`. Settings and data stay in the same folder, so you can take it anywhere.  
 **Requirements:** Windows 10/11 (64-bit) · **Python 3.10+** — install from [python.org](https://www.python.org/downloads/) and tick “Add Python to PATH”  
 **No installer, no registry** — runs from any folder or USB drive (system Python 3.10+ is used only to bootstrap; the app then downloads a private Python and runs on that. Node, Electron, ffmpeg & Deno are fetched on first run, and a newer Electron after an app update that needs one)  
-**Code Signed:** Portable is signed with an IV code signing certificate. SmartScreen may show a warning on first run until the certificate builds reputation.
+**Code Signed:** Portable is signed with an IV code signing certificate. SmartScreen may show a warning on first run until the certificate builds reputation.  
 **Auto-Update:** ❌ Manual — check the [releases page](https://github.com/egmtm/EGM-Downloader/releases)
 
 ### macOS
-🔗 **Platform page:** [mac.egmdownloader.app](https://mac.egmdownloader.app)
+🔗 **Platform page:** [mac.egmdownloader.app](https://mac.egmdownloader.app)  
 **Latest:** v1.5.7.0  
 **Download:** [EGMdM.zip](https://egerena.com/apps/EGMdM.zip) (145 MB · ~300 MB after install)  
 **SHA256:** `5a5ef8c8b46dca4c24f590a5fed21ee0ee8b96942c9dd17b5b97cc4caea6da57`  
 **Install:** Extract `EGMdM.zip`, open the `.dmg`, drag "EGM Downloader" to Applications, and launch it.  
 **Requirements:** macOS 13.0 (Ventura) or later · Apple Silicon (M1–M5) only  
-**Signed & Notarized:** This build is Apple notarized — runs without Gatekeeper warnings
+**Signed & Notarized:** This build is Apple notarized — runs without Gatekeeper warnings  
 **Auto-Update:** Built-in update checker (signed release feed); it opens the download page and you install the new version yourself
 
 ### Linux
-🔗 **Platform page:** [linux.egmdownloader.app](https://linux.egmdownloader.app)
+🔗 **Platform page:** [linux.egmdownloader.app](https://linux.egmdownloader.app)  
 **Latest:** v1.5.7.0  
 **Download:** [EGMdL.zip](https://egerena.com/apps/EGMdL.zip) (172 MB · ~300 MB after install)  
 **SHA256:** `359606c4fb28872504ddc0089678cd22bbba031515640fb3fea7a556efbcc129`  
@@ -195,7 +214,7 @@
 **Install (.rpm):** `sudo dnf install ./EGMdL.rpm` on Fedora or `sudo zypper install --allow-unsigned-rpm ./EGMdL.rpm` on openSUSE, then open "EGM Downloader" from the applications menu.  
 **Format:** AppImage (Universal), .deb (Debian, Ubuntu and distributions built on them) and .rpm (tested on Fedora 45, openSUSE Tumbleweed and openSUSE Leap 16.1)  
 **Not signed:** The .deb and .rpm are not signed, so your system may warn that the package comes from a third party. Check the file against its SHA256 before installing.  
-**Supported Distros:** Ubuntu 20.04+, Mint 20+, Pop!_OS, Fedora 39+, Arch, and more
+**Supported Distros:** Ubuntu 20.04+, Mint 20+, Pop!_OS, Fedora 39+, Arch, and more  
 **Auto-Update:** Built-in update checker (signed release feed); it opens the download page, and you replace the AppImage or install the new package yourself, or check the [releases page](https://github.com/egmtm/EGM-Downloader/releases)
 
 **First launch:** The Windows installer, macOS and Linux bundle Electron and Python inside the package, which is why their file sizes are larger, and download ffmpeg in the background on first launch. The Windows portable downloads its runtime components (Node.js, Electron, a private Python, ffmpeg) into its own folder on first launch. Electron alone is about 250 MB, so its first launch download is several hundred MB. When a newer portable needs a newer Electron, the new one is downloaded next to the current one and only switched in once it works. If the download fails or you are offline, a point update keeps the current Electron and tries again at the next launch. On all platforms the app also downloads Deno (a JavaScript runtime that improves YouTube quality) in the background.
