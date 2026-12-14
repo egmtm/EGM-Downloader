@@ -677,6 +677,13 @@ Section "Install" SecInstall
   WriteRegStr HKCU "Software\Classes\AppUserModelId\com.egerena.egm-downloader" "DisplayName" "EGM Downloader"
   WriteRegStr HKCU "Software\Classes\AppUserModelId\com.egerena.egm-downloader" "IconUri" "$INSTDIR\resources\app\static\icon.ico"
 
+  ; The browser extension's links (egmdownloader://…) open this app. The app checks every link
+  ; (main.js, Browser extension links); "--" keeps a link from ever being read as a switch.
+  WriteRegStr HKCU "Software\Classes\egmdownloader" "" "URL:EGM Downloader"
+  WriteRegStr HKCU "Software\Classes\egmdownloader" "URL Protocol" ""
+  WriteRegStr HKCU "Software\Classes\egmdownloader\DefaultIcon" "" "$INSTDIR\resources\app\static\icon.ico"
+  WriteRegStr HKCU "Software\Classes\egmdownloader\shell\open\command" "" '"$INSTDIR\EGM Downloader.exe" -- "%1"'
+
   ; ── Registry: Add/Remove Programs ──
   WriteRegStr HKCU "${UNINSTREG}" "DisplayName"     "${APPNAME}"
   WriteRegStr HKCU "${UNINSTREG}" "DisplayVersion"  "${VERSION}"
@@ -828,6 +835,7 @@ Section "Uninstall"
 
   ; ── Registry ──
   DeleteRegKey HKCU "Software\Classes\AppUserModelId\com.egerena.egm-downloader"
+  DeleteRegKey HKCU "Software\Classes\egmdownloader"
   ; InstallPath stays when the data stays (it went with the data above): a later install then
   ; finds the folder, a custom one too, and the settings and history in it.
   DeleteRegValue HKCU "${REGKEY}" "Version"

@@ -381,7 +381,9 @@ if (!gotLock) {
   app.quit();
   process.exit(0);
 }
-app.on('second-instance', () => {
+app.on('second-instance', (_event, argv) => {
+  // A link from the browser extension is handled on its own (Browser extension links, below).
+  if (linkFromArgs(argv)) return;
   if (subsWindow && !subsWindow.isDestroyed()) {
     if (subsWindow.isMinimized()) subsWindow.restore();
     subsWindow.show();
@@ -1395,6 +1397,202 @@ function startShowWindowPoller() {
 }
 
 // ── App lifecycle ─────────────────────────────────────────────────────────────
+// The browser extension's links (the shared block below): the portable never registers the link type.
+const LINK_UNSUPPORTED = _isPortable ? 'portable' : null;
+function linkShowMain() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  if (!mainWindow.isVisible()) { restoreWindowState(); mainWindow.show(); }
+  mainWindow.focus();
+}
+
+// ── Browser extension links (egmdownloader://) · BEGIN: the same in the three shells ─────────
+// The "Send to EGM Downloader" extension opens egmdownloader://send?v=1&url=…&code=… (or fetch?…),
+// and the system hands that link to this app. Any website can open the same kind of link, so
+// every link is treated as coming from a stranger: one http or https address, the pairing code
+// from Advanced > Browser extension, or nothing happens. A link never downloads: the most it does
+// is put the address in the box and, for fetch, press Fetch Info. Never logged: the address
+// (host only) and the code. The installer and the deb and rpm register the link type; the
+// portable and the AppImage do not, and ignore a link that reaches them anyway.
+const LINK_SCHEME       = 'egmdownloader:';
+const LINK_MAX          = 4096;
+const LINK_URL_MAX      = 2048;
+const LINK_PER_MINUTE   = 20;      // for each of the two counters: links with the valid code, and all others
+const LINK_FETCH_GAP_MS = 10000;   // a link starts Fetch Info at most once every 10 seconds
+const LINK_CODE_RE      = /^[A-Z2-7]{26}$/;
+const LINK_CODE_FILE    = 'browser-link-code';
+
+// The link as { action, url, code }, or null when anything about it is off.
+function parseLink(raw) {
+  if (typeof raw !== 'string' || raw.length > LINK_MAX) return null;
+  if (!/^[\x21-\x7e]+$/.test(raw) || /["'<>\\`]/.test(raw)) return null;
+  if (raw.slice(0, LINK_SCHEME.length).toLowerCase() !== LINK_SCHEME) return null;
+  if (/%(?![0-9A-Fa-f]{2})/.test(raw)) return null;
+  let u;
+  try { u = new URL(raw); } catch { return null; }
+  if (u.protocol !== LINK_SCHEME || u.username || u.password || u.port || u.hash) return null;
+  if (u.hostname !== 'send' && u.hostname !== 'fetch') return null;
+  if (u.pathname !== '' && u.pathname !== '/') return null;
+  const seen = {};
+  for (const [k, v] of u.searchParams) {
+    if (!['v', 'url', 'code'].includes(k) || Object.prototype.hasOwnProperty.call(seen, k)) return null;
+    seen[k] = v;
+  }
+  if (seen.v !== '1' || typeof seen.url !== 'string' || typeof seen.code !== 'string') return null;
+  if (seen.url.length > LINK_URL_MAX || /[\s\x00-\x1f\x7f]/.test(seen.url)) return null;
+  let a;
+  try { a = new URL(seen.url); } catch { return null; }
+  if ((a.protocol !== 'http:' && a.protocol !== 'https:') || !a.hostname || a.username || a.password) return null;
+  if (!LINK_CODE_RE.test(seen.code)) return null;
+  return { action: u.hostname, url: a.href, code: seen.code };
+}
+
+// The pairing code: 16 random bytes as 26 base32 letters, in its own file in userData (never in
+// the settings file or the page's storage, so Export never carries it and Import cannot set it).
+function makeLinkCode(bytes = crypto.randomBytes(16)) {
+  const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let out = '', bits = 0, value = 0;
+  for (const b of bytes) {
+    value = (value << 8) | b; bits += 8;
+    while (bits >= 5) { out += ALPHABET[(value >>> (bits - 5)) & 31]; bits -= 5; }
+    value &= (1 << bits) - 1;
+  }
+  if (bits > 0) out += ALPHABET[(value << (5 - bits)) & 31];
+  return out;
+}
+function linkCodePath() { return path.join(app.getPath('userData'), LINK_CODE_FILE); }
+function readLinkCode() {
+  try {
+    const code = fs.readFileSync(linkCodePath(), 'utf8').trim();
+    return LINK_CODE_RE.test(code) ? code : null;
+  } catch { return null; }
+}
+function newLinkCode() {
+  const had = readLinkCode() !== null;
+  const code = makeLinkCode();
+  const file = linkCodePath(), tmp = file + '.tmp';
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(tmp, code, { mode: 0o600 });
+  fs.renameSync(tmp, file);
+  try { fs.chmodSync(file, 0o600); } catch {}
+  console.log('[EGM] Browser extension: pairing code ' + (had ? 'renewed' : 'made'));
+  return code;
+}
+// Compared as two SHA-256 digests of equal length, so the time taken says nothing about the code.
+function sameLinkCode(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const digest = (s) => crypto.createHash('sha256').update(s, 'utf8').digest();
+  return crypto.timingSafeEqual(digest(a), digest(b));
+}
+
+// Two counters over a rolling minute, so links from a website never use up the extension's.
+const _linkTimes = { valid: [], other: [] };
+function linkAllowed(kind, now) {
+  const times = _linkTimes[kind];
+  while (times.length && now - times[0] >= 60000) times.shift();
+  if (times.length >= LINK_PER_MINUTE) return false;
+  times.push(now);
+  return true;
+}
+
+// The main page is ready to take a link once it has loaded (a reload starts the wait again).
+let _linkPageReady = false;
+const _linkQueue = [];
+const _linkPendingNotices = [];
+const _linkNoticeAt = {};
+let _linkLastFetch = -Infinity;
+function linkPageReady() { return _linkPageReady && !!mainWindow && !mainWindow.isDestroyed(); }
+app.on('browser-window-created', (_event, win) => {
+  win.webContents.on('did-navigate', () => { if (win === mainWindow) _linkPageReady = false; });
+  win.webContents.on('did-finish-load', () => { if (win === mainWindow) { _linkPageReady = true; linkFlush(); } });
+});
+
+// A one line notice in the main window; each kind at most once a minute (the edition one once).
+function linkNotice(kind, gapMs = 60000) {
+  const now = Date.now();
+  if (_linkNoticeAt[kind] !== undefined && now - _linkNoticeAt[kind] < gapMs) return;
+  _linkNoticeAt[kind] = now;
+  if (linkPageReady()) mainWindow.webContents.send('link-notice', kind);
+  else if (!_linkPendingNotices.includes(kind)) _linkPendingNotices.push(kind);
+}
+
+function linkDeliver(link, wantFetch) {
+  const now = Date.now();
+  let fetch = wantFetch && now - _linkLastFetch >= LINK_FETCH_GAP_MS;
+  if (subsWindow && !subsWindow.isDestroyed()) {
+    // Subscriptions hides the main window: the link goes into its box in the background, and
+    // nothing is fetched until the person is back there.
+    fetch = false;
+    mainWindow.webContents.send('link-arrived', { url: link.url, fetch: false });
+    if (subsWindow.isMinimized()) subsWindow.restore();
+    subsWindow.show();
+    subsWindow.focus();
+    subsWindow.webContents.send('link-added-in-background');
+  } else {
+    linkShowMain();
+    mainWindow.webContents.send('link-arrived', { url: link.url, fetch });
+  }
+  if (fetch) _linkLastFetch = now;
+}
+
+function linkFlush() {
+  if (!linkPageReady()) return;
+  const links = _linkQueue.splice(0);
+  const lastFetch = links.map(l => l.action === 'fetch').lastIndexOf(true);
+  links.forEach((l, i) => linkDeliver(l, i === lastFetch));
+  for (const kind of _linkPendingNotices.splice(0)) mainWindow.webContents.send('link-notice', kind);
+}
+
+function takeLink(raw) {
+  const now = Date.now();
+  const link = parseLink(raw);
+  const code = link && !LINK_UNSUPPORTED ? readLinkCode() : null;
+  if (!link || !code || !sameLinkCode(link.code, code)) {
+    if (!linkAllowed('other', now)) return;   // over the cap: dropped silently, no notice, no log
+    const why = LINK_UNSUPPORTED || (!link ? 'not a valid link' : !code ? 'no pairing code made' : 'the code does not match');
+    console.log('[EGM] Browser extension: link ignored (' + why + ')');
+    if (LINK_UNSUPPORTED) linkNotice('edition_' + LINK_UNSUPPORTED, Infinity);
+    else linkNotice('ignored');
+    return;
+  }
+  if (!linkAllowed('valid', now)) { linkNotice('too_many'); return; }
+  console.log('[EGM] Browser extension: ' + link.action + ', host ' + new URL(link.url).hostname);
+  if (linkPageReady()) linkDeliver(link, link.action === 'fetch');
+  else {
+    if (_linkQueue.length >= LINK_PER_MINUTE) _linkQueue.shift();
+    _linkQueue.push(link);
+  }
+}
+
+// A start of the app (Windows, Linux) carries the link as an argument after "--". The system
+// passes one link per start, so more than one is not ours: all are ignored.
+function linkFromArgs(argv) {
+  const links = (Array.isArray(argv) ? argv : []).filter(a =>
+    typeof a === 'string' && a.slice(0, LINK_SCHEME.length).toLowerCase() === LINK_SCHEME);
+  if (!links.length) return false;
+  if (links.length > 1) {
+    if (linkAllowed('other', Date.now())) console.log('[EGM] Browser extension: link ignored (more than one link)');
+    return true;
+  }
+  takeLink(links[0]);
+  return true;
+}
+
+// macOS hands the link over as an event, also before the app is ready.
+app.on('open-url', (event, url) => { event.preventDefault(); takeLink(url); });
+
+ipcMain.handle('link-code-get', (event) => {
+  if (!isTrustedSender(event)) return null;
+  return { supported: !LINK_UNSUPPORTED, code: LINK_UNSUPPORTED ? null : readLinkCode() };
+});
+ipcMain.handle('link-code-new', (event) => {
+  if (!isTrustedSender(event) || LINK_UNSUPPORTED) return null;
+  try { return { supported: true, code: newLinkCode() }; } catch { return { supported: true, error: true }; }
+});
+
+linkFromArgs(process.argv);
+// ── Browser extension links · END ──────────────────────────────────────────────────────────
+
 app.whenReady().then(async () => {
   // Set display name AFTER ready so userData path is already locked to 'egm-downloader'
   app.setName('EGM Downloader');

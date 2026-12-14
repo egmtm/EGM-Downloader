@@ -174,7 +174,8 @@ def test_the_rpm_fpm_list_is_exactly_the_decided_lines():
 
 def test_the_rpm_keeps_electron_builders_dependency_list_and_install_script():
     rpm = _pkg()["build"]["rpm"]
-    assert set(rpm) == {"artifactName", "packageCategory", "synopsis", "description", "fpm", "afterRemove"}
+    assert set(rpm) == {"artifactName", "packageCategory", "synopsis", "description", "fpm", "afterRemove",
+                        "mimeTypes", "executableArgs"}
 
 
 # ── the remove script ────────────────────────────────────────────────────────
@@ -188,8 +189,18 @@ GUARD = [
     "fi",
     "",
 ]
-# sha256 of templates/linux/after-remove.tpl in app-builder-lib 26.18.0, the script the .deb uses
+# sha256 of templates/linux/after-remove.tpl in app-builder-lib 26.18.0
 ELECTRON_BUILDER_AFTER_REMOVE = "c454c4d77e217575bb5eb6c1dc13147c0be9ec193c41242bee8c8747e5d62801"
+# The one thing both remove scripts add at the end (browser extension, 1.6): the .desktop file names
+# x-scheme-handler/egmdownloader, so the desktop's list is refreshed once the file is gone.
+DESKTOP_DB_TAIL = """
+
+# The package's menu entry, and with it the egmdownloader:// link type, is gone: refresh the list
+# the desktop reads, as the install script does.
+if hash update-desktop-database 2>/dev/null; then
+    update-desktop-database /usr/share/applications || true
+fi
+"""
 
 
 def _after_remove():
@@ -211,10 +222,13 @@ def test_the_rpm_remove_script_does_nothing_when_a_newer_version_replaces_the_pa
 
 
 def test_the_rest_of_the_rpm_remove_script_is_electron_builders_own():
-    """Apart from the guard the file is electron-builder's script, byte for byte, so an electron-builder
-    update that changes its script shows here (compare, then update the copy and this hash)."""
+    """Apart from the guard and the desktop list refresh at the end, the file is electron-builder's
+    script, byte for byte, so an electron-builder update that changes its script shows here (compare,
+    then update the copy and this hash)."""
     import hashlib
-    lines = _after_remove().split("\n")
+    text = _after_remove()
+    assert text.endswith(DESKTOP_DB_TAIL)
+    lines = text[:-len(DESKTOP_DB_TAIL)].split("\n")
     original = "\n".join(lines[:2] + lines[2 + len(GUARD):])
     assert hashlib.sha256(original.encode("utf-8")).hexdigest() == ELECTRON_BUILDER_AFTER_REMOVE
     installed = PKG.parent / "node_modules" / "app-builder-lib" / "templates" / "linux" / "after-remove.tpl"
@@ -236,15 +250,37 @@ def test_the_remove_script_is_not_packed_into_the_app():
     assert _pkg()["build"]["directories"]["buildResources"] == "build"
 
 
-def test_the_deb_keeps_electron_builders_own_scripts():
+def test_the_deb_remove_script_is_electron_builders_own_plus_the_desktop_list_refresh():
+    """The .deb kept electron-builder's own remove script until 1.6. It now names its own copy only to
+    add the refresh at the end (browser extension): the rest is electron-builder's, byte for byte."""
+    import hashlib
     deb = _pkg()["build"]["deb"]
-    assert "afterRemove" not in deb and "afterInstall" not in deb
-    assert "afterInstall" not in _pkg()["build"]["rpm"]
+    assert deb["afterRemove"] == "build/deb-after-remove.tpl"
+    assert "afterInstall" not in deb and "afterInstall" not in _pkg()["build"]["rpm"]
+    text = (PKG.parent / deb["afterRemove"]).read_text(encoding="utf-8")
+    assert text.endswith(DESKTOP_DB_TAIL)
+    original = text[:-len(DESKTOP_DB_TAIL)]
+    assert hashlib.sha256(original.encode("utf-8")).hexdigest() == ELECTRON_BUILDER_AFTER_REMOVE
+    installed = PKG.parent / "node_modules" / "app-builder-lib" / "templates" / "linux" / "after-remove.tpl"
+    if installed.is_file():
+        assert installed.read_text(encoding="utf-8") == original
+
+
+def test_the_deb_and_rpm_open_egmdownloader_links_and_the_appimage_does_not():
+    """The browser extension's links: the .deb and .rpm menu entry names the link type and passes the
+    link after "--", so it is never read as a switch. The AppImage registers nothing (main.js ignores
+    a link that reaches it), and there is no top level "protocols"."""
+    build = _pkg()["build"]
+    for target in ("deb", "rpm"):
+        assert build[target]["mimeTypes"] == ["x-scheme-handler/egmdownloader"], target
+        assert build[target]["executableArgs"] == ["--", "%U"], target
+    assert "mimeTypes" not in build["linux"] and "executableArgs" not in build["linux"]
+    assert "protocols" not in build and "protocols" not in build["linux"]
 
 
 # ── the AppImage and the .deb settings are as they were ──────────────────────
 
-def test_the_deb_settings_are_untouched():
+def test_the_deb_settings_are_the_decided_ones():
     deb = _pkg()["build"]["deb"]
     assert deb == {
         "artifactName": "EGMdL.deb",
@@ -252,6 +288,9 @@ def test_the_deb_settings_are_untouched():
         "synopsis": "Download videos from 1000+ sites",
         "description": DESCRIPTION,
         "fpm": [f"--version={_app_version()}", LICENSE_IN_DEB],
+        "mimeTypes": ["x-scheme-handler/egmdownloader"],
+        "executableArgs": ["--", "%U"],
+        "afterRemove": "build/deb-after-remove.tpl",
     }
 
 

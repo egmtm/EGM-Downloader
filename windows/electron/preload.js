@@ -50,6 +50,24 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('readd-url', handler);
     return () => ipcRenderer.removeListener('readd-url', handler);
   },
+  // Links from the browser extension, already checked in the shell (main.js, Browser extension links)
+  onLinkArrived:           (cb) => {
+    const handler = (e, link) => cb(link);
+    ipcRenderer.on('link-arrived', handler);
+    return () => ipcRenderer.removeListener('link-arrived', handler);
+  },
+  onLinkNotice:            (cb) => {
+    const handler = (e, kind) => cb(kind);
+    ipcRenderer.on('link-notice', handler);
+    return () => ipcRenderer.removeListener('link-notice', handler);
+  },
+  onLinkAddedInBackground: (cb) => {
+    const handler = () => cb();
+    ipcRenderer.on('link-added-in-background', handler);
+    return () => ipcRenderer.removeListener('link-added-in-background', handler);
+  },
+  linkCodeGet:             ()   => ipcRenderer.invoke('link-code-get'),
+  linkCodeNew:             ()   => ipcRenderer.invoke('link-code-new'),
   isElectron: true,
   platform: 'win',
 });

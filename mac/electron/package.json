@@ -85,7 +85,15 @@
       "gatekeeperAssess": false,
       "entitlements": "entitlements.mac.plist",
       "entitlementsInherit": "entitlements.mac.plist",
-      "minimumSystemVersion": "13.0"
+      "minimumSystemVersion": "13.0",
+      "protocols": [
+        {
+          "name": "EGM Downloader",
+          "schemes": [
+            "egmdownloader"
+          ]
+        }
+      ]
     },
     "dmg": {
       "filesystem": "APFS",

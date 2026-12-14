@@ -32,3 +32,9 @@ if [ -f "$APPARMOR_PROFILE_DEST" ]; then
   fi
   rm -f "$APPARMOR_PROFILE_DEST"
 fi
+
+# The package's menu entry, and with it the egmdownloader:// link type, is gone: refresh the list
+# the desktop reads, as the install script does.
+if hash update-desktop-database 2>/dev/null; then
+    update-desktop-database /usr/share/applications || true
+fi

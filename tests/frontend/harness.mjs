@@ -52,7 +52,7 @@ export function bootPage({ settings = {}, onFetch, prep } = {}) {
 // window.electronAPI is a recorder.
 // onFetch(url, options) may answer a call first (return a response, or a promise of one to answer late);
 // returning nothing falls through to the defaults below.
-export function bootSubsPage({ probeBusy = false, onFetch } = {}) {
+export function bootSubsPage({ probeBusy = false, onFetch, api = {} } = {}) {
   const main = process.env.EGM_RENDERED_PAGE || "/tmp/egm_rendered_index.html";
   const html = readFileSync(main.replace(/(\.[^./]+)?$/, "_subs$1"), "utf8");
   const calls = { quit: [], fetch: [] };
@@ -70,6 +70,7 @@ export function bootSubsPage({ probeBusy = false, onFetch } = {}) {
       w.electronAPI = {
         quit: async (opts) => { calls.quit.push({ ...opts }); return opts && opts.probe ? { busy: ctl.probeBusy } : { success: true }; },
         setActivity() {}, notifySubsDownloads() {}, closeSubscriptions() {},
+        ...api,   // a test's own additions (e.g. onLinkAddedInBackground)
       };
       w.fetch = async (u, o) => {
         calls.fetch.push(u);

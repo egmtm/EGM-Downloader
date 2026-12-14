@@ -145,6 +145,99 @@ try {
     if (e && e.data && e.data.url) _applyReaddUrl(e.data.url);
   });
 } catch {}
+
+// ── Links from the browser extension ──────────────────────────────────────────
+// The shell (main.js, Browser extension links) has already checked each link: one http(s) address
+// and the pairing code. Here it only goes into the box, and "fetch" presses Fetch Info as a person
+// would. A link never downloads.
+const LINK_BOX_MAX = 100;
+const _takeExtensionLink = (link) => {
+  if (!link || typeof link.url !== 'string') return;
+  const urlsEl = document.getElementById('urls');
+  if (!urlsEl) return;
+  const lines = urlsEl.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (!lines.includes(link.url) && lines.length >= LINK_BOX_MAX) {
+    toast(i18nGet('toast.link.box_full') || 'The URL box is full. Fetch or clear it first.', 'err');
+    return;
+  }
+  _applyReaddUrl(link.url);
+  if (link.fetch !== true) return;
+  const fetchBtn = document.getElementById('fetch-btn');
+  if (!fetchBtn || fetchBtn.disabled) {
+    toast(i18nGet('toast.link.fetch_busy') || 'Added. A fetch is already running.');
+    return;
+  }
+  fetchBtn.click();
+};
+const LINK_NOTICES = {
+  ignored:          ['toast.link.ignored', 'A link from the browser was ignored. To use the browser extension, open Advanced, Pairing code, and paste the code into the extension.'],
+  too_many:         ['toast.link.too_many', 'Too many links from the browser. Some were ignored.'],
+  edition_portable: ['toast.link.edition_portable', 'Links from the browser work in the installed app, not in the portable version.'],
+  edition_appimage: ['toast.link.edition_appimage', 'Links from the browser work in the installed app, not in the AppImage.'],
+};
+if (window.electronAPI && typeof window.electronAPI.onLinkArrived === 'function') {
+  try { window.electronAPI.onLinkArrived(_takeExtensionLink); } catch {}
+  try {
+    window.electronAPI.onLinkNotice((kind) => {
+      const n = LINK_NOTICES[kind];
+      if (n) toast(i18nGet(n[0]) || n[1], 'err');
+    });
+  } catch {}
+}
+})();
+
+// ── Advanced > Browser extension: the pairing code (made, shown and renewed in the shell) ──
+(() => {
+  const btn = document.getElementById('adv-link-btn');
+  const modal = document.getElementById('link-modal');
+  if (!btn || !modal) return;
+  if (!window.electronAPI || typeof window.electronAPI.linkCodeGet !== 'function') {
+    document.getElementById('adv-link-section').style.display = 'none';   // only the app's own window has a code
+    return;
+  }
+  const $ = (id) => document.getElementById(id);
+  const input = $('link-code-input');
+  const showBtn = $('link-show-btn');
+  let shown = false;
+  const setShown = (on) => {
+    shown = on;
+    input.type = on ? 'text' : 'password';
+    showBtn.textContent = on ? (i18nGet('link.modal.btn.hide') || 'Hide') : (i18nGet('link.modal.btn.show') || 'Show');
+  };
+  const render = (state) => {
+    const supported = !!(state && state.supported);
+    const code = supported && state.code ? state.code : '';
+    $('link-unsupported').style.display = supported ? 'none' : '';
+    $('link-none').style.display = supported && !code ? '' : 'none';
+    $('link-has-code').style.display = code ? '' : 'none';
+    $('link-confirm').style.display = 'none';
+    input.value = code;
+    setShown(false);
+  };
+  const load = async () => {
+    try { render(await window.electronAPI.linkCodeGet()); } catch { render(null); }
+  };
+  const make = async () => {
+    let r = null;
+    try { r = await window.electronAPI.linkCodeNew(); } catch {}
+    if (!r || r.error || !r.code) { toast(i18nGet('toast.link.code_failed') || 'Could not make a code.', 'err'); return; }
+    render(r);
+  };
+  const close = () => { modal.style.display = 'none'; input.value = ''; };
+  btn.addEventListener('click', () => { modal.style.display = 'flex'; load(); });
+  modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+  $('link-close-btn').addEventListener('click', close);
+  $('link-make-btn').addEventListener('click', make);
+  showBtn.addEventListener('click', () => setShown(!shown));
+  $('link-copy-btn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(input.value);
+      toast(i18nGet('toast.link.code_copied') || 'Code copied', 'ok');
+    } catch { toast(i18nGet('toast.link.copy_failed') || 'Could not copy the code.', 'err'); }
+  });
+  $('link-new-btn').addEventListener('click', () => { $('link-confirm').style.display = ''; });
+  $('link-confirm-cancel-btn').addEventListener('click', () => { $('link-confirm').style.display = 'none'; });
+  $('link-confirm-ok-btn').addEventListener('click', make);
 })();
 
 document.getElementById('quit-on-done-chk').addEventListener('change', function() {

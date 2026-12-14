@@ -1,0 +1,146 @@
+// The page side of the browser extension's links: the main window's box and Fetch Info, the
+// notices, the Advanced > Browser extension dialog, and the one line on the Subscriptions page.
+// The shell has already checked every link (browser_link.test.mjs); the page only places it.
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { bootPage, bootSubsPage, en } from "./harness.mjs";
+
+const S = en.strings;
+const settle = (ms = 40) => new Promise((r) => setTimeout(r, ms));
+const windows = [];
+after(() => windows.forEach((w) => w.close()));
+const CODE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+async function boot({ state = { supported: true, code: null }, api = true } = {}) {
+  const ctl = { arrived: null, notice: null, state, made: 0, copied: [], infoCalls: [] };
+  const t = await bootPage({
+    onFetch: (u, o) => {
+      if (u === "/api/info" || u === "/api/playlist") { ctl.infoCalls.push(JSON.parse(o.body).url); return new Promise(() => {}); }
+    },
+    prep(w) {
+      w.focus = () => {};   // jsdom has no window.focus; the box append calls it
+      if (!api) return;
+      w.electronAPI = {
+        platform: "win",
+        onReceiveUrl() {}, onThemeChanged() {},
+        onLinkArrived: (cb) => { ctl.arrived = cb; },
+        onLinkNotice: (cb) => { ctl.notice = cb; },
+        linkCodeGet: async () => ctl.state,
+        linkCodeNew: async () => { ctl.made++; ctl.state = { supported: true, code: ctl.made === 1 ? CODE : "B".repeat(26) }; return ctl.state; },
+      };
+      Object.defineProperty(w.navigator, "clipboard", { value: { writeText: async (s) => { ctl.copied.push(s); } } });
+    },
+  });
+  windows.push(t.w);
+  const d = t.d;
+  return {
+    ...t, ctl,
+    box: () => d.getElementById("urls").value,
+    toasts: () => [...d.querySelectorAll("#toasts .toast")].map((x) => x.textContent),
+    shown: (id) => d.getElementById(id).style.display !== "none",
+    click: async (id) => { d.getElementById(id).click(); await settle(); },
+  };
+}
+
+test("send: the address goes into the box, after what is there, and a repeat is skipped", async () => {
+  const t = await boot();
+  t.d.getElementById("urls").value = "https://e.com/a";
+  t.ctl.arrived({ url: "https://e.com/it's", fetch: false });
+  t.ctl.arrived({ url: "https://e.com/it's", fetch: false });
+  assert.equal(t.box(), "https://e.com/a\nhttps://e.com/it's");
+  await settle();
+  assert.deepEqual(t.ctl.infoCalls, [], "send never fetches");
+});
+
+test("fetch: the address goes in and Fetch Info is pressed; while a fetch runs it is only added", async () => {
+  const t = await boot();
+  t.ctl.arrived({ url: "https://e.com/1", fetch: true });
+  await settle(80);
+  assert.deepEqual(t.ctl.infoCalls.length > 0, true, "Fetch Info ran");
+  assert.equal(t.d.getElementById("fetch-btn").disabled, true, "the fetch is still going (held)");
+  t.ctl.arrived({ url: "https://e.com/2", fetch: true });
+  assert.ok(t.box().endsWith("https://e.com/2"));
+  assert.ok(t.toasts().includes(S["toast.link.fetch_busy"]));
+});
+
+test("the box takes at most 100 lines from links", async () => {
+  const t = await boot();
+  t.d.getElementById("urls").value = Array.from({ length: 100 }, (_, i) => "https://e.com/" + i).join("\n");
+  t.ctl.arrived({ url: "https://e.com/new", fetch: true });
+  assert.ok(!t.box().includes("https://e.com/new"));
+  assert.ok(t.toasts().includes(S["toast.link.box_full"]));
+  await settle();
+  assert.deepEqual(t.ctl.infoCalls, [], "nothing fetched");
+});
+
+test("the notices from the shell show in the person's language, unknown kinds show nothing", async () => {
+  const t = await boot();
+  for (const k of ["ignored", "too_many", "edition_portable", "edition_appimage", "something_else"]) t.ctl.notice(k);
+  assert.deepEqual(t.toasts(), [S["toast.link.ignored"], S["toast.link.too_many"], S["toast.link.edition_portable"], S["toast.link.edition_appimage"]]);
+});
+
+test("Advanced > Browser extension: no code until asked, then shown hidden, Show, Copy, New code asks first", async () => {
+  const t = await boot();
+  assert.equal(t.d.querySelector('[data-i18n="advanced.section.browser_extension"]').textContent, S["advanced.section.browser_extension"]);
+  assert.ok(!t.shown("link-modal"));
+  await t.click("adv-link-btn");
+  assert.ok(t.shown("link-modal") && t.shown("link-none") && !t.shown("link-has-code") && !t.shown("link-unsupported"));
+  assert.equal(t.ctl.made, 0, "opening the dialog makes nothing");
+  await t.click("link-make-btn");
+  const input = t.d.getElementById("link-code-input");
+  assert.ok(t.shown("link-has-code") && !t.shown("link-none"));
+  assert.equal(input.value, CODE);
+  assert.equal(input.type, "password", "hidden until Show");
+  await t.click("link-show-btn");
+  assert.equal(input.type, "text");
+  assert.equal(t.d.getElementById("link-show-btn").textContent, S["link.modal.btn.hide"]);
+  await t.click("link-copy-btn");
+  assert.deepEqual(t.ctl.copied, [CODE]);
+  assert.ok(t.toasts().includes(S["toast.link.code_copied"]));
+  await t.click("link-new-btn");
+  assert.ok(t.shown("link-confirm"));
+  assert.equal(t.ctl.made, 1, "New code asks before it renews");
+  await t.click("link-confirm-cancel-btn");
+  assert.ok(!t.shown("link-confirm"));
+  assert.equal(input.value, CODE);
+  await t.click("link-new-btn");
+  await t.click("link-confirm-ok-btn");
+  assert.equal(t.ctl.made, 2);
+  assert.equal(input.value, "B".repeat(26));
+  assert.equal(input.type, "password", "a new code starts hidden");
+  await t.click("link-close-btn");
+  assert.ok(!t.shown("link-modal"));
+  assert.equal(input.value, "", "the code leaves the page when the dialog closes");
+  const stored = Object.keys(t.w.localStorage).map((k) => t.w.localStorage.getItem(k)).join("\n");
+  assert.ok(!stored.includes(CODE) && !stored.includes("B".repeat(26)), "never in the page storage");
+});
+
+test("an existing code opens straight to it; the portable and AppImage say it is not available", async () => {
+  const t = await boot({ state: { supported: true, code: CODE } });
+  await t.click("adv-link-btn");
+  assert.ok(t.shown("link-has-code") && !t.shown("link-none"));
+  assert.equal(t.d.getElementById("link-code-input").value, CODE);
+  const p = await boot({ state: { supported: false, code: null } });
+  await p.click("adv-link-btn");
+  assert.ok(p.shown("link-unsupported") && !p.shown("link-none") && !p.shown("link-has-code"));
+  assert.equal(p.d.getElementById("link-unsupported").textContent, S["link.modal.unsupported"]);
+});
+
+test("outside the app (no shell), the Browser extension section is not shown", async () => {
+  const t = await boot({ api: false });
+  assert.ok(!t.shown("adv-link-section"));
+});
+
+test("Subscriptions: a link added in the background says so in one line", async () => {
+  let cb = null;
+  const t = await bootSubsPage({ api: { onLinkAddedInBackground: (f) => { cb = f; } } });
+  windows.push(t.w);
+  assert.equal(typeof cb, "function");
+  assert.equal(t.d.getElementById("link-added-note"), null);
+  cb();
+  const note = t.d.getElementById("link-added-note");
+  assert.equal(note.textContent, S["subscriptions.link_added"]);
+  assert.equal(note.getAttribute("role"), "status");
+  cb();
+  assert.equal(t.d.querySelectorAll("#link-added-note").length, 1, "one line, not a pile");
+});

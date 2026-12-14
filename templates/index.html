@@ -2253,6 +2253,12 @@
           <button class="adv-btn-full" id="adv-import-btn" data-i18n-attr="title:tooltip.import_settings" title="Import settings from a file to restore your preferences">
             <span class="adv-btn-icon blue"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></svg></span><span data-i18n="advanced.btn.import_settings">Import settings</span>
           </button></div>
+          <div id="adv-link-section" style="display:flex;flex-direction:column;gap:4px">
+          <div class="adv-divider"><span class="adv-divider-label" data-i18n="advanced.section.browser_extension">Browser extension</span></div>
+          <button class="adv-btn-full" id="adv-link-btn" data-i18n-attr="title:tooltip.browser_extension" title="The code that lets the browser extension send links to this app">
+            <span class="adv-btn-icon blue"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6 -6"/><path d="M11 6l.46 -.54a5 5 0 0 1 7.07 7.07l-.53 .47"/><path d="M13 18l-.4 .53a5 5 0 0 1 -7.07 -7.07l.47 -.46"/></svg></span><span data-i18n="advanced.btn.browser_extension">Pairing code</span>
+          </button>
+          </div>
           <div class="adv-divider"><span class="adv-divider-label" data-i18n="advanced.section.interface">Interface (show/hide)</span></div>
           <div class="adv-iface-strip"><div class="adv-port-wrap" data-i18n-attr="title:settings.toggle.subtitle" title="Hides the whole settings panel, including Site Cookies — can be re-enabled here">
             <span class="adv-port-label" data-i18n="settings.toggle.label">Settings</span>
@@ -2670,6 +2676,34 @@
       <button class="btn btn-ghost" id="hide-lang-cancel-btn" data-i18n="quality.btn.cancel">Cancel</button>
       <button class="btn btn-primary" id="hide-lang-confirm-btn" data-i18n="lang.modal.hide.confirm">Hide it</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="link-modal" style="display:none">
+  <div class="modal" style="max-width:380px;width:90%">
+    <h3 style="margin-top:0" data-i18n="link.modal.title">Browser extension</h3>
+    <p id="link-unsupported" style="font-size:.8rem;color:var(--text2);display:none" data-i18n="link.modal.unsupported">Not available in this edition. Links from the browser work in the installed app.</p>
+    <div id="link-none" style="display:none">
+      <p style="font-size:.8rem;color:var(--text2)" data-i18n="link.modal.none">The extension "Send to EGM Downloader" needs a code from this app. Make one, then paste it into the extension.</p>
+      <div class="modal-actions"><button class="btn btn-primary" id="link-make-btn" data-i18n="link.modal.btn.make">Make code</button></div>
+    </div>
+    <div id="link-has-code" style="display:none">
+      <p style="font-size:.8rem;color:var(--text2)" data-i18n="link.modal.has_code">Paste this code into the extension. Keep it to yourself: anyone who has it can send links to this app.</p>
+      <div style="display:flex;gap:4px;align-items:center">
+        <input id="link-code-input" type="password" readonly autocomplete="off" style="flex:1;min-width:0;font-family:monospace">
+        <button class="btn btn-ghost btn-sm" id="link-show-btn" data-i18n="link.modal.btn.show">Show</button>
+        <button class="btn btn-ghost btn-sm" id="link-copy-btn" data-i18n="link.modal.btn.copy">Copy</button>
+      </div>
+      <div class="modal-actions"><button class="btn btn-ghost" id="link-new-btn" data-i18n="link.modal.btn.new">New code</button></div>
+      <div id="link-confirm" style="display:none">
+        <p style="font-size:.8rem;color:var(--text2)" data-i18n="link.modal.confirm">Make a new code? The old one stops working, so the extension needs the new one.</p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="link-confirm-cancel-btn" data-i18n="quality.btn.cancel">Cancel</button>
+          <button class="btn btn-primary" id="link-confirm-ok-btn" data-i18n="link.modal.btn.new">New code</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-ghost" id="link-close-btn" data-i18n="update.uptodate.btn.close">Close</button></div>
   </div>
 </div>
 

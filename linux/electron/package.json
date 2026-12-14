@@ -108,7 +108,15 @@
       "fpm": [
         "--version=1.5.7.0",
         "../../LICENSE=/usr/share/doc/egm-downloader/copyright"
-      ]
+      ],
+      "mimeTypes": [
+        "x-scheme-handler/egmdownloader"
+      ],
+      "executableArgs": [
+        "--",
+        "%U"
+      ],
+      "afterRemove": "build/deb-after-remove.tpl"
     },
     "rpm": {
       "artifactName": "EGMdL.rpm",
@@ -126,6 +134,13 @@
         "--rpm-auto-add-exclude-directories=/usr/share/icons/hicolor/512x512/apps",
         "--rpm-auto-add-exclude-directories=/usr/share/licenses",
         "../../LICENSE=/usr/share/licenses/egm-downloader/LICENSE"
+      ],
+      "mimeTypes": [
+        "x-scheme-handler/egmdownloader"
+      ],
+      "executableArgs": [
+        "--",
+        "%U"
       ],
       "afterRemove": "build/rpm-after-remove.tpl"
     },

@@ -392,6 +392,27 @@ if (window.electronAPI && window.electronAPI.onThemeChanged) {
   });
 }
 
+// ── A link from the browser extension went to the main window's box (main.js, Browser extension links)
+if (window.electronAPI && typeof window.electronAPI.onLinkAddedInBackground === 'function') {
+  let _linkNoteTimer = null;
+  window.electronAPI.onLinkAddedInBackground(() => {
+    let el = document.getElementById('link-added-note');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'link-added-note';
+      el.setAttribute('role', 'status');
+      el.style.cssText = 'position:fixed;inset-inline:0;bottom:18px;margin-inline:auto;width:max-content;max-width:90%;z-index:9999;'
+        + 'background:var(--surf2);color:var(--text);border:1px solid var(--border);border-radius:7px;'
+        + 'padding:8px 14px;font-size:.78rem;box-shadow:0 4px 14px rgba(0,0,0,.25)';
+      document.body.appendChild(el);
+    }
+    el.textContent = i18nGet('subscriptions.link_added') || 'Link added to the main window.';
+    el.style.display = '';
+    clearTimeout(_linkNoteTimer);
+    _linkNoteTimer = setTimeout(() => { el.style.display = 'none'; }, 4000);
+  });
+}
+
 // ── Restore focus after native dialogs ───────────────────────────────────────
 // Native confirm/alert/prompt replaced with in-page modals (egmConfirm,
 // egmAlert, egmPrompt) to avoid Electron focus theft. No wrapper needed.
