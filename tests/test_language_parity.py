@@ -169,6 +169,7 @@ EXTRA = {
         "settings.toggle.sponsorblock_outro",
         "settings.toggle.sponsorblock_sponsor",
         "status.bar.count",
+        "themes.cat.browsers",
         "themes.cat.comfort",
         "themes.cat.memes",
         "themes.cat.modern",
@@ -296,10 +297,10 @@ def test_every_themes_category_is_named_by_the_language_file():
     labels = re.search(r"const CAT_LABELS = \{(.*?)\n\};", page, re.S).group(1)
     ids = set(re.findall(r"\b(\w+):\s*'", labels)) - {"seasonal", "custom"}
     sections = re.findall(r"key: '([^']+)'", re.search(r"const SECTIONS = \[(.*?)\n\];", page, re.S).group(1))
-    assert len(ids) == 31 and len(sections) == 5, f"expected 31 categories and 5 sections, found {len(ids)} and {len(sections)}"
+    assert len(ids) == 32 and len(sections) == 5, f"expected 32 categories and 5 sections, found {len(ids)} and {len(sections)}"
     missing = sorted({f"themes.cat.{i}" for i in ids} - set(EN)) + sorted(set(sections) - set(EN))
     assert not missing, f"the Themes sidebar names these in a language file, but en.json lacks them: {missing}"
-    assert "'themes.cat.' + id" in page, "the sidebar no longer reads themes.cat.<id>, so the 31 translations never show"
+    assert "'themes.cat.' + id" in page, "the sidebar no longer reads themes.cat.<id>, so the 32 translations never show"
     unused = sorted(k for k in EN if k.startswith("themes.cat.") and k[len("themes.cat."):] not in ids)
     assert not unused, f"language keys for categories the page does not have: {unused}"
 
