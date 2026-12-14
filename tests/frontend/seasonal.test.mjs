@@ -26,11 +26,19 @@ test("variable holidays: Hanukkah keeps its full window past New Year, from the 
   assert.ok(!on(2027, 1, 20).includes("hanukkah"));
 });
 
-test("variable holidays: every day 2026 to 2030, any time of day, equals 30 days either side of the real date", () => {
+test("variable holidays: every day 2026 to 2030, any time of day, equals the window around the real date", () => {
   const DAY = 86400000;
   const dates = new Function(src + "\nreturn SEASONAL_VARIABLE;")();
-  const truth = (key, y, m, d) => Object.entries(dates[key]).some(([Y, [hm, hd]]) =>
-    Math.abs(Math.round((Date.UTC(y, m, d) - Date.UTC(+Y, hm - 1, hd)) / DAY)) <= 30);
+  const span = new Function(src + "\nreturn SEASONAL_SPAN;")();
+  // 30 days either side, or [days before, days after] from SEASONAL_SPAN; an "after" naming a holiday ends the day before it.
+  const truth = (key, y, m, d) => Object.entries(dates[key]).some(([Y, [hm, hd]]) => {
+    const off = Math.round((Date.UTC(y, m, d) - Date.UTC(+Y, hm - 1, hd)) / DAY);
+    const [before, after] = span[key] || [30, 30];
+    const last = typeof after === "string"
+      ? Math.round((Date.UTC(+Y, dates[after][Y][0] - 1, dates[after][Y][1]) - Date.UTC(+Y, hm - 1, hd)) / DAY) - 1
+      : after;
+    return off >= -before && off <= last;
+  });
   for (let t = Date.UTC(2026, 0, 1); t < Date.UTC(2031, 0, 1); t += DAY) {
     const u = new Date(t), y = u.getUTCFullYear(), m = u.getUTCMonth(), d = u.getUTCDate();
     for (const hour of [0, 12, 23]) {
@@ -40,6 +48,21 @@ test("variable holidays: every day 2026 to 2030, any time of day, equals 30 days
       }
     }
   }
+});
+
+test("Ramadan and Eid: Ramadan from 14 days before to its last day, Eid from Ramadan's last 3 days", () => {
+  assert.ok(!on(2027, 1, 24).includes("ramadan") && on(2027, 1, 25).includes("ramadan"), "Ramadan 2027 starts Feb 8, so it opens Jan 25");
+  assert.ok(on(2027, 3, 8).includes("ramadan") && !on(2027, 3, 9).includes("ramadan"), "and closes on its last day, Mar 8, the day before Eid");
+  assert.ok(!on(2027, 3, 5).includes("eid") && on(2027, 3, 6).includes("eid"), "Eid 2027 is Mar 9, so it opens Mar 6, in Ramadan's last days");
+  assert.ok(on(2027, 4, 8).includes("eid") && !on(2027, 4, 9).includes("eid"), "and still closes 30 days after");
+  assert.ok(!on(2029, 12, 22).includes("ramadan") && on(2029, 12, 23).includes("ramadan"), "Ramadan 2030 starts Jan 6, so it opens Dec 23 of the year before");
+});
+
+test("short fixed windows: Orthodox Christmas across New Year, Women's Day", () => {
+  assert.ok(!on(2026, 12, 23).includes("orthodoxchristmas") && on(2026, 12, 24).includes("orthodoxchristmas"), "opens Dec 24");
+  assert.ok(on(2027, 1, 14).includes("orthodoxchristmas") && !on(2027, 1, 15).includes("orthodoxchristmas"), "closes after Jan 14");
+  assert.ok(!on(2027, 2, 21).includes("womensday") && on(2027, 2, 22).includes("womensday"), "opens Feb 22");
+  assert.ok(on(2027, 3, 15).includes("womensday") && !on(2027, 3, 16).includes("womensday"), "closes after Mar 15");
 });
 
 // Boots the rendered main page with the clock frozen at y-m-d (self-contained, so it runs on any branch's harness).
