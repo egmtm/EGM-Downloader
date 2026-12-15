@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Send to EGM Downloader: settings</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="options">
+<h1>Send to EGM Downloader: settings</h1>
+<h2>Pairing code</h2>
+<p id="status">Checking…</p>
+<p id="saved-row" class="row" hidden>
+  <span id="saved-code"></span>
+  <button id="toggle-show" type="button">Show</button>
+  <button id="remove" type="button">Remove code</button>
+</p>
+<form id="code-form">
+  <p><label for="code-input">Paste the code from EGM Downloader (Advanced tab, "Pairing code"):</label></p>
+  <p class="row">
+    <input id="code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <button type="submit">Save code</button>
+  </p>
+</form>
+<p id="message" role="status"></p>
+<p class="small">The code is kept in this browser's own storage for this extension and is not synced. The extension never sends it anywhere and never puts it in a link: it uses the code only to sign the link it opens for the EGM Downloader app.</p>
+<script src="lib/link.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

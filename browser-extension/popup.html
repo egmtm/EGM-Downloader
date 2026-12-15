@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Send to EGM Downloader</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="popup">
+<h1>Send to EGM Downloader</h1>
+<div class="actions">
+  <button id="send" type="button" disabled>Send to app</button>
+  <button id="fetch" type="button" disabled>Send and Fetch Info</button>
+</div>
+<p id="no-code" class="notice" hidden>No pairing code is saved yet. Open EGM Downloader, go to the Advanced tab, click "Pairing code", make a code if there is none yet, and paste it into this extension's settings.</p>
+<p id="page-problem" class="notice" hidden></p>
+<p id="open-problem" class="notice" hidden>The browser did not open the link. Nothing was sent.</p>
+<p id="sign-problem" class="notice" hidden>This browser could not sign the link. Nothing was sent.</p>
+<p id="handed-over" class="notice" hidden>The link was handed to the browser. If the browser asks whether to open it, allow it.</p>
+<p><button id="open-settings" type="button">Open settings</button></p>
+<p class="small">Nothing happened? This extension cannot see whether the app is installed. Check that EGM Downloader is installed, that the browser was allowed to open the link, and that the code saved here is the one the app shows (Advanced tab, "Pairing code"). A link is good for five minutes: if you answered the browser's question later than that, click again.</p>
+<p class="small">Works with the installed app on Windows, macOS and Linux (.deb and .rpm). It does not work with the AppImage or the Windows portable.</p>
+<script src="lib/link.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

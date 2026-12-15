@@ -1,0 +1,81 @@
+/* Send to EGM Downloader: one small style sheet for the popup and the settings page.
+   Licence: GNU Affero General Public License v3.0 (see LICENSE).
+   Only the browser's own system colours are used, so both pages follow a light or a dark theme. */
+:root {
+  color-scheme: light dark;
+}
+body {
+  margin: 0;
+  padding: 12px;
+  background: Canvas;
+  color: CanvasText;
+  font: 13px/1.4 system-ui, sans-serif;
+}
+body.popup {
+  width: 300px;
+}
+/* Firefox only, and only when the link is opened in a frame inside the popup (see popup.js).
+   Firefox then draws its question "Allow the extension ... to open the link?" inside the popup,
+   34em wide and 14em high in the browser's own message font, and cuts off what does not fit. So
+   the popup uses that font and is sized in its units, larger than the question. */
+@supports (-moz-appearance: none) {
+  body.popup.frame-way {
+    font: message-box;
+    line-height: 1.4;
+    width: 36em;
+    min-height: 18em;
+    box-sizing: border-box;
+  }
+}
+h1 {
+  margin: 0 0 10px;
+  font-size: 1.08em;
+  font-weight: 600;
+}
+h2 {
+  margin: 18px 0 6px;
+  font-size: 1em;
+  font-weight: 600;
+}
+p {
+  margin: 8px 0;
+}
+button,
+input {
+  font: inherit;
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.actions button {
+  padding: 7px 10px;
+  text-align: left;
+}
+.notice {
+  padding: 6px 8px;
+  border: 1px solid GrayText;
+  border-radius: 4px;
+}
+.small {
+  font-size: 0.85em;
+  color: GrayText;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+#code-input,
+#saved-code {
+  font-family: ui-monospace, monospace;
+}
+#code-input {
+  width: 30ch;
+  padding: 4px 6px;
+}
+[hidden] {
+  display: none !important;
+}

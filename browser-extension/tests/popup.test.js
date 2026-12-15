@@ -1,0 +1,304 @@
+// Unit tests for popup.js: what the popup does at a click, run against a small stand in for the
+// page and for the browser's extension calls. Node's built in test runner, no dependencies.
+// The stand in takes its elements from popup.html, so a line the script names must be in the page.
+// Run from the browser-extension folder:   node --test tests/link.test.js tests/popup.test.js
+// Licence: GNU Affero General Public License v3.0 (see LICENSE).
+"use strict";
+
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const nodeCrypto = require("node:crypto");
+const EgmLink = require("../lib/link.js");
+
+const FOLDER = path.join(__dirname, "..");
+const POPUP_JS = fs.readFileSync(path.join(FOLDER, "popup.js"), "utf8");
+const POPUP_HTML = fs.readFileSync(path.join(FOLDER, "popup.html"), "utf8");
+
+const CODE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const PAGE = "https://example.com/watch?v=abc&t=1";
+// Rows 1 and 2 of the known answers: this code, this page, the time 1797300000.
+const KNOWN_SEND = "egmdownloader://send?v=2&t=1797300000&url=https%3A%2F%2Fexample.com%2Fwatch%3Fv%3Dabc%26t%3D1&sig=2b67df999b4bc2de68b0ecff6744fb6a61be35633b8e444561b2205a95232196";
+const KNOWN_FETCH = "egmdownloader://fetch?v=2&t=1797300000&url=https%3A%2F%2Fexample.com%2Fwatch%3Fv%3Dabc%26t%3D1&sig=7bbd52d3fe137d037d05f45342d8416c44494e744a80e1226aab6f009fd1b1b5";
+
+// Let everything that is ready to run, run.
+async function settle() {
+  for (let i = 0; i < 5; i++) await new Promise((resolve) => setImmediate(resolve));
+}
+
+async function withCrypto(fake, body) {
+  const real = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+  Object.defineProperty(globalThis, "crypto", { value: fake, configurable: true, writable: true });
+  try {
+    return await body();
+  } finally {
+    Object.defineProperty(globalThis, "crypto", real);
+  }
+}
+
+// A popup: the elements of popup.html, the two extension calls the script reads, and a clock.
+// options: code (the saved code, or undefined), url (the tab's address), clock (milliseconds),
+// source (popup.js, or a changed copy of it), beforeAnswer (runs before the saved code is given).
+async function openPopup(options = {}) {
+  const page = {
+    elements: new Map(),
+    appended: [],       // what was added to the page: the frames that open a link
+    tabUpdates: [],     // calls to tabs.update
+    closed: 0,          // calls to window.close
+    bodyClasses: [],
+    clock: options.clock ?? 1797300000000,
+    clockReads: 0,
+  };
+  for (const [, id, rest] of POPUP_HTML.matchAll(/<\w+ id="([^"]+)"([^>]*)>/g)) {
+    page.elements.set(id, {
+      id,
+      hidden: /\bhidden\b/.test(rest),
+      disabled: /\bdisabled\b/.test(rest),
+      textContent: "",
+      listeners: {},
+      addEventListener(type, listener) { this.listeners[type] = listener; },
+      remove() { page.elements.delete(this.id); },
+    });
+  }
+  const sandbox = {
+    document: {
+      getElementById: (id) => page.elements.get(id) ?? null,
+      createElement: (tag) => ({ tag, id: "", hidden: false, src: undefined, remove() { page.elements.delete(this.id); } }),
+      body: {
+        classList: { add: (name) => page.bodyClasses.push(name) },
+        appendChild: (node) => { page.appended.push(node); if (node.id) page.elements.set(node.id, node); },
+      },
+    },
+    window: { close: () => { page.closed++; } },
+    browser: {
+      storage: { local: { get: async () => {
+        if (options.beforeAnswer) await options.beforeAnswer(page);
+        return options.code === undefined ? {} : { pairingCode: options.code };
+      } } },
+      tabs: {
+        query: async () => (options.url === undefined ? [] : [{ id: 7, url: options.url }]),
+        update: async (id, change) => { page.tabUpdates.push({ id, change }); },
+      },
+      runtime: { openOptionsPage: async () => {} },
+    },
+    EgmLink,
+    Date: { now: () => { page.clockReads++; return page.clock; } },
+  };
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(options.source ?? POPUP_JS, sandbox, { filename: "popup.js" });
+  await settle();
+  page.line = (id) => { const e = page.elements.get(id); assert.ok(e, "no element " + id); return e; };
+  page.click = (id) => page.line(id).listeners.click();
+  page.shown = () => ["no-code", "page-problem", "open-problem", "sign-problem", "handed-over"].filter((id) => !page.line(id).hidden);
+  return page;
+}
+
+// ── How the link is opened ───────────────────────────────────────────────────
+
+test("OPEN_LINK_IN is \"frame\": a switch to \"tab\" is a deliberate act", () => {
+  const lines = POPUP_JS.match(/^\s*const OPEN_LINK_IN = .*$/gm);
+  assert.deepEqual(lines, ['  const OPEN_LINK_IN = "frame";']);
+});
+
+test("with \"frame\", a click opens the link in a hidden frame and touches no tab", async () => {
+  const page = await openPopup({ code: CODE, url: PAGE });
+  assert.deepEqual(page.bodyClasses, ["frame-way"]);
+  assert.deepEqual(page.shown(), []);
+  assert.equal(page.line("send").disabled, false);
+  await page.click("send");
+  assert.equal(page.appended.length, 1);
+  assert.equal(page.appended[0].tag, "iframe");
+  assert.equal(page.appended[0].hidden, true);
+  assert.equal(page.appended[0].src, KNOWN_SEND);
+  assert.deepEqual(page.tabUpdates, []);
+  assert.equal(page.closed, 0);
+  assert.deepEqual(page.shown(), ["handed-over"]);
+  assert.equal(page.line("send").disabled, false);
+});
+
+test("the \"tab\" way is still there behind the constant, and opens the same signed link", async () => {
+  const source = POPUP_JS.replace('const OPEN_LINK_IN = "frame";', 'const OPEN_LINK_IN = "tab";');
+  assert.notEqual(source, POPUP_JS);
+  const page = await openPopup({ code: CODE, url: PAGE, source });
+  await page.click("fetch");
+  assert.deepEqual(page.appended, []);
+  assert.equal(JSON.stringify(page.tabUpdates), JSON.stringify([{ id: 7, change: { url: KNOWN_FETCH } }]));
+  assert.equal(page.closed, 1);
+});
+
+// ── The two actions, the time, the signature ─────────────────────────────────
+
+test("both actions open the known answers for the same inputs", async () => {
+  const page = await openPopup({ code: CODE, url: PAGE, clock: 1797300000000 });
+  await page.click("send");
+  await page.click("fetch");
+  assert.deepEqual(page.appended.map((frame) => frame.src), [KNOWN_SEND, KNOWN_FETCH]);
+  // The second frame takes the place of the first: one frame in the page at a time.
+  assert.equal(page.elements.get("handoff"), page.appended[1]);
+});
+
+test("the time in the link is whole seconds, rounded down, read once", async () => {
+  const page = await openPopup({ code: CODE, url: PAGE, clock: 1797300000999 });
+  await page.click("send");
+  assert.equal(page.appended[0].src, KNOWN_SEND);
+  assert.equal(page.clockReads, 1);
+});
+
+test("the time in the link is the moment of the click, not the moment the link is ready", async () => {
+  // The clock runs on by 90 seconds while the popup waits for the saved code.
+  const page = await openPopup({ code: CODE, url: PAGE, clock: 1797300000000 });
+  const slow = await openPopup({
+    code: CODE, url: PAGE, clock: 1797300000000,
+    beforeAnswer: (p) => { if (p.clicked) p.clock += 90000; },
+  });
+  slow.clicked = true;
+  await slow.click("send");
+  await page.click("send");
+  assert.equal(slow.clock, 1797300090000);
+  assert.equal(slow.appended[0].src, KNOWN_SEND);
+  assert.equal(slow.appended[0].src, page.appended[0].src);
+});
+
+test("a later click carries a later time and another signature", async () => {
+  const page = await openPopup({ code: CODE, url: PAGE, clock: 1797300000000 });
+  await page.click("send");
+  page.clock = 1797300001000;
+  await page.click("send");
+  const [first, second] = page.appended.map((frame) => frame.src);
+  assert.match(second, /\?v=2&t=1797300001&/);
+  assert.notEqual(first.slice(-64), second.slice(-64));
+});
+
+test("the link that is opened never holds the code, and is never the old kind", async () => {
+  for (const code of [CODE, "MZXW6YTBOI2DSNRTGQZDKMRUHE", "234567ABCDEFGHIJKLMNOPQRST"]) {
+    const page = await openPopup({ code, url: "https://example.com/it's_(live)!*#top" });
+    await page.click("send");
+    await page.click("fetch");
+    assert.equal(page.appended.length, 2);
+    for (const frame of page.appended) {
+      assert.match(frame.src, /^egmdownloader:\/\/(?:send|fetch)\?v=2&t=[1-9][0-9]{9}&url=[A-Za-z0-9\-_.~%]+&sig=[0-9a-f]{64}$/);
+      assert.ok(!frame.src.toUpperCase().includes(code));
+      assert.doesNotMatch(frame.src, /v=1|code=/);
+    }
+  }
+});
+
+// ── Nothing before the whole link is there ───────────────────────────────────
+
+test("while the signature is being made nothing is opened; a popup closed then sends nothing", async () => {
+  let finish;
+  const real = nodeCrypto.webcrypto.subtle;
+  const held = {
+    subtle: {
+      importKey: (...args) => real.importKey(...args),
+      sign: (...args) => new Promise((resolve) => { finish = () => resolve(real.sign(...args)); }),
+    },
+  };
+  await withCrypto(held, async () => {
+    const page = await openPopup({ code: CODE, url: PAGE });
+    const click = page.click("send");
+    await settle();
+    // The signing call is waiting. A popup that is closed now stays in this state for good.
+    assert.equal(typeof finish, "function");
+    assert.deepEqual(page.appended, []);
+    assert.deepEqual(page.tabUpdates, []);
+    assert.deepEqual(page.shown(), []);
+    assert.equal(page.line("send").disabled, true);
+    assert.equal(page.line("fetch").disabled, true);
+    // When the signature does come, the whole link is opened, and only then.
+    finish();
+    await click;
+    assert.deepEqual(page.appended.map((frame) => frame.src), [KNOWN_SEND]);
+  });
+});
+
+test("signing that fails: nothing is opened and one line says so", async () => {
+  const real = nodeCrypto.webcrypto.subtle;
+  const fakes = [
+    undefined,
+    {},
+    { subtle: { importKey: () => Promise.reject(new Error("no")), sign: (...a) => real.sign(...a) } },
+    { subtle: { importKey: (...a) => real.importKey(...a), sign: () => Promise.reject(new Error("no")) } },
+    { subtle: { importKey: (...a) => real.importKey(...a), sign: async () => new ArrayBuffer(31) } },
+  ];
+  for (const fake of fakes) {
+    for (const action of ["send", "fetch"]) {
+      await withCrypto(fake, async () => {
+        const page = await openPopup({ code: CODE, url: PAGE });
+        await page.click(action);
+        assert.deepEqual(page.appended, []);
+        assert.deepEqual(page.tabUpdates, []);
+        assert.equal(page.closed, 0);
+        assert.deepEqual(page.shown(), ["sign-problem"]);
+      });
+    }
+  }
+  assert.match(POPUP_HTML, /<p id="sign-problem" class="notice" hidden>This browser could not sign the link\. Nothing was sent\.<\/p>/);
+});
+
+test("after a failed signing, a click that works takes the line away again", async () => {
+  const page = await openPopup({ code: CODE, url: PAGE });
+  await withCrypto({}, () => page.click("send"));
+  assert.deepEqual(page.shown(), ["sign-problem"]);
+  await page.click("send");
+  assert.deepEqual(page.shown(), ["handed-over"]);
+  assert.deepEqual(page.appended.map((frame) => frame.src), [KNOWN_SEND]);
+});
+
+test("a clock that gives no ten digit time: nothing is opened", async () => {
+  for (const clock of [0, 999999999999, 10000000000000, NaN]) {
+    const page = await openPopup({ code: CODE, url: PAGE, clock });
+    await page.click("send");
+    assert.deepEqual(page.appended, [], String(clock));
+    assert.deepEqual(page.shown(), ["sign-problem"]);
+  }
+});
+
+// ── No code, or a page that cannot be sent ───────────────────────────────────
+
+test("no code saved: nothing is opened, whatever the page, and only the pairing code line shows", async () => {
+  for (const url of [PAGE, "about:blank", undefined]) {
+    for (const code of [undefined, "", "ABCDEFGHIJKLMNOPQRSTUVWXY", "abcdefghijklmnopqrstuvwxyz"]) {
+      const page = await openPopup({ code, url });
+      assert.deepEqual(page.shown(), ["no-code"]);
+      assert.equal(page.line("send").disabled, true);
+      assert.equal(page.line("fetch").disabled, true);
+      await page.click("send");
+      await page.click("fetch");
+      assert.deepEqual(page.appended, []);
+      assert.deepEqual(page.tabUpdates, []);
+      assert.deepEqual(page.shown(), ["no-code"]);
+    }
+  }
+});
+
+test("a page that cannot be sent: nothing is opened and one line says why", async () => {
+  const cases = {
+    "about:blank": /only web pages/,
+    "https://user:password@example.com/": /user name or password/,
+    ["https://example.com/" + "a".repeat(2048)]: /too long/,
+    "https://example.com/a b": /no usable address/,
+    ["https://example.com/?q=" + CODE]: /holds the pairing code/,
+  };
+  for (const [url, wording] of Object.entries(cases)) {
+    const page = await openPopup({ code: CODE, url });
+    await page.click("send");
+    await page.click("fetch");
+    assert.deepEqual(page.appended, [], url);
+    assert.deepEqual(page.tabUpdates, []);
+    assert.deepEqual(page.shown(), ["page-problem"], url);
+    assert.match(page.line("page-problem").textContent, wording);
+    assert.equal(page.line("send").disabled, true);
+  }
+});
+
+test("what is sent is the page as it is at the click, not as it was when the popup opened", async () => {
+  const options = { code: CODE, url: PAGE };
+  const page = await openPopup(options);
+  options.url = "about:blank";
+  await page.click("send");
+  assert.deepEqual(page.appended, []);
+  assert.deepEqual(page.shown(), ["page-problem"]);
+});
