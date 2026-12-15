@@ -1346,6 +1346,8 @@ ipcMain.handle('link-code-get', (event) => {
 });
 ipcMain.handle('link-code-new', (event) => {
   if (!isTrustedSender(event) || LINK_UNSUPPORTED) return null;
+  // A code file that could not be read is never written over: there may be a code the extension holds.
+  if (readLinkCode().state === 'error') return { supported: true, error: true };
   try { return { supported: true, code: newLinkCode() }; } catch { return { supported: true, error: true }; }
 });
 

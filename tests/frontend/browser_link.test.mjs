@@ -389,6 +389,21 @@ test("a read error is not kept as no code: the next link reads again, and the di
   assert.deepEqual({ ...await s.handlers["link-code-get"]({ trusted: true }) }, { supported: true, code: C1 });
 });
 
+test("New code refuses, and writes nothing, while the code file cannot be read", async () => {
+  const s = load();
+  s.ready();
+  const file = path.join(s.dir, "browser-link-code");
+  s.io.failRead = true;
+  assert.deepEqual({ ...await s.handlers["link-code-new"]({ trusted: true }) }, { supported: true, error: true });
+  assert.equal(readFileSync(file, "utf8"), C1, "the code that is there stays");
+  assert.deepEqual(readdirSync(s.dir), ["browser-link-code"], "no temporary file either");
+  assert.ok(!s.logs.some(l => /pairing code (made|renewed)/.test(l)));
+  s.io.failRead = false;
+  const r = await s.handlers["link-code-new"]({ trusted: true });
+  assert.match(r.code, /^[A-Z2-7]{26}$/, "once the file reads again, New code works");
+  assert.notEqual(r.code, C1);
+});
+
 test("Make code and New code put the new code in the cache without a read", async () => {
   const s = load({ code: null });
   s.ready();
