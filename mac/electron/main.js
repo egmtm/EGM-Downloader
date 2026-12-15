@@ -1231,11 +1231,13 @@ app.on('browser-window-created', (_event, win) => {
     _linkHeld.clear();
   });
   win.on('show', () => { if (win === mainWindow) linkShowHeld(); });
+  win.on('restore', () => { if (win === mainWindow) linkShowHeld(); });
 });
 
 // A one line notice in the main window; each kind at most once a minute (the edition one once a
-// session, whatever the clock does). While the main window is not shown it is held, and dropped if
-// it is 5 minutes old by then. A time from the future counts as expired, here and for a held notice.
+// session, whatever the clock does). While the main window is not shown (hidden or minimized) it
+// is held until it is shown or restored, and dropped if it is 5 minutes old by then. A time from
+// the future counts as expired, here and for a held notice.
 function linkNotice(kind, gapMs = 60000) {
   const now = Date.now();
   const at = _linkNoticeAt[kind];
@@ -1245,7 +1247,7 @@ function linkNotice(kind, gapMs = 60000) {
   linkShowHeld();
 }
 function linkShowHeld() {
-  if (!linkPageReady() || !mainWindow.isVisible()) return;
+  if (!linkPageReady() || !mainWindow.isVisible() || mainWindow.isMinimized()) return;   // minimized counts as not shown
   const now = Date.now();
   for (const [kind, at] of [..._linkHeld]) {
     _linkHeld.delete(kind);

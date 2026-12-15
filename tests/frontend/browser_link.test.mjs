@@ -65,7 +65,7 @@ function win(name) {
     name, sent, visible: true, minimized: false, destroyed: false, calls: [],
     isDestroyed() { return this.destroyed; }, isMinimized() { return this.minimized; },
     isVisible() { return this.visible; },
-    restore() { this.calls.push("restore"); this.minimized = false; },
+    restore() { this.calls.push("restore"); this.minimized = false; (winOn.restore || []).forEach(f => f()); },
     show() { this.calls.push("show"); this.visible = true; (winOn.show || []).forEach(f => f()); },
     focus() { this.calls.push("focus"); },
     on(ev, fn) { (winOn[ev] = winOn[ev] || []).push(fn); },
@@ -606,6 +606,16 @@ test("notices are held while the main window is hidden, shown on show, one per k
   k.clock.now += 300000;
   k.main.show();
   assert.deepEqual(notices(k.main), ["ignored"], "exactly 300 s: still shown");
+});
+
+test("a minimized main window holds the notice too, and restore shows it, as show does", () => {
+  const s = load();
+  s.ready();
+  s.main.minimized = true;   // visible stays true: what isVisible() says for a minimized window is not relied on
+  s.ctx.takeLink(link(s, "send", "https://a.example/", C2));
+  assert.deepEqual(notices(s.main), [], "held while minimized");
+  s.main.restore();
+  assert.deepEqual(notices(s.main), ["ignored"], "shown on restore");
 });
 
 test("a failed main load drops queued links and held notices, and the page is not ready until a new load", () => {
