@@ -23,7 +23,7 @@ function blockOf(src) {
   return src.slice(a, src.indexOf("\n", b) + 1);
 }
 
-// ── The contract, as the extension builds it (design revision 4.2, section 2) ──
+// ── The contract, as the extension builds it ──
 const C1 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const C2 = "MZXW6YTBOI2DSNRTGQZDKMRUHE";
 const C3 = "234567ABCDEFGHIJKLMNOPQRST";
@@ -148,7 +148,7 @@ test("the block is byte identical in the three shells, and each shell has its gl
   assert.match(srcOf("mac"), /app\.focus\(\{ steal: true \}\)/);
 });
 
-test("L1: each shell shows the window for a link only after its normal start has shown it", () => {
+test("each shell shows the window for a link only after its normal start has shown it", () => {
   for (const s of SHELLS) {
     const src = srcOf(s);
     assert.match(src, /let _linkMainShown = false;\nfunction linkShowMain\(\) \{\n  if \(!_linkMainShown \|\| !mainWindow \|\| mainWindow\.isDestroyed\(\)\) return;\n/, s);
@@ -295,7 +295,7 @@ test("the signature is checked before the time: a link both too old and wrongly 
   }
 });
 
-// ── Time (design 3) ──
+// ── Time ──
 
 test("time: 300 s old and 60 s ahead are taken, 301 s old and 61 s ahead are refused with too late", () => {
   for (const [dt, ok] of [[-300, true], [-301, false], [60, true], [61, false]]) {
@@ -306,7 +306,7 @@ test("time: 300 s old and 60 s ahead are taken, 301 s old and 61 s ahead are ref
   }
 });
 
-// ── Used once (design 4) ──
+// ── Used once ──
 
 test("a repeat is dropped silently, in any spelling, also at exactly t + 300", () => {
   const s = load();
@@ -360,7 +360,7 @@ test("valid counter: the 21st link in a minute is dropped, not remembered, and t
   assert.equal(s.ctx.takeLink(l21), true, "sent again a minute later (still in time): taken");
 });
 
-// ── The code, read once (design 5.2) ──
+// ── The code, read once ──
 
 test("the code file is read once: with a code, and with no file", () => {
   const a = load();
@@ -434,7 +434,7 @@ test("the pairing code: 26 base32 letters from 16 bytes, file mode 0600, two gat
   assert.equal(Object.keys(handlers).length, 2, "no IPC sets a given code");
 });
 
-// ── The order of checks, counters and notices (design 5.1) ──
+// ── The order of checks, counters and notices ──
 
 test("the other counter comes before the log line for every failing step", () => {
   const cases = {
@@ -579,7 +579,7 @@ test("a page reload waits again before links are handed over", () => {
   assert.deepEqual(arrived(s.main).map(x => x.url), ["https://a.example/"]);
 });
 
-// ── Held notices (9.3) and a failed load (9.4) ──
+// ── Held notices and a failed load ──
 
 test("notices are held while the main window is hidden, shown on show, one per kind, dropped after 300 s", () => {
   const s = load();
@@ -698,7 +698,7 @@ test("a clock set back: a notice from the future counts as expired, a held one i
   }
 });
 
-// ── The loose shapes (9.6) ──
+// ── The loose shapes ──
 
 test("the loose shapes the v=2 parser takes are pinned, each with a valid signature", () => {
   const s = load();
@@ -728,7 +728,7 @@ test("the loose shapes the v=2 parser takes are pinned, each with a valid signat
     "https://example.com/c", "https://example.com/d", "https://example.com/e"]);
 });
 
-// ── Decision 4: the quit at a cold start (6.1), never from a running app, never on the Mac (6.2) ──
+// ── The quit at a cold start, never from a running app, never on the Mac ──
 
 test("a cold start by a link that is not taken quits: lock released first, then quit, then exit", () => {
   const probe = load();

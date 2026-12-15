@@ -1401,7 +1401,7 @@ function startShowWindowPoller() {
 // ── App lifecycle ─────────────────────────────────────────────────────────────
 // The browser extension's links (the shared block below): the portable never registers the link type.
 const LINK_UNSUPPORTED = _isPortable ? 'portable' : null;
-// A failing link at a cold start quits before any window (design 6.1).
+// A failing link at a cold start quits before any window.
 const LINK_COLD_QUIT = true;
 // Set where the normal start first shows the main window: until then a link is only handed to
 // the page, and the normal start shows the window and closes the splash as always.

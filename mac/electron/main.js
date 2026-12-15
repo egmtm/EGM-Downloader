@@ -1062,7 +1062,7 @@ ipcMain.on('send-url-to-main', (event, url) => {
 // The browser extension's links (the shared block below).
 const LINK_UNSUPPORTED = null;
 // The Mac never quits on a link: nothing tells a start by a link from a normal start that a
-// stranger's link happens to reach before ready (design 6.2).
+// stranger's link happens to reach before ready.
 const LINK_COLD_QUIT = false;
 // Set where the normal start first shows the main window: until then a link is only handed to
 // the page, and the normal start shows the window and closes the splash as always.

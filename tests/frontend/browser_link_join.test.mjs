@@ -175,7 +175,7 @@ test("the extension says a link is good for as long as the app takes it: \"five 
   }
 });
 
-test("the reviewers' awkward addresses: taken as the same address, or refused by both, or a named stricter rule", async () => {
+test("awkward addresses: taken as the same address, or refused by both, or a named stricter rule", async () => {
   const long = (n) => "https://example.com/" + "a".repeat(n - "https://example.com/".length);
   const addresses = [
     "https://例え.jp/", "https://xn--r8jz45g.jp/", "https://bücher.example/straße", "http://[::1]:3000/x", "http://[2001:db8::1]/",
