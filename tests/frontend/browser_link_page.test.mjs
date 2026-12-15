@@ -118,7 +118,7 @@ test("What's new open after an update holds a fetch link's Fetch Info back too",
 });
 
 test("the guard knows every overlay class the main window uses", () => {
-  const page = readFileSync(process.env.EGM_RENDERED_PAGE, "utf8");
+  const page = readFileSync(process.env.EGM_RENDERED_PAGE || "/tmp/egm_rendered_index.html", "utf8");
   const guard = JSON.parse(page.match(/const LINK_OVERLAY_CLASSES = (\[[^\]]*\]);/)[1].replace(/'/g, '"'));
   const used = new Set();
   const add = (s) => s.split(/\s+/).filter((c) => /backdrop|overlay/.test(c)).forEach((c) => used.add(c));
