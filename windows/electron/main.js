@@ -1523,10 +1523,11 @@ function newLinkCode() {
 }
 
 // Two counters over a rolling minute, so links from a website never use up the extension's.
+// A time from the future (the clock was set back) counts as expired, so a counter never locks; the
+// whole list is looked at, since after a set back it is no longer in order.
 const _linkTimes = { valid: [], other: [] };
 function linkAllowed(kind, now) {
-  const times = _linkTimes[kind];
-  while (times.length && now - times[0] >= 60000) times.shift();
+  const times = _linkTimes[kind] = _linkTimes[kind].filter(at => at <= now && now - at < 60000);
   if (times.length >= LINK_PER_MINUTE) return false;
   times.push(now);
   return true;
@@ -1565,11 +1566,13 @@ app.on('browser-window-created', (_event, win) => {
   win.on('show', () => { if (win === mainWindow) linkShowHeld(); });
 });
 
-// A one line notice in the main window; each kind at most once a minute (the edition one once).
-// While the main window is not shown it is held, and dropped if it is 5 minutes old by then.
+// A one line notice in the main window; each kind at most once a minute (the edition one once a
+// session, whatever the clock does). While the main window is not shown it is held, and dropped if
+// it is 5 minutes old by then. A time from the future counts as expired, here and for a held notice.
 function linkNotice(kind, gapMs = 60000) {
   const now = Date.now();
-  if (_linkNoticeAt[kind] !== undefined && now - _linkNoticeAt[kind] < gapMs) return;
+  const at = _linkNoticeAt[kind];
+  if (at !== undefined && (gapMs === Infinity || (at <= now && now - at < gapMs))) return;
   _linkNoticeAt[kind] = now;
   _linkHeld.set(kind, now);
   linkShowHeld();
@@ -1579,13 +1582,13 @@ function linkShowHeld() {
   const now = Date.now();
   for (const [kind, at] of [..._linkHeld]) {
     _linkHeld.delete(kind);
-    if (now - at <= LINK_HOLD_MS) mainWindow.webContents.send('link-notice', kind);
+    if (at <= now && now - at <= LINK_HOLD_MS) mainWindow.webContents.send('link-notice', kind);
   }
 }
 
 function linkDeliver(link, wantFetch) {
   const now = Date.now();
-  let fetch = wantFetch && now - _linkLastFetch >= LINK_FETCH_GAP_MS;
+  let fetch = wantFetch && (_linkLastFetch > now || now - _linkLastFetch >= LINK_FETCH_GAP_MS);
   if (subsWindow && !subsWindow.isDestroyed()) {
     // Subscriptions hides the main window: the link goes into its box in the background, and
     // nothing is fetched until the person is back there.

@@ -632,6 +632,62 @@ test("a failed main load drops queued links and held notices, and the page is no
   assert.deepEqual(arrived(s.main).map(x => x.url).slice(2), ["https://a.example/4"], "the next load delivers what waits");
 });
 
+// ── A clock set back while the app runs ──
+// The counters, the fetch gap and the notices use the wall clock; a time from the future counts as
+// expired, so nothing locks until the clock catches up. The link's own time keeps the wall clock.
+
+test("a clock set back one hour: with the counter full a valid link is taken, and it may fetch", () => {
+  const s = load();
+  s.ready();
+  assert.equal(s.ctx.takeLink(link(s, "fetch", "https://a.example/0")), true);
+  for (let i = 1; i < 20; i++) assert.equal(s.ctx.takeLink(link(s, "send", "https://a.example/" + i)), true);
+  assert.equal(s.ctx.takeLink(link(s, "send", "https://a.example/20")), false, "the counter is full");
+  for (let i = 0; i < 25; i++) s.ctx.takeLink("junk");
+  const lines = ignoredLines(s.logs).length;
+  s.clock.now -= 3600_000;
+  s.ctx.takeLink("junk");
+  assert.equal(ignoredLines(s.logs).length, lines + 1, "the other counter is not locked either");
+  assert.equal(s.ctx.takeLink(link(s, "fetch", "https://b.example/")), true, "taken after the clock went back");
+  assert.deepEqual({ ...arrived(s.main).at(-1) }, { url: "https://b.example/", fetch: true }, "the fetch gap is not locked");
+});
+
+test("a clock set back by less than a minute: the times now in the future are dropped too, not only the oldest", () => {
+  const s = load();
+  s.ready();
+  for (let i = 0; i < 20; i++) {
+    assert.equal(s.ctx.takeLink(link(s, "send", "https://a.example/" + i)), true);
+    s.clock.now += 1000;
+  }
+  // Taken at 0 to 19 s, now at 20 s. Back to 9.5 s: 0 to 9 s are still in the minute, 10 to 19 s are ahead.
+  s.clock.now -= 10500;
+  assert.equal(s.ctx.takeLink(link(s, "send", "https://b.example/")), true);
+  assert.equal(s.ctx.times().valid.length, 11);
+});
+
+test("a clock set back: a notice from the future counts as expired, a held one is dropped, the edition notice stays once a session", () => {
+  const s = load();
+  s.ready();
+  s.ctx.takeLink(link(s, "send", "https://a.example/", C2));
+  s.clock.now -= 3600_000;
+  s.ctx.takeLink(link(s, "send", "https://b.example/", C2));
+  assert.deepEqual(notices(s.main), ["ignored", "ignored"], "not silenced for an hour");
+  const h = load();
+  h.ready();
+  h.main.visible = false;
+  h.ctx.takeLink(link(h, "send", "https://a.example/", C2));
+  h.clock.now -= 3600_000;
+  h.main.show();
+  assert.deepEqual(notices(h.main), [], "a held notice from the future is dropped");
+  for (const kind of ["portable", "appimage"]) {
+    const e = load({ unsupported: kind });
+    e.ready();
+    e.ctx.takeLink("junk");
+    e.clock.now -= 3600_000;
+    e.ctx.takeLink("junk");
+    assert.deepEqual(notices(e.main), ["edition_" + kind], kind + ": once a session");
+  }
+});
+
 // ── The loose shapes (9.6) ──
 
 test("the loose shapes the v=2 parser takes are pinned, each with a valid signature", () => {
