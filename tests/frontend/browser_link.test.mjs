@@ -493,6 +493,7 @@ test("portable and AppImage: any link, malformed included, gets the edition noti
     const s = load({ unsupported: kind });
     s.ready();
     s.ctx.takeLink("junk");
+    assert.deepEqual(notices(s.main), ["edition_" + kind], kind + ": the junk link alone earns the notice (edition is checked first)");
     s.clock.now += 3600_000;
     s.ctx.takeLink(link(s, "send", "https://a.example/"));
     assert.deepEqual(arrived(s.main), [], kind);
