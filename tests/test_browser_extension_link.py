@@ -120,4 +120,30 @@ def test_packaging_never_takes_the_extension_folder():
 def test_a_second_start_with_a_link_does_not_also_run_the_normal_restore(rel):
     src = read_source(rel)
     i = src.index("app.on('second-instance', (_event, argv) => {")
-    assert "if (linkFromArgs(argv)) return;" in src[i:i + 220]
+    assert "if (linkFromArgs(argv) !== 'none') return;" in src[i:i + 220]
+
+
+@pytest.mark.parametrize("rel", MAIN_JS)
+def test_no_restart_carries_a_link(rel):
+    """app.relaunch reuses the current command line unless it is given args, and a start by a link
+    would then be one again. Every relaunch passes the arguments through the filter that drops links."""
+    src = read_source(rel)
+    for call in re.findall(r"app\.relaunch\([^)]*\)", src):
+        assert "args: linkFreeArgs(process.argv)" in call, call
+
+
+@pytest.mark.parametrize("rel", MAIN_JS)
+def test_the_shells_build_no_link_with_the_code_in_it(rel):
+    """Since v=2 the code only keys the signature; nothing in the shells writes a code= parameter."""
+    assert "code=" not in read_source(rel)
+
+
+def test_only_windows_and_linux_quit_on_a_failing_link_at_a_cold_start():
+    assert "\nconst LINK_COLD_QUIT = true;\n" in read_source("windows/electron/main.js")
+    assert "\nconst LINK_COLD_QUIT = true;\n" in read_source("linux/electron/main.js")
+    assert "\nconst LINK_COLD_QUIT = false;\n" in read_source("mac/electron/main.js")
+    for rel in MAIN_JS:
+        src = read_source(rel)
+        i = src.index("if (linkFromArgs(process.argv) === 'refused' && LINK_COLD_QUIT && !LINK_UNSUPPORTED) {")
+        assert src[i:i + 200].split("{", 1)[1].split("}", 1)[0].split() == [
+            "app.releaseSingleInstanceLock();", "app.quit();", "process.exit(0);"], rel

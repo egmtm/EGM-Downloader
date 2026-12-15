@@ -3,6 +3,7 @@
 // The shell has already checked every link (browser_link.test.mjs); the page only places it.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { bootPage, bootSubsPage, en } from "./harness.mjs";
 
 const S = en.strings;
@@ -11,7 +12,7 @@ const windows = [];
 after(() => windows.forEach((w) => w.close()));
 const CODE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-async function boot({ state = { supported: true, code: null }, api = true } = {}) {
+async function boot({ state = { supported: true, code: null }, api = true, keepWhatsNew = false } = {}) {
   const ctl = { arrived: null, notice: null, state, made: 0, copied: [], infoCalls: [] };
   const t = await bootPage({
     onFetch: (u, o) => {
@@ -33,6 +34,11 @@ async function boot({ state = { supported: true, code: null }, api = true } = {}
   });
   windows.push(t.w);
   const d = t.d;
+  // A fresh test page has seen no version yet, so What's new opens over it, as after an update.
+  // That window holds a link's Fetch Info back (the overlay guard); close it, as a person would.
+  const wn = d.getElementById("whats-new-modal");
+  if (keepWhatsNew) assert.notEqual(wn.style.display, "none");
+  else wn.style.display = "none";
   return {
     ...t, ctl,
     box: () => d.getElementById("urls").value,
@@ -75,8 +81,51 @@ test("the box takes at most 100 lines from links", async () => {
 
 test("the notices from the shell show in the person's language, unknown kinds show nothing", async () => {
   const t = await boot();
-  for (const k of ["ignored", "too_many", "edition_portable", "edition_appimage", "something_else"]) t.ctl.notice(k);
-  assert.deepEqual(t.toasts(), [S["toast.link.ignored"], S["toast.link.too_many"], S["toast.link.edition_portable"], S["toast.link.edition_appimage"]]);
+  for (const k of ["ignored", "too_late", "too_many", "edition_portable", "edition_appimage", "something_else"]) t.ctl.notice(k);
+  assert.deepEqual(t.toasts(), [S["toast.link.ignored"], S["toast.link.too_late"], S["toast.link.too_many"],
+    S["toast.link.edition_portable"], S["toast.link.edition_appimage"]]);
+  assert.equal(S["toast.link.too_late"], "A link from the browser arrived too late. Send it again.");
+});
+
+test("a fetch link while any of the three overlays shows: added, not fetched, and a toast; afterwards it fetches", async () => {
+  const make = {
+    "modal-backdrop": (d) => { const m = d.getElementById("help-modal"); m.style.display = "flex"; return () => { m.style.display = "none"; }; },
+    "upd-backdrop": (d) => { const e = d.createElement("div"); e.className = "upd-backdrop"; d.body.appendChild(e); return () => e.remove(); },
+    "egm-dialog-overlay": (d) => { const e = d.createElement("div"); e.className = "egm-dialog-overlay"; d.body.appendChild(e); return () => e.remove(); },
+  };
+  for (const [cls, open] of Object.entries(make)) {
+    const t = await boot();
+    const close = open(t.d);
+    t.ctl.arrived({ url: "https://e.com/" + cls, fetch: true });
+    await settle();
+    assert.ok(t.box().includes("https://e.com/" + cls), cls + ": added");
+    assert.deepEqual(t.ctl.infoCalls, [], cls + ": not fetched");
+    assert.ok(t.toasts().includes(S["toast.link.fetch_waiting"]), cls);
+    close();
+    t.ctl.arrived({ url: "https://e.com/after", fetch: true });
+    await settle(80);
+    assert.ok(t.ctl.infoCalls.length > 0, cls + ": fetched once the overlay is gone");
+  }
+  assert.equal(S["toast.link.fetch_waiting"], "Added. Close the open window, then press Fetch Info.");
+});
+
+test("What's new open after an update holds a fetch link's Fetch Info back too", async () => {
+  const t = await boot({ keepWhatsNew: true });
+  t.ctl.arrived({ url: "https://e.com/wn", fetch: true });
+  await settle();
+  assert.deepEqual(t.ctl.infoCalls, []);
+  assert.ok(t.toasts().includes(S["toast.link.fetch_waiting"]));
+});
+
+test("the guard knows every overlay class the main window uses", () => {
+  const page = readFileSync(process.env.EGM_RENDERED_PAGE, "utf8");
+  const guard = JSON.parse(page.match(/const LINK_OVERLAY_CLASSES = (\[[^\]]*\]);/)[1].replace(/'/g, '"'));
+  const used = new Set();
+  const add = (s) => s.split(/\s+/).filter((c) => /backdrop|overlay/.test(c)).forEach((c) => used.add(c));
+  for (const m of page.matchAll(/class="([^"]*)"/g)) add(m[1]);
+  for (const m of page.matchAll(/(?:className\s*=\s*|classList\.(?:add|toggle)\()\s*['"`]([^'"`]*)['"`]/g)) add(m[1]);
+  for (const m of page.matchAll(/\.([A-Za-z][\w-]*(?:backdrop|overlay)[\w-]*)\b/g)) used.add(m[1]);
+  assert.deepEqual([...used].sort(), [...guard].sort(), "a new overlay class must be added to the guard");
 });
 
 test("Advanced > Browser extension: no code until asked, then shown hidden, Show, Copy, New code asks first", async () => {
@@ -124,6 +173,18 @@ test("an existing code opens straight to it; the portable and AppImage say it is
   await p.click("adv-link-btn");
   assert.ok(p.shown("link-unsupported") && !p.shown("link-none") && !p.shown("link-has-code"));
   assert.equal(p.d.getElementById("link-unsupported").textContent, S["link.modal.unsupported"]);
+});
+
+test("the code file could not be read: the dialog offers neither the code nor Make code", async () => {
+  const t = await boot({ state: { supported: true, code: null, error: true } });
+  await t.click("adv-link-btn");
+  assert.ok(t.shown("link-read-failed") && !t.shown("link-none") && !t.shown("link-has-code") && !t.shown("link-unsupported"));
+  assert.equal(t.d.getElementById("link-read-failed").textContent, S["link.modal.read_failed"]);
+  assert.equal(S["link.modal.read_failed"], "The pairing code could not be read. Close this window and try again.");
+  assert.equal(t.d.getElementById("link-code-input").value, "");
+  const ok = await boot({ state: { supported: true, code: CODE } });
+  await ok.click("adv-link-btn");
+  assert.ok(!ok.shown("link-read-failed"));
 });
 
 test("outside the app (no shell), the Browser extension section is not shown", async () => {

@@ -147,10 +147,15 @@ try {
 } catch {}
 
 // ── Links from the browser extension ──────────────────────────────────────────
-// The shell (main.js, Browser extension links) has already checked each link: one http(s) address
-// and the pairing code. Here it only goes into the box, and "fetch" presses Fetch Info as a person
-// would. A link never downloads.
+// The shell (main.js, Browser extension links) has already checked each link: one http(s) address,
+// signed with the pairing code, in time, never seen before. Here it only goes into the box, and
+// "fetch" presses Fetch Info as a person would, unless a window is open over the page. A link
+// never downloads.
 const LINK_BOX_MAX = 100;
+// Every kind of overlay the main window opens over the page (a test fails when the page gains another).
+const LINK_OVERLAY_CLASSES = ['modal-backdrop', 'upd-backdrop', 'egm-dialog-overlay'];
+const _linkOverlayOpen = () => LINK_OVERLAY_CLASSES.some(c =>
+  [...document.getElementsByClassName(c)].some(el => getComputedStyle(el).display !== 'none'));
 const _takeExtensionLink = (link) => {
   if (!link || typeof link.url !== 'string') return;
   const urlsEl = document.getElementById('urls');
@@ -162,6 +167,10 @@ const _takeExtensionLink = (link) => {
   }
   _applyReaddUrl(link.url);
   if (link.fetch !== true) return;
+  if (_linkOverlayOpen()) {
+    toast(i18nGet('toast.link.fetch_waiting') || 'Added. Close the open window, then press Fetch Info.');
+    return;
+  }
   const fetchBtn = document.getElementById('fetch-btn');
   if (!fetchBtn || fetchBtn.disabled) {
     toast(i18nGet('toast.link.fetch_busy') || 'Added. A fetch is already running.');
@@ -171,6 +180,7 @@ const _takeExtensionLink = (link) => {
 };
 const LINK_NOTICES = {
   ignored:          ['toast.link.ignored', 'A link from the browser was ignored. To use the browser extension, open Advanced, Pairing code, and paste the code into the extension.'],
+  too_late:         ['toast.link.too_late', 'A link from the browser arrived too late. Send it again.'],
   too_many:         ['toast.link.too_many', 'Too many links from the browser. Some were ignored.'],
   edition_portable: ['toast.link.edition_portable', 'Links from the browser work in the installed app, not in the portable version.'],
   edition_appimage: ['toast.link.edition_appimage', 'Links from the browser work in the installed app, not in the AppImage.'],
@@ -206,16 +216,20 @@ if (window.electronAPI && typeof window.electronAPI.onLinkArrived === 'function'
   };
   const render = (state) => {
     const supported = !!(state && state.supported);
-    const code = supported && state.code ? state.code : '';
+    // The code file could not be read: offer neither the code nor Make code, so one click can
+    // never replace a code that exists.
+    const readFailed = supported && !!state.error;
+    const code = supported && !readFailed && state.code ? state.code : '';
     $('link-unsupported').style.display = supported ? 'none' : '';
-    $('link-none').style.display = supported && !code ? '' : 'none';
+    $('link-read-failed').style.display = readFailed ? '' : 'none';
+    $('link-none').style.display = supported && !readFailed && !code ? '' : 'none';
     $('link-has-code').style.display = code ? '' : 'none';
     $('link-confirm').style.display = 'none';
     input.value = code;
     setShown(false);
   };
   const load = async () => {
-    try { render(await window.electronAPI.linkCodeGet()); } catch { render(null); }
+    try { render(await window.electronAPI.linkCodeGet()); } catch { render({ supported: true, error: true }); }
   };
   const make = async () => {
     let r = null;

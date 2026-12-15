@@ -1,6 +1,7 @@
-// The browser extension's links (egmdownloader://), main.js "Browser extension links": the block is
-// the same in the three shells, so it is run here against stubs, once per shell for the glue.
-// Any website can open such a link, so only one http(s) address with the pairing code gets in.
+// The browser extension's links (egmdownloader://, v=2), main.js "Browser extension links": the
+// block is the same in the three shells, so it is run here against stubs; the per shell glue is
+// checked by text. A link is signed with the pairing code (HMAC-SHA256), carries the time it was
+// made, and is taken once. Any website can open such a link, so only a signed, fresh, new one gets in.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, mkdtempSync, statSync, readdirSync } from "node:fs";
@@ -22,68 +23,113 @@ function blockOf(src) {
   return src.slice(a, src.indexOf("\n", b) + 1);
 }
 
-const CODE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";       // 26 letters of the base32 alphabet
-const enc = encodeURIComponent;
-// What the extension does: encodeURIComponent, then ! ' ( ) * as well.
+// ── The contract, as the extension builds it (design revision 4.2, section 2) ──
+const C1 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const C2 = "MZXW6YTBOI2DSNRTGQZDKMRUHE";
+const C3 = "234567ABCDEFGHIJKLMNOPQRST";
 const extEnc = (s) => encodeURIComponent(s).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
-const link = (action, url, code = CODE, enc_ = extEnc) => `egmdownloader://${action}?v=1&url=${enc_(url)}&code=${code}`;
+const signedText = (action, t, address) => `egmdownloader/v2\n${action}\n${t}\n${address}`;
+const sign = (code, action, t, address) =>
+  crypto.createHmac("sha256", Buffer.from(code, "ascii")).update(Buffer.from(signedText(action, t, address), "utf8")).digest("hex");
+const build = (code, action, t, address) =>
+  `egmdownloader://${action}?v=2&t=${t}&url=${extEnc(address)}&sig=${sign(code, action, t, address)}`;
 
+const T0 = 1797300000;   // Dec 15, 2026, the known answers' time
+const KNOWN = [
+  [C1, "send", 1797300000, "https://example.com/watch?v=abc&t=1", "2b67df999b4bc2de68b0ecff6744fb6a61be35633b8e444561b2205a95232196",
+   "65676d646f776e6c6f616465722f76320a73656e640a313739373330303030300a68747470733a2f2f6578616d706c652e636f6d2f77617463683f763d61626326743d31"],
+  [C1, "fetch", 1797300000, "https://example.com/watch?v=abc&t=1", "7bbd52d3fe137d037d05f45342d8416c44494e744a80e1226aab6f009fd1b1b5",
+   "65676d646f776e6c6f616465722f76320a66657463680a313739373330303030300a68747470733a2f2f6578616d706c652e636f6d2f77617463683f763d61626326743d31"],
+  [C2, "send", 1797300001, "https://example.com/it's_(live)!*#top", "9726160f2ec6d981346d2ff69a5e3b04e81150ecb794866e2e0b9ee2bc88472e",
+   "65676d646f776e6c6f616465722f76320a73656e640a313739373330303030310a68747470733a2f2f6578616d706c652e636f6d2f697427735f286c69766529212a23746f70"],
+  [C2, "fetch", 1797300002, "https://例え.jp/パス?q=ü&list=PL1+2", "9f0909bbc0b6aa287eeb59555263c3dc9871115ad1f45320cd00bef2f510b88c",
+   "65676d646f776e6c6f616465722f76320a66657463680a313739373330303030320a68747470733a2f2fe4be8be381882e6a702fe38391e382b93f713dc3bc266c6973743d504c312b32"],
+  [C3, "send", 1797300003, "http://Example.COM", "caed201e2b06c38303e92675d34212e56cc6b0d0a5db18c43f38eb9380c42f83",
+   "65676d646f776e6c6f616465722f76320a73656e640a313739373330303030330a687474703a2f2f4578616d706c652e434f4d"],
+  [C2, "send", 1797300004, "https://example.com/a%20b%2Fc?q=%E2%9C%93&r=50%25+1", "dc4ea9a5bd19ab07406c5e5035568bb6ff3c15ebfda39ed5b717d1b7130f578a",
+   "65676d646f776e6c6f616465722f76320a73656e640a313739373330303030340a68747470733a2f2f6578616d706c652e636f6d2f6125323062253246633f713d25453225394325393326723d35302532352b31"],
+];
+const KNOWN_LINKS = [
+  "egmdownloader://send?v=2&t=1797300000&url=https%3A%2F%2Fexample.com%2Fwatch%3Fv%3Dabc%26t%3D1&sig=2b67df999b4bc2de68b0ecff6744fb6a61be35633b8e444561b2205a95232196",
+  "egmdownloader://fetch?v=2&t=1797300000&url=https%3A%2F%2Fexample.com%2Fwatch%3Fv%3Dabc%26t%3D1&sig=7bbd52d3fe137d037d05f45342d8416c44494e744a80e1226aab6f009fd1b1b5",
+  "egmdownloader://send?v=2&t=1797300001&url=https%3A%2F%2Fexample.com%2Fit%27s_%28live%29%21%2A%23top&sig=9726160f2ec6d981346d2ff69a5e3b04e81150ecb794866e2e0b9ee2bc88472e",
+  "egmdownloader://fetch?v=2&t=1797300002&url=https%3A%2F%2F%E4%BE%8B%E3%81%88.jp%2F%E3%83%91%E3%82%B9%3Fq%3D%C3%BC%26list%3DPL1%2B2&sig=9f0909bbc0b6aa287eeb59555263c3dc9871115ad1f45320cd00bef2f510b88c",
+  "egmdownloader://send?v=2&t=1797300003&url=http%3A%2F%2FExample.COM&sig=caed201e2b06c38303e92675d34212e56cc6b0d0a5db18c43f38eb9380c42f83",
+  "egmdownloader://send?v=2&t=1797300004&url=https%3A%2F%2Fexample.com%2Fa%2520b%252Fc%3Fq%3D%25E2%259C%2593%26r%3D50%2525%2B1&sig=dc4ea9a5bd19ab07406c5e5035568bb6ff3c15ebfda39ed5b717d1b7130f578a",
+];
+
+// ── A shell, as stubs ──
 function win(name) {
-  const sent = [];
-  const listeners = {};
+  const sent = [], wcOn = {}, winOn = {};
   return {
     name, sent, visible: true, minimized: false, destroyed: false, calls: [],
     isDestroyed() { return this.destroyed; }, isMinimized() { return this.minimized; },
     isVisible() { return this.visible; },
     restore() { this.calls.push("restore"); this.minimized = false; },
-    show() { this.calls.push("show"); this.visible = true; },
+    show() { this.calls.push("show"); this.visible = true; (winOn.show || []).forEach(f => f()); },
     focus() { this.calls.push("focus"); },
+    on(ev, fn) { (winOn[ev] = winOn[ev] || []).push(fn); },
     webContents: {
       send: (ch, arg) => sent.push(arg === undefined ? [ch] : [ch, arg]),
-      on: (ev, fn) => { listeners[ev] = fn; },
-      fire: (ev) => listeners[ev] && listeners[ev](),
+      on: (ev, fn) => { (wcOn[ev] = wcOn[ev] || []).push(fn); },
+      fire: (ev, ...args) => (wcOn[ev] || []).forEach(f => f({}, ...args)),
     },
   };
 }
 
-// The block plus a little glue, as one shell: returns the pieces a test pokes at.
-function load({ unsupported = null, argv = ["EGM Downloader.exe"], code = CODE, now = 1_000_000 } = {}) {
+// The block plus the glue a shell gives it. code: the code file's content (null: no file).
+function load({ unsupported = null, coldQuit = true, argv = ["EGM Downloader.exe"], code = C1, nowS = T0 + 5 } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), "egm-link-"));
-  if (code) fs.writeFileSync(path.join(dir, "browser-link-code"), code);
-  const appEvents = {}, handlers = {}, logs = [];
-  const clock = { now };
+  if (code !== null) fs.writeFileSync(path.join(dir, "browser-link-code"), code);
+  const appEvents = {}, handlers = {}, logs = [], calls = [];
+  const clock = { now: nowS * 1000 };
+  const io = { reads: 0, failRead: false };
+  const fsStub = {
+    ...fs,
+    readFileSync: (...a) => {
+      io.reads++;
+      if (io.failRead) throw Object.assign(new Error("busy"), { code: "EBUSY" });
+      return fs.readFileSync(...a);
+    },
+  };
   const ctx = {
     console: { log: (m) => logs.push(String(m)), warn: (m) => logs.push(String(m)) },
-    path, fs, crypto, URL, Array, Object, Math, Infinity,
+    path, fs: fsStub, crypto, Buffer, URL,
     Date: { now: () => clock.now },
-    process: { argv },
+    process: { argv, exit: (c) => calls.push("exit:" + c) },
     app: {
       on: (ev, fn) => { appEvents[ev] = fn; },
       getPath: (k) => { assert.equal(k, "userData"); return dir; },
+      releaseSingleInstanceLock: () => calls.push("release"),
+      quit: () => calls.push("quit"),
     },
     ipcMain: { handle: (ch, fn) => { handlers[ch] = fn; } },
     isTrustedSender: (e) => !!(e && e.trusted),
-    _unsupported: unsupported,
-    mainWindow: null, subsWindow: null, shown: [],
+    _unsupported: unsupported, _coldQuit: coldQuit, shown: [],
   };
   ctx._showMain = () => ctx.shown.push("main");
-  const src = blockOf(srcOf("windows"));
   vm.runInNewContext(
-    "var mainWindow = null, subsWindow = null; const LINK_UNSUPPORTED = _unsupported;\n" +
-    "function linkShowMain() { _showMain(); }\n" +
-    src +
-    "\nthis.parseLink = parseLink; this.takeLink = takeLink; this.linkFromArgs = linkFromArgs; this.makeLinkCode = makeLinkCode;" +
+    "var mainWindow = null, subsWindow = null; const LINK_UNSUPPORTED = _unsupported; const LINK_COLD_QUIT = _coldQuit;\n" +
+    "function linkShowMain() { _showMain(); }\n" + blockOf(srcOf("windows")) +
+    "\nthis.parseLink = parseLink; this.linkVerify = linkVerify; this.takeLink = takeLink; this.linkFromArgs = linkFromArgs;" +
+    "\nthis.linkFreeArgs = linkFreeArgs; this.makeLinkCode = makeLinkCode; this.newLinkCode = newLinkCode;" +
+    "\nthis.seen = () => _linkSeen; this.times = () => _linkTimes;" +
     "\nthis.setMain = (w) => { mainWindow = w; }; this.setSubs = (w) => { subsWindow = w; };",
     ctx,
   );
   const main = win("main");
   ctx.setMain(main);
-  // The page loads: the block learns that from browser-window-created and did-finish-load.
-  const ready = () => { appEvents["browser-window-created"]({}, main); main.webContents.fire("did-finish-load"); };
-  return { ctx, dir, main, ready, appEvents, handlers, logs, clock };
+  const attach = () => appEvents["browser-window-created"]({}, main);
+  const ready = () => { attach(); main.webContents.fire("did-finish-load"); };
+  return { ctx, dir, main, ready, attach, appEvents, handlers, logs, clock, io, calls };
 }
 const arrived = (w) => w.sent.filter(s => s[0] === "link-arrived").map(s => s[1]);
 const notices = (w) => w.sent.filter(s => s[0] === "link-notice").map(s => s[1]);
+const ignoredLines = (logs) => logs.filter(l => /link ignored/.test(l));
+const nowS = (s) => Math.floor(s.clock.now / 1000);
+const link = (s, action, address, code = C1, t = nowS(s)) => build(code, action, t, address);
+
+// ── The shells ──
 
 test("the block is byte identical in the three shells, and each shell has its glue", () => {
   const blocks = SHELLS.map(s => blockOf(srcOf(s)));
@@ -92,261 +138,556 @@ test("the block is byte identical in the three shells, and each shell has its gl
   assert.match(srcOf("windows"), /const LINK_UNSUPPORTED = _isPortable \? 'portable' : null;/);
   assert.match(srcOf("linux"), /const LINK_UNSUPPORTED = insideAppImage\(process\.env, process\.execPath\) \? 'appimage' : null;/);
   assert.match(srcOf("mac"), /const LINK_UNSUPPORTED = null;/);
+  assert.match(srcOf("windows"), /\nconst LINK_COLD_QUIT = true;\n/);
+  assert.match(srcOf("linux"), /\nconst LINK_COLD_QUIT = true;\n/);
+  assert.match(srcOf("mac"), /\nconst LINK_COLD_QUIT = false;\n/, "the Mac never quits on a link");
   for (const s of SHELLS) {
-    assert.match(srcOf(s), /app\.on\('second-instance', \(_event, argv\) => \{\n[^\n]*\n  if \(linkFromArgs\(argv\)\) return;\n/, s);
+    assert.match(srcOf(s), /app\.on\('second-instance', \(_event, argv\) => \{\n[^\n]*\n  if \(linkFromArgs\(argv\) !== 'none'\) return;\n/, s);
     assert.ok(!/setAsDefaultProtocolClient/.test(srcOf(s)), s + ": the app never registers itself");
   }
   assert.match(srcOf("mac"), /app\.focus\(\{ steal: true \}\)/);
 });
 
-test("parseLink: the two actions, and what goes into the box is the address as URL writes it", () => {
-  const { ctx } = load();
-  assert.deepEqual({ ...ctx.parseLink(link("send", "https://example.com/watch?v=abc&t=1")) },
-    { action: "send", url: "https://example.com/watch?v=abc&t=1", code: CODE });
-  assert.deepEqual({ ...ctx.parseLink(link("fetch", "http://Example.COM")) },
-    { action: "fetch", url: "http://example.com/", code: CODE });
-  // one / after the action, any order, the scheme in capitals
-  assert.ok(ctx.parseLink(`egmdownloader://send/?code=${CODE}&url=${enc("https://a.example/")}&v=1`));
-  assert.ok(ctx.parseLink(`EGMDOWNLOADER://send?v=1&url=${enc("https://a.example/")}&code=${CODE}`));
+test("L1: each shell shows the window for a link only after its normal start has shown it", () => {
+  for (const s of SHELLS) {
+    const src = srcOf(s);
+    assert.match(src, /let _linkMainShown = false;\nfunction linkShowMain\(\) \{\n  if \(!_linkMainShown \|\| !mainWindow \|\| mainWindow\.isDestroyed\(\)\) return;\n/, s);
+    assert.equal((src.match(/_linkMainShown = true;/g) || []).length, 1, s + ": set in one place");
+  }
+  for (const s of ["windows", "mac"]) {
+    assert.match(srcOf(s), /mainWindow\.once\('ready-to-show', \(\) => \{\n    closeSplash\(\);\n    mainWindow\.show\(\);\n    _linkMainShown = true;\n  \}\);/, s);
+  }
+  assert.match(srcOf("linux"), /const showMainWindow = \(\) => \{\n    if \(mainWindowShown\) return;\n    mainWindowShown = true;\n    closeSplash\(\);\n    mainWindow\.show\(\);\n    mainWindow\.focus\(\);\n    _linkMainShown = true;\n/);
 });
 
-test("parseLink: an address with an apostrophe, as the extension encodes it (%27), is taken", () => {
+test("no restart carries a link: every relaunch passes args through the filter", () => {
+  let calls = 0;
+  for (const s of SHELLS) {
+    const all = srcOf(s).match(/app\.relaunch\([^)]*\)/g) || [];
+    calls += all.length;
+    for (const c of all) assert.match(c, /args: linkFreeArgs\(process\.argv\)/, s + ": " + c);
+  }
+  assert.equal(calls, 3, "the three relaunch calls in the Windows shell");
+});
+
+test("the filter: a command line with a link comes back without it and the -- before it, the rest unchanged", () => {
   const { ctx } = load();
+  const L = "egmdownloader://send?v=2&t=1&url=x&sig=y";
+  const f = (a) => [...ctx.linkFreeArgs(a)];
+  assert.deepEqual(f(["exe", "--some-switch", "--", L]), ["--some-switch"]);
+  assert.deepEqual(f(["exe", "C:\\app", "--", L.toUpperCase()]), ["C:\\app"], "capitals");
+  assert.deepEqual(f(["exe", "a", "--", L, "--", L, "b"]), ["a", "b"], "two links");
+  assert.deepEqual(f(["exe", "a", L, "b"]), ["a", "b"], "a link with no -- before it");
+  assert.deepEqual(f(["exe", "a", "--", "b"]), ["a", "--", "b"], "a -- not followed by a link stays");
+  assert.deepEqual(f(["exe", "--x=1", "folder", "--y"]), ["--x=1", "folder", "--y"], "no link: equal");
+  assert.deepEqual(f(["exe"]), []);
+});
+
+// ── The contract ──
+
+test("known answers: the signed text byte for byte, the signature, and the link as the extension builds it", () => {
+  KNOWN.forEach(([code, action, t, address, sig, hex], i) => {
+    assert.equal(Buffer.from(signedText(action, t, address), "utf8").toString("hex"), hex, "row " + (i + 1));
+    assert.equal(sign(code, action, t, address), sig, "row " + (i + 1));
+    assert.equal(build(code, action, t, address), KNOWN_LINKS[i], "row " + (i + 1));
+  });
+});
+
+test("known answers: each row is taken with its action and the address as new URL writes it", () => {
+  KNOWN.forEach(([code, action, , address], i) => {
+    const s = load({ code, nowS: 1797300010 });
+    s.ready();
+    assert.equal(s.ctx.takeLink(KNOWN_LINKS[i]), true, "row " + (i + 1));
+    assert.deepEqual(arrived(s.main).map(x => ({ ...x })), [{ url: new URL(address).href, fetch: action === "fetch" }], "row " + (i + 1));
+  });
+});
+
+test("each known answer with one field changed is refused", () => {
+  const swapHex = (h) => (h[0] === "a" ? "b" : "a") + h.slice(1);
+  KNOWN.forEach(([code], i) => {
+    const s = load({ code, nowS: 1797300010 });
+    s.ready();
+    const l = KNOWN_LINKS[i];
+    const variants = [
+      l.replace(/^egmdownloader:\/\/(send|fetch)/, (_, a) => "egmdownloader://" + (a === "send" ? "fetch" : "send")),
+      l.replace(/&t=(\d+)/, (_, t) => "&t=" + (Number(t) + 1)),
+      l.replace(/&url=https?%3A%2F%2F./, (m) => m.slice(0, -1) + (m.slice(-1) === "z" ? "y" : "z")),
+      l.replace(/&sig=([0-9a-f]{64})/, (_, g) => "&sig=" + swapHex(g)),
+    ];
+    for (const v of variants) {
+      assert.notEqual(v, l);
+      assert.equal(s.ctx.takeLink(v), false, "row " + (i + 1) + ": " + v.slice(0, 60));
+    }
+    assert.deepEqual(arrived(s.main), []);
+  });
+});
+
+test("the shape: v=1, a code parameter, upper case sig, bad t and bad sig are refused, and nothing throws", () => {
+  const s = load();
+  const base = link(s, "send", "https://example.com/");
+  const sig = base.match(/sig=([0-9a-f]{64})/)[1];
+  const p = (x) => s.ctx.parseLink(x);
+  assert.ok(p(base));
+  assert.equal(p(base.replace("v=2", "v=1")), null, "v=1");
+  assert.equal(p(`egmdownloader://send?v=1&url=${extEnc("https://example.com/")}&code=${C1}`), null, "a well formed v=1 link");
+  assert.equal(p(base + "&code=" + C1), null, "code as a parameter");
+  assert.equal(p(base.replace(sig, sig.toUpperCase())), null, "upper case sig");
+  for (const t of ["0797300000", "179730000", "17973000000", "+1797300000", "-1797300000", "1797300000.0", "1e9"]) {
+    assert.equal(p(base.replace(/t=\d+/, "t=" + encodeURIComponent(t))), null, "t " + t);
+  }
+  for (const g of [sig.slice(1), sig + "a", sig.slice(1) + "g", sig.slice(1) + "z"]) {
+    assert.doesNotThrow(() => assert.equal(p(base.replace(sig, g)), null), "sig " + g.length);
+    assert.doesNotThrow(() => s.ctx.takeLink(base.replace(sig, g)));
+  }
+  // the length check in front of the compare holds on its own too
+  const parsed = p(base);
+  assert.doesNotThrow(() => assert.equal(s.ctx.linkVerify({ ...parsed, sig: sig.slice(2) }, C1), false));
+  assert.doesNotThrow(() => assert.equal(s.ctx.linkVerify({ ...parsed, sig: sig + "00" }, C1), false));
+});
+
+test("the 4096 cap on the whole link holds with the v=2 shape, even with an address under 2048", () => {
+  const s = load();
+  const addrFor = (total) => {
+    const base = "https://a.example/" + "/".repeat(1000);
+    return base + "a".repeat(total - link(s, "send", base).length);
+  };
+  const at = addrFor(4096), over = addrFor(4097);
+  assert.equal(link(s, "send", at).length, 4096);
+  assert.equal(link(s, "send", over).length, 4097);
+  assert.ok(over.length < 2048);
+  assert.ok(s.ctx.parseLink(link(s, "send", at)), "4096 is taken");
+  assert.equal(s.ctx.parseLink(link(s, "send", over)), null, "4097 is refused");
+});
+
+test("an apostrophe sent as %27 is taken; a raw quote or other unsafe character in the link is refused", () => {
+  const s = load();
+  s.ready();
   const addr = "https://example.com/it's-a-video_(live)!*";
-  const l = link("send", addr);
-  assert.ok(!/['!()*]/.test(l), "the extension's link has no raw ' ! ( ) *");
-  const r = ctx.parseLink(l);
-  assert.ok(r, "taken");
-  assert.equal(r.url, new URL(addr).href);
-  assert.match(r.url, /it's-a-video/);
-});
-
-test("parseLink: a raw apostrophe, quote or other unsafe character in the link is refused", () => {
-  const { ctx } = load();
-  const bare = `egmdownloader://send?v=1&url=https://example.com/it's&code=${CODE}`;
-  assert.equal(ctx.parseLink(bare), null, "bare '");
-  assert.equal(ctx.parseLink(link("send", "https://example.com/it's", CODE, enc)), null, "encodeURIComponent alone leaves ' raw");
-  for (const bad of ['"', "<", ">", "\\", "`", " ", "\t", "\n", "\x7f", "é"]) {
-    assert.equal(ctx.parseLink(`egmdownloader://send?v=1&url=https://a.example/${bad}&code=${CODE}`), null, JSON.stringify(bad));
+  assert.ok(!/['!()*]/.test(link(s, "send", addr)));
+  assert.equal(s.ctx.takeLink(link(s, "send", addr)), true);
+  for (const bad of ["'", '"', "<", ">", "\\", "`", " ", "\x7f", "é"]) {
+    assert.equal(s.ctx.parseLink(link(s, "send", "https://example.com/") + bad), null, JSON.stringify(bad));
   }
 });
 
-test("parseLink: everything else that is off is refused", () => {
-  const { ctx } = load();
-  const ok = (u) => link("send", u);
-  const bad = [
-    "", "egmdownloader:", "https://example.com/",
-    link("open", "https://a.example/"), link("send", "https://a.example/").replace("v=1", "v=2"),
-    `egmdownloader://send?url=${enc("https://a.example/")}&code=${CODE}`,                          // no v
-    `egmdownloader://send?v=1&code=${CODE}`,                                                      // no url
-    `egmdownloader://send?v=1&url=${enc("https://a.example/")}`,                                  // no code
-    link("send", "https://a.example/") + "&v=1",                                                  // twice
-    link("send", "https://a.example/") + "&extra=1",
-    link("send", "https://a.example/") + "#x",
-    `egmdownloader://send/x?v=1&url=${enc("https://a.example/")}&code=${CODE}`,
-    `egmdownloader://user@send?v=1&url=${enc("https://a.example/")}&code=${CODE}`,
-    `egmdownloader://send:8080?v=1&url=${enc("https://a.example/")}&code=${CODE}`,
-    link("send", "https://a.example/", CODE.toLowerCase()), link("send", "https://a.example/", CODE.slice(1)),
-    link("send", "https://a.example/", CODE.slice(0, 25) + "1"),
-    ok("file:///etc/passwd"), ok("javascript:alert(1)"), ok("ftp://a.example/"), ok("data:text/html,x"),
-    ok("https://user:pw@a.example/"), ok("https://user@a.example/"), ok("https://"), ok("not a url"),
-    ok("https://a.example/\u0000"), ok("https://a.example/ x"),
-    ok("https://a.example/" + "a".repeat(2048)),
-    `egmdownloader://send?v=1&url=${enc("https://a.example/")}&code=${CODE}&x=%zz`,
-    "egmdownloader://send?v=1&url=" + "a".repeat(4100),
+// ── Time (design 3) ──
+
+test("time: 300 s old and 60 s ahead are taken, 301 s old and 61 s ahead are refused with too late", () => {
+  for (const [dt, ok] of [[-300, true], [-301, false], [60, true], [61, false]]) {
+    const s = load();
+    s.ready();
+    assert.equal(s.ctx.takeLink(link(s, "send", "https://example.com/", C1, nowS(s) + dt)), ok, String(dt));
+    assert.deepEqual(notices(s.main), ok ? [] : ["too_late"], String(dt));
+  }
+});
+
+// ── Used once (design 4) ──
+
+test("a repeat is dropped silently, in any spelling, also at exactly t + 300", () => {
+  const s = load();
+  s.ready();
+  const t = nowS(s), addr = "https://example.com/watch?v=x";
+  const l = link(s, "send", addr, C1, t);
+  assert.equal(s.ctx.takeLink(l), true);
+  const sig = l.match(/sig=([0-9a-f]{64})/)[1];
+  const spellings = [
+    l, l.replace("egmdownloader:", "EGMDOWNLOADER:"), l.replace("://send?", "://send/?"),
+    l.replace(/\?v=2&t=(\d+)&url=([^&]+)&sig=(\w+)/, "?sig=$3&url=$2&t=$1&v=2"), l.replace("?v=2", "?&v=2&") + "&",
+    l.replace("?v=2", "?%76=2"), l.replace("&t=1", "&t=%31"), l.replace("&sig=" + sig[0], "&sig=%" + sig.charCodeAt(0).toString(16)),
+    l + "#", l.replace("://send", "://@send"), l.replace("://send", "://send:"),
   ];
-  for (const b of bad) assert.equal(ctx.parseLink(b), null, b.slice(0, 120));
-  assert.ok(ctx.parseLink(ok("https://a.example/" + "a".repeat(2000))), "2048 or under is fine");
+  for (const sp of spellings) { assert.notEqual(sp === l ? "same" : sp, l); assert.equal(s.ctx.takeLink(sp), false, sp.slice(0, 70)); }
+  s.clock.now = (t + 300) * 1000;
+  assert.equal(s.ctx.takeLink(l), false, "at exactly t + 300 the link is in time, and still a repeat");
+  assert.equal(arrived(s.main).length, 1);
+  assert.deepEqual(notices(s.main), [], "repeats are silent");
+  assert.equal(ignoredLines(s.logs).filter(x => /repeat/.test(x)).length, spellings.length + 1);
 });
 
-test("parseLink: the whole link may be at most 4096 characters, even when the address is under 2048", () => {
-  const { ctx } = load();
-  // Each "/" in the address is 3 characters in the link (%2F), so an address well under 2048
-  // characters can make a link over 4096: the cap on the whole link does its own work.
-  const addrFor = (total) => {
-    const base = "https://a.example/" + "/".repeat(1000);
-    const over = link("send", base).length;
-    return base + "a".repeat(total - over);
-  };
-  const atLimit = addrFor(4096), overLimit = addrFor(4097);
-  assert.equal(link("send", atLimit).length, 4096);
-  assert.equal(link("send", overLimit).length, 4097);
-  assert.ok(overLimit.length < 2048, "the address alone is under its own 2048 cap");
-  const r = ctx.parseLink(link("send", atLimit));
-  assert.ok(r, "4096 is taken");
-  assert.equal(r.url, new URL(atLimit).href);
-  assert.equal(ctx.parseLink(link("send", overLimit)), null, "4097 is refused");
+test("the list keeps the last 500 signatures by count, never forgetting by time", () => {
+  const s = load();
+  s.ready();
+  const first = link(s, "send", "https://example.com/0");
+  const firstSig = first.match(/sig=(\w+)/)[1];
+  assert.equal(s.ctx.takeLink(first), true);
+  for (let i = 1; i < 500; i++) {
+    if (i % 20 === 0) s.clock.now += 61000;
+    assert.equal(s.ctx.takeLink(link(s, "send", "https://example.com/" + i)), true, String(i));
+  }
+  assert.equal(s.ctx.seen().size, 500);
+  assert.ok(s.ctx.seen().has(firstSig), "500: the first is still there, long after its 5 minutes");
+  s.clock.now += 61000;
+  assert.equal(s.ctx.takeLink(link(s, "send", "https://example.com/500")), true);
+  assert.equal(s.ctx.seen().size, 500);
+  assert.ok(!s.ctx.seen().has(firstSig), "501: the first is out");
 });
 
-test("the pairing code: 26 base32 letters from 16 bytes, made only on request, file mode 0600", async () => {
+test("valid counter: the 21st link in a minute is dropped, not remembered, and the other counter is untouched", () => {
+  const s = load();
+  s.ready();
+  for (let i = 0; i < 20; i++) assert.equal(s.ctx.takeLink(link(s, "send", "https://example.com/" + i)), true);
+  const l21 = link(s, "send", "https://example.com/21");
+  for (let i = 0; i < 5; i++) assert.equal(s.ctx.takeLink(l21), false);
+  assert.deepEqual(notices(s.main), ["too_many"]);
+  assert.equal(s.ctx.times().other.length, 0, "a flood of valid links leaves the other counter untouched");
+  assert.equal(ignoredLines(s.logs).length, 0);
+  s.clock.now += 60000;
+  assert.equal(s.ctx.takeLink(l21), true, "sent again a minute later (still in time): taken");
+});
+
+// ── The code, read once (design 5.2) ──
+
+test("the code file is read once: with a code, and with no file", () => {
+  const a = load();
+  a.ready();
+  for (let i = 0; i < 5; i++) a.ctx.takeLink(link(a, "send", "https://example.com/" + i));
+  assert.equal(a.io.reads, 1);
+  const b = load({ code: null });
+  b.ready();
+  for (let i = 0; i < 5; i++) b.ctx.takeLink(link(b, "send", "https://example.com/" + i));
+  assert.equal(b.io.reads, 1, "no file: kept as no code");
+});
+
+test("a read error is not kept as no code: the next link reads again, and the dialog offers neither", async () => {
+  const s = load();
+  s.ready();
+  s.io.failRead = true;
+  const l = link(s, "send", "https://example.com/");
+  assert.equal(s.ctx.takeLink(l), false);
+  assert.equal(s.ctx.takeLink(l), false);
+  assert.equal(s.io.reads, 2, "read again");
+  assert.deepEqual({ ...await s.handlers["link-code-get"]({ trusted: true }) }, { supported: true, code: null, error: true });
+  assert.deepEqual(notices(s.main), [], "silent");
+  assert.equal(ignoredLines(s.logs).filter(x => /could not be read/.test(x)).length, 2);
+  s.io.failRead = false;
+  assert.equal(s.ctx.takeLink(l), true, "once the file reads, the same link is taken");
+  assert.deepEqual({ ...await s.handlers["link-code-get"]({ trusted: true }) }, { supported: true, code: C1 });
+});
+
+test("Make code and New code put the new code in the cache without a read", async () => {
+  const s = load({ code: null });
+  s.ready();
+  assert.equal(s.ctx.takeLink(link(s, "send", "https://example.com/0")), false);
+  const reads = s.io.reads;
+  const made = (await s.handlers["link-code-new"]({ trusted: true })).code;
+  assert.equal(s.ctx.takeLink(link(s, "send", "https://example.com/1", made)), true, "after the first Make code, links are taken");
+  const renewed = (await s.handlers["link-code-new"]({ trusted: true })).code;
+  assert.equal(s.ctx.takeLink(link(s, "send", "https://example.com/2", made)), false, "the old code no longer signs");
+  assert.equal(s.ctx.takeLink(link(s, "send", "https://example.com/3", renewed)), true);
+  assert.equal(s.io.reads, reads, "no read after the first one");
+  assert.equal((await s.handlers["link-code-get"]({ trusted: true })).code, renewed);
+});
+
+test("the pairing code: 26 base32 letters from 16 bytes, file mode 0600, two gated handlers only", async () => {
   const { ctx, dir, handlers } = load({ code: null });
   assert.equal(ctx.makeLinkCode(Buffer.alloc(16)), "A".repeat(26));
   assert.equal(ctx.makeLinkCode(Buffer.alloc(16, 255)), "7".repeat(25) + "4");
-  assert.deepEqual({ ...await handlers["link-code-get"]({ trusted: true }) }, { supported: true, code: null });
-  assert.equal(await handlers["link-code-get"]({ trusted: false }), null, "untrusted sender");
-  assert.equal(await handlers["link-code-new"]({ trusted: false }), null, "untrusted sender");
+  assert.equal(await handlers["link-code-get"]({ trusted: false }), null);
+  assert.equal(await handlers["link-code-new"]({ trusted: false }), null);
   assert.deepEqual(readdirSync(dir), [], "nothing made until asked");
   const made = await handlers["link-code-new"]({ trusted: true });
   assert.match(made.code, /^[A-Z2-7]{26}$/);
   const file = path.join(dir, "browser-link-code");
   assert.equal(readFileSync(file, "utf8"), made.code);
   if (process.platform !== "win32") assert.equal(statSync(file).mode & 0o777, 0o600);
-  assert.deepEqual(readdirSync(dir), ["browser-link-code"], "no temp file left");
-  const again = await handlers["link-code-new"]({ trusted: true });
-  assert.notEqual(again.code, made.code, "New code renews it");
-  assert.equal((await handlers["link-code-get"]({ trusted: true })).code, again.code);
+  assert.deepEqual(readdirSync(dir), ["browser-link-code"]);
   assert.equal(Object.keys(handlers).length, 2, "no IPC sets a given code");
 });
 
-test("the code is never logged, and the address only by its host", () => {
-  const { ctx, ready, logs } = load();
-  ready();
-  ctx.takeLink(link("send", "https://secret.example/path/token?q=private"));
-  ctx.takeLink(link("send", "https://secret.example/", "B".repeat(26)));
-  const all = logs.join("\n");
-  assert.ok(!all.includes(CODE) && !all.includes("B".repeat(26)), "no code in the log");
-  assert.ok(!/path\/token|private/.test(all), "no path or query in the log");
+// ── The order of checks, counters and notices (design 5.1) ──
+
+test("the other counter comes before the log line for every failing step", () => {
+  const cases = {
+    malformed: () => "egmdownloader://send?v=2&url=x",
+    "no code": (s) => link(s, "send", "https://example.com/"),
+    "read error": (s) => link(s, "send", "https://example.com/"),
+    "wrong signature": (s) => link(s, "send", "https://example.com/", C2),
+    "too late": (s) => link(s, "send", "https://example.com/", C1, nowS(s) - 1000),
+    "more than one": null,
+  };
+  for (const [name, make] of Object.entries(cases)) {
+    const s = load({ code: name === "no code" ? null : C1 });
+    s.ready();
+    if (name === "read error") s.io.failRead = true;
+    for (let i = 0; i < 25; i++) {
+      if (make) s.ctx.takeLink(make(s));
+      else s.ctx.linkFromArgs(["x", "--", link(s, "send", "https://a.example/"), link(s, "send", "https://b.example/")]);
+    }
+    assert.equal(ignoredLines(s.logs).length, 20, name);
+  }
+  const r = load();
+  r.ready();
+  const l = link(r, "send", "https://example.com/");
+  r.ctx.takeLink(l);
+  for (let i = 0; i < 25; i++) r.ctx.takeLink(l);
+  assert.equal(ignoredLines(r.logs).length, 20, "repeat");
+  const p = load({ unsupported: "portable" });
+  p.ready();
+  for (let i = 0; i < 25; i++) p.ctx.takeLink("junk");
+  assert.equal(ignoredLines(p.logs).length, 20, "edition");
+});
+
+test("notices: silent for a malformed link and with no code; ignored only for a wrong signature, once a minute", () => {
+  const s = load();
+  s.ready();
+  s.ctx.takeLink("egmdownloader://send?v=2&url=x");
+  s.ctx.takeLink(link(s, "send", "https://example.com/").replace("v=2", "v=1"));
+  assert.deepEqual(notices(s.main), [], "malformed: silent even with a code");
+  s.ctx.takeLink(link(s, "send", "https://example.com/", C2));
+  s.ctx.takeLink(link(s, "send", "https://example.com/x", C2));
+  assert.deepEqual(notices(s.main), ["ignored"]);
+  s.clock.now += 60000;
+  s.ctx.takeLink(link(s, "send", "https://example.com/y", C2));
+  assert.deepEqual(notices(s.main), ["ignored", "ignored"]);
+  assert.deepEqual(arrived(s.main), []);
+  assert.deepEqual(s.ctx.shown, [], "no window forward");
+  const n = load({ code: null });
+  n.ready();
+  n.ctx.takeLink(link(n, "send", "https://example.com/"));
+  assert.deepEqual(notices(n.main), [], "no code: silent");
+  assert.equal(ignoredLines(n.logs).filter(x => /no pairing code made/.test(x)).length, 1);
+});
+
+test("portable and AppImage: any link, malformed included, gets the edition notice once a session; no code offered", async () => {
+  for (const kind of ["portable", "appimage"]) {
+    const s = load({ unsupported: kind });
+    s.ready();
+    s.ctx.takeLink("junk");
+    s.clock.now += 3600_000;
+    s.ctx.takeLink(link(s, "send", "https://a.example/"));
+    assert.deepEqual(arrived(s.main), [], kind);
+    assert.deepEqual(notices(s.main), ["edition_" + kind], kind);
+    assert.equal(s.io.reads, 0, kind + ": never reads the code file");
+    assert.deepEqual({ ...await s.handlers["link-code-get"]({ trusted: true }) }, { supported: false, code: null });
+    assert.equal(await s.handlers["link-code-new"]({ trusted: true }), null);
+  }
+});
+
+test("never logged: the code, the signature, the time, or the address beyond its host", () => {
+  const s = load();
+  s.ready();
+  const t = nowS(s);
+  const good = link(s, "send", "https://secret.example/path/token?q=private", C1, t);
+  s.ctx.takeLink(good);
+  s.ctx.takeLink(link(s, "send", "https://secret.example/", C2, t));
+  const all = s.logs.join("\n");
+  assert.ok(!all.includes(C1) && !all.includes(C2));
+  assert.ok(!all.includes(good.match(/sig=(\w+)/)[1]));
+  assert.ok(!all.includes(String(t)));
+  assert.ok(!/path\/token|private/.test(all));
   assert.match(all, /send, host secret\.example/);
 });
 
-test("a valid send goes to the box and brings the main window forward; fetch asks for Fetch Info", () => {
-  const { ctx, ready, main, clock } = load();
-  ready();
-  ctx.takeLink(link("send", "https://a.example/1"));
-  clock.now += 20000;
-  ctx.takeLink(link("fetch", "https://a.example/2"));
-  assert.deepEqual(arrived(main).map(x => ({ ...x })),
-    [{ url: "https://a.example/1", fetch: false }, { url: "https://a.example/2", fetch: true }]);
-  assert.deepEqual(ctx.shown, ["main", "main"]);
-});
+// ── Delivery, carried over ──
 
-test("a link may start Fetch Info at most once every 10 seconds", () => {
-  const { ctx, ready, main, clock } = load();
-  ready();
-  ctx.takeLink(link("fetch", "https://a.example/1"));
-  clock.now += 9999;
-  ctx.takeLink(link("fetch", "https://a.example/2"));
-  clock.now += 1;
-  ctx.takeLink(link("fetch", "https://a.example/3"));
-  assert.deepEqual(arrived(main).map(x => x.fetch), [true, false, true]);
-});
-
-test("a link without the right code: nothing in the box, no window forward, one notice a minute", () => {
-  const { ctx, ready, main, clock } = load();
-  ready();
-  ctx.takeLink(link("fetch", "https://a.example/", "B".repeat(26)));
-  ctx.takeLink(link("send", "https://a.example/", "C".repeat(26)));
-  ctx.takeLink("egmdownloader://send?v=1&url=https://a.example/'&code=" + CODE);
-  assert.deepEqual(arrived(main), []);
-  assert.deepEqual(ctx.shown, []);
-  assert.deepEqual(notices(main), ["ignored"]);
-  clock.now += 60000;
-  ctx.takeLink(link("send", "https://a.example/", "B".repeat(26)));
-  assert.deepEqual(notices(main), ["ignored", "ignored"]);
-});
-
-test("no code made yet: even a well formed link is ignored", () => {
-  const { ctx, ready, main } = load({ code: null });
-  ready();
-  ctx.takeLink(link("send", "https://a.example/"));
-  assert.deepEqual(arrived(main), []);
-  assert.deepEqual(notices(main), ["ignored"]);
-});
-
-test("two counters: links from a website never use up the extension's 20 a minute", () => {
-  const { ctx, ready, main, clock, logs } = load();
-  ready();
-  for (let i = 0; i < 50; i++) ctx.takeLink(link("send", "https://a.example/" + i, "B".repeat(26)));
-  const logged = logs.filter(l => /ignored/.test(l)).length;
-  assert.equal(logged, 20, "over the cap: dropped silently, no log line");
-  for (let i = 0; i < 20; i++) ctx.takeLink(link("send", "https://ok.example/" + i));
-  assert.equal(arrived(main).length, 20, "the extension's links still go through");
-  ctx.takeLink(link("send", "https://ok.example/21"));
-  assert.equal(arrived(main).length, 20, "the 21st valid link in a minute is not");
-  assert.deepEqual(notices(main), ["ignored", "too_many"]);
-  clock.now += 60000;
-  ctx.takeLink(link("send", "https://ok.example/22"));
-  assert.equal(arrived(main).length, 21, "a minute later it goes through again");
+test("send goes to the box and brings the main window forward; fetch asks for Fetch Info at most every 10 s", () => {
+  const s = load();
+  s.ready();
+  s.ctx.takeLink(link(s, "send", "https://a.example/1"));
+  s.ctx.takeLink(link(s, "fetch", "https://a.example/2"));
+  s.clock.now += 9999;
+  s.ctx.takeLink(link(s, "fetch", "https://a.example/3"));
+  s.clock.now += 1;
+  s.ctx.takeLink(link(s, "fetch", "https://a.example/4"));
+  assert.deepEqual(arrived(s.main).map(x => x.fetch), [false, true, false, true]);
+  assert.deepEqual(s.ctx.shown, ["main", "main", "main", "main"]);
 });
 
 test("Subscriptions open: the link goes to the hidden main window's box, never fetches, Subscriptions comes forward", () => {
-  const { ctx, ready, main } = load();
-  ready();
-  main.visible = false;
+  const s = load();
+  s.ready();
+  s.main.visible = false;
   const subs = win("subs");
   subs.minimized = true;
-  ctx.setSubs(subs);
-  ctx.takeLink(link("fetch", "https://a.example/"));
-  assert.deepEqual(arrived(main).map(x => ({ ...x })), [{ url: "https://a.example/", fetch: false }]);
-  assert.deepEqual(ctx.shown, [], "the main window stays hidden");
+  s.ctx.setSubs(subs);
+  s.ctx.takeLink(link(s, "fetch", "https://a.example/"));
+  assert.deepEqual(arrived(s.main).map(x => ({ ...x })), [{ url: "https://a.example/", fetch: false }]);
+  assert.deepEqual(s.ctx.shown, []);
   assert.deepEqual(subs.calls, ["restore", "show", "focus"]);
   assert.deepEqual(subs.sent, [["link-added-in-background"]]);
 });
 
-test("cold start: links wait for the page, in order, only the last fetch fetches, at most 20", () => {
-  const { ctx, ready, main } = load();
-  ctx.takeLink(link("fetch", "https://a.example/1"));
-  ctx.takeLink(link("send", "https://a.example/2"));
-  ctx.takeLink(link("fetch", "https://a.example/3"));
-  ctx.takeLink(link("send", "https://a.example/4"));
-  ctx.takeLink(link("send", "https://a.example/5", "B".repeat(26)));
-  assert.deepEqual(main.sent, [], "nothing before the page has loaded");
-  ready();
-  assert.deepEqual(arrived(main).map(x => [x.url, x.fetch]), [
-    ["https://a.example/1", false], ["https://a.example/2", false],
-    ["https://a.example/3", true], ["https://a.example/4", false],
+test("cold start queue: links wait for the page, in order, only the last fetch fetches, at most 20", () => {
+  const s = load();
+  s.ctx.takeLink(link(s, "fetch", "https://a.example/1"));
+  s.ctx.takeLink(link(s, "send", "https://a.example/2"));
+  s.ctx.takeLink(link(s, "fetch", "https://a.example/3"));
+  s.ctx.takeLink(link(s, "send", "https://a.example/4"));
+  assert.deepEqual(s.main.sent, []);
+  s.ready();
+  assert.deepEqual(arrived(s.main).map(x => [x.url, x.fetch]), [
+    ["https://a.example/1", false], ["https://a.example/2", false], ["https://a.example/3", true], ["https://a.example/4", false],
   ]);
-  assert.deepEqual(notices(main), ["ignored"], "the notice waits for the page too");
   const q = load();
-  for (let i = 0; i < 20; i++) q.ctx.takeLink(link("send", "https://a.example/" + i));
+  for (let i = 0; i < 20; i++) q.ctx.takeLink(link(q, "send", "https://a.example/" + i));
   q.clock.now += 60000;
-  for (let i = 20; i < 25; i++) q.ctx.takeLink(link("send", "https://a.example/" + i));
+  for (let i = 20; i < 25; i++) q.ctx.takeLink(link(q, "send", "https://a.example/" + i));
   q.ready();
   const urls = arrived(q.main).map(x => x.url);
   assert.equal(urls.length, 20);
-  assert.equal(urls[0], "https://a.example/5", "the oldest are let go first");
-});
-
-test("a link on the command line: one is taken, more than one are all ignored", () => {
-  const one = load({ argv: ["EGM Downloader.exe", "--", link("send", "https://a.example/")] });
-  one.ready();
-  assert.deepEqual(arrived(one.main).map(x => x.url), ["https://a.example/"], "cold start via process.argv");
-  const { ctx, ready, main } = load();
-  ready();
-  assert.equal(ctx.linkFromArgs(["x.exe", "--", link("send", "https://a.example/1"), link("send", "https://a.example/2")]), true);
-  assert.equal(ctx.linkFromArgs(["x.exe", "--some-switch"]), false, "a normal second start is not a link");
-  assert.deepEqual(arrived(main), []);
-});
-
-test("macOS open-url: the default is prevented and the link is taken", () => {
-  const { ctx, ready, main, appEvents } = load();
-  ready();
-  let prevented = false;
-  appEvents["open-url"]({ preventDefault: () => { prevented = true; } }, link("send", "https://a.example/"));
-  assert.ok(prevented);
-  assert.deepEqual(arrived(main).map(x => x.url), ["https://a.example/"]);
-});
-
-test("portable and AppImage: links are ignored with one notice for the session, and no code is offered", async () => {
-  for (const kind of ["portable", "appimage"]) {
-    const { ctx, ready, main, clock, handlers } = load({ unsupported: kind });
-    ready();
-    ctx.takeLink(link("send", "https://a.example/"));
-    clock.now += 3600_000;
-    ctx.takeLink(link("send", "https://a.example/"));
-    assert.deepEqual(arrived(main), [], kind);
-    assert.deepEqual(notices(main), ["edition_" + kind], kind);
-    assert.deepEqual({ ...await handlers["link-code-get"]({ trusted: true }) }, { supported: false, code: null });
-    assert.equal(await handlers["link-code-new"]({ trusted: true }), null);
-  }
+  assert.equal(urls[0], "https://a.example/5");
 });
 
 test("a page reload waits again before links are handed over", () => {
-  const { ctx, ready, main } = load();
-  ready();
-  main.webContents.fire("did-navigate");
-  ctx.takeLink(link("send", "https://a.example/"));
-  assert.deepEqual(arrived(main), []);
-  main.webContents.fire("did-finish-load");
-  assert.deepEqual(arrived(main).map(x => x.url), ["https://a.example/"]);
+  const s = load();
+  s.ready();
+  s.main.webContents.fire("did-navigate");
+  s.ctx.takeLink(link(s, "send", "https://a.example/"));
+  assert.deepEqual(arrived(s.main), []);
+  s.main.webContents.fire("did-finish-load");
+  assert.deepEqual(arrived(s.main).map(x => x.url), ["https://a.example/"]);
+});
+
+// ── Held notices (9.3) and a failed load (9.4) ──
+
+test("notices are held while the main window is hidden, shown on show, one per kind, dropped after 300 s", () => {
+  const s = load();
+  s.ready();
+  s.main.visible = false;
+  s.ctx.takeLink(link(s, "send", "https://a.example/", C2));
+  s.clock.now += 61000;
+  s.ctx.takeLink(link(s, "send", "https://b.example/", C2));
+  s.ctx.takeLink(link(s, "send", "https://c.example/", C1, nowS(s) - 1000));
+  assert.deepEqual(notices(s.main), [], "nothing while hidden");
+  s.main.show();
+  assert.deepEqual(notices(s.main).sort(), ["ignored", "too_late"], "one per kind");
+  const o = load();
+  o.ready();
+  o.main.visible = false;
+  o.ctx.takeLink(link(o, "send", "https://a.example/", C2));
+  o.clock.now += 300001;
+  o.main.show();
+  assert.deepEqual(notices(o.main), [], "older than 300 s at show: dropped");
+  const k = load();
+  k.ready();
+  k.main.visible = false;
+  k.ctx.takeLink(link(k, "send", "https://a.example/", C2));
+  k.clock.now += 300000;
+  k.main.show();
+  assert.deepEqual(notices(k.main), ["ignored"], "exactly 300 s: still shown");
+});
+
+test("a failed main load drops queued links and held notices, and the page is not ready until a new load", () => {
+  const s = load();
+  s.attach();
+  s.ctx.takeLink(link(s, "send", "https://a.example/1"));
+  s.main.webContents.fire("did-fail-load", -3, "aborted", "x", true);
+  s.main.webContents.fire("did-finish-load");
+  assert.deepEqual(arrived(s.main).map(x => x.url), ["https://a.example/1"], "-3 is not a failure");
+  s.main.webContents.fire("did-navigate");
+  s.ctx.takeLink(link(s, "send", "https://a.example/2"));
+  s.main.webContents.fire("did-fail-load", -105, "name not resolved", "x", false);
+  s.main.webContents.fire("did-finish-load");
+  assert.deepEqual(arrived(s.main).map(x => x.url), ["https://a.example/1", "https://a.example/2"], "a sub frame failure is not one");
+  s.main.webContents.fire("did-navigate");
+  s.ctx.takeLink(link(s, "send", "https://a.example/3"));
+  s.main.webContents.fire("did-fail-load", -102, "refused", "x", true);
+  s.main.webContents.fire("did-finish-load");
+  s.ctx.takeLink(link(s, "send", "https://a.example/4"));
+  assert.equal(arrived(s.main).length, 2, "dropped, and not ready after the failed load");
+  assert.ok(s.logs.some(l => /queued links dropped/.test(l)));
+  s.main.webContents.fire("did-navigate");
+  s.main.webContents.fire("did-finish-load");
+  assert.deepEqual(arrived(s.main).map(x => x.url).slice(2), ["https://a.example/4"], "the next load delivers what waits");
+});
+
+// ── The loose shapes (9.6) ──
+
+test("the loose shapes the v=2 parser takes are pinned, each with a valid signature", () => {
+  const s = load();
+  s.ready();
+  const t = nowS(s);
+  const one = (address) => { const l = link(s, "send", address, C1, t); return [l, l.match(/sig=(\w+)/)[1]]; };
+  const shapes = [];
+  let [l, sig] = one("https://example.com/1"); shapes.push(l.replace("egmdownloader:", "EGMDOWNLOADER:"));
+  [l] = one("https://example.com/2"); shapes.push(l.replace("://send?", "://send/?"));
+  [l] = one("https://example.com/3"); shapes.push(l.replace(/\?v=2&t=(\d+)&url=([^&]+)&sig=(\w+)/, "?sig=$3&url=$2&t=$1&v=2"));
+  [l] = one("https://example.com/4"); shapes.push(l.replace("?v=2", "?&v=2&") + "&");
+  [l] = one("https://example.com/5"); shapes.push(l.replace("?v=2", "?%76=2"));
+  [l] = one("https://example.com/6"); shapes.push(l.replace("&t=1", "&t=%31"));
+  [l, sig] = one("https://example.com/7"); shapes.push(l.replace("&sig=" + sig[0], "&sig=%" + sig.charCodeAt(0).toString(16)));
+  [l] = one("https://example.com/8"); shapes.push(l + "#");
+  [l] = one("https://example.com/9"); shapes.push(l.replace("://send", "://@send"));
+  [l] = one("https://example.com/10"); shapes.push(l.replace("://send", "://:@send"));
+  [l] = one("https://example.com/11"); shapes.push(l.replace("://send", "://send:"));
+  const raw = (enc, address) => `egmdownloader://send?v=2&t=${t}&url=${enc}&sig=${sign(C1, "send", t, address)}`;
+  shapes.push(raw("https://example.com/unencoded", "https://example.com/unencoded"));
+  shapes.push(raw("https:%5C%5Cexample.com%5Cb", "https:\\\\example.com\\b"));
+  shapes.push(raw("https:/example.com/c", "https:/example.com/c"));
+  shapes.push(raw("https:example.com/d", "https:example.com/d"));
+  shapes.push(raw("https://@example.com/e", "https://@example.com/e"));
+  shapes.forEach((sh, i) => assert.equal(s.ctx.takeLink(sh), true, "shape " + i + ": " + sh.slice(0, 70)));
+  assert.deepEqual(arrived(s.main).map(x => x.url).slice(-5), ["https://example.com/unencoded", "https://example.com/b",
+    "https://example.com/c", "https://example.com/d", "https://example.com/e"]);
+});
+
+// ── Decision 4: the quit at a cold start (6.1), never from a running app, never on the Mac (6.2) ──
+
+test("a cold start by a link that is not taken quits: lock released first, then quit, then exit", () => {
+  const probe = load();
+  const cases = {
+    malformed: "egmdownloader://send?v=2",
+    "wrong signature": link(probe, "send", "https://a.example/", C2),
+    "301 s old": link(probe, "send", "https://a.example/", C1, nowS(probe) - 301),
+    "61 s ahead": link(probe, "send", "https://a.example/", C1, nowS(probe) + 61),
+  };
+  for (const [name, l] of Object.entries(cases)) assert.deepEqual(load({ argv: ["exe", "--", l] }).calls, ["release", "quit", "exit:0"], name);
+  assert.deepEqual(load({ code: null, argv: ["exe", "--", link(probe, "send", "https://a.example/")] }).calls,
+    ["release", "quit", "exit:0"], "no code");
+  assert.deepEqual(load({ argv: ["exe", "--", link(probe, "send", "https://a.example/"), link(probe, "send", "https://b.example/")] }).calls,
+    ["release", "quit", "exit:0"], "two links");
+});
+
+test("a cold start quits on a read error of the code file too", () => {
+  // the read error must exist before the block runs, so the code file is a folder here (EISDIR, not ENOENT)
+  const probe = load();
+  const l = link(probe, "send", "https://a.example/");
+  const dir = mkdtempSync(path.join(tmpdir(), "egm-link-"));
+  fs.mkdirSync(path.join(dir, "browser-link-code"));
+  const calls = [];
+  const ctx = {
+    console: { log() {}, warn() {} }, path, fs, crypto, Buffer, URL, Date: { now: () => (T0 + 5) * 1000 },
+    process: { argv: ["exe", "--", l], exit: (c) => calls.push("exit:" + c) },
+    app: { on() {}, getPath: () => dir, releaseSingleInstanceLock: () => calls.push("release"), quit: () => calls.push("quit") },
+    ipcMain: { handle() {} }, isTrustedSender: () => true,
+  };
+  vm.runInNewContext("var mainWindow = null, subsWindow = null; const LINK_UNSUPPORTED = null; const LINK_COLD_QUIT = true;\n" +
+    "function linkShowMain() {}\n" + blockOf(srcOf("windows")), ctx);
+  assert.deepEqual(calls, ["release", "quit", "exit:0"]);
+});
+
+test("no quit for a passing link, on the portable and AppImage, with the Mac's glue, or with no link", () => {
+  const probe = load();
+  const good = link(probe, "send", "https://a.example/");
+  assert.deepEqual(load({ argv: ["exe", "--", good] }).calls, [], "a passing link");
+  assert.deepEqual(load({ argv: ["exe"] }).calls, [], "a normal start");
+  assert.deepEqual(load({ unsupported: "portable", argv: ["exe", "--", "egmdownloader://x"] }).calls, [], "portable");
+  assert.deepEqual(load({ unsupported: "appimage", argv: ["exe", "--", "egmdownloader://x"] }).calls, [], "appimage");
+  assert.deepEqual(load({ coldQuit: false, argv: ["exe", "--", "egmdownloader://x"] }).calls, [], "the Mac's glue");
+});
+
+test("a failing link never quits a running app: second-instance and open-url, at any time", () => {
+  const s = load();
+  const results = [
+    s.ctx.linkFromArgs(["exe", "--", "egmdownloader://send?v=2"]),
+    s.ctx.linkFromArgs(["exe", "--", link(s, "send", "https://a.example/", C2)]),
+    s.ctx.linkFromArgs(["exe", "--", "egmdownloader://a", "egmdownloader://b"]),
+    s.ctx.linkFromArgs(["exe", "--some-switch"]),
+  ];
+  assert.deepEqual(results, ["refused", "refused", "refused", "none"]);
+  let prevented = 0;
+  s.appEvents["open-url"]({ preventDefault: () => { prevented++; } }, "egmdownloader://send?v=2");
+  s.ready();
+  s.appEvents["open-url"]({ preventDefault: () => { prevented++; } }, link(s, "send", "https://a.example/", C2));
+  assert.equal(prevented, 2);
+  assert.deepEqual(s.calls, [], "no quit, no exit");
+});
+
+test("macOS open-url: the default is prevented and a good link is taken", () => {
+  const s = load({ coldQuit: false });
+  s.ready();
+  let prevented = false;
+  s.appEvents["open-url"]({ preventDefault: () => { prevented = true; } }, link(s, "send", "https://a.example/"));
+  assert.ok(prevented);
+  assert.deepEqual(arrived(s.main).map(x => x.url), ["https://a.example/"]);
 });

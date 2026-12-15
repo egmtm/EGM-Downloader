@@ -117,13 +117,22 @@ function winHandlerRig(name, { active, choice }) {
   const re = new RegExp(`ipcMain\\.handle\\('${name}', [\\s\\S]*?\\n\\}\\);\\n`);
   const handler = re.exec(src);
   assert.ok(handler, `${name} handler found`);
-  const log = { asked: 0, relaunch: 0, quit: 0, spawned: 0 };
+  const log = { asked: 0, relaunch: 0, quit: 0, spawned: 0, relaunchArgs: [] };
   const handlers = {};
+  // The restart's arguments go through the browser extension block's filter (never a link): the
+  // real one, taken from the shell's source.
+  const linkFilter = [["const LINK_SCHEME ", "\n"], ["function isLinkArg(", "\n}\n"], ["function linkFreeArgs(", "\n}\n"]]
+    .map(([start, end]) => {
+      const i = src.indexOf(start);
+      assert.ok(i >= 0, start + " found");
+      return src.slice(i, src.indexOf(end, i) + end.length);
+    }).join("");
   const ctx = {
+    process: { argv: ["EGM Downloader.exe", "C:/app/electron", "--", "egmdownloader://send?v=2&t=1&url=x&sig=y"] },
     ipcMain: { handle(n, fn) { handlers[n] = fn; } },
     isTrustedSender: () => true,
     BrowserWindow: { fromWebContents: () => null }, _activityBySender: new Map(),
-    app: { isQuitting: false, relaunch() { log.relaunch++; }, quit() { log.quit++; } },
+    app: { isQuitting: false, relaunch(o) { log.relaunch++; log.relaunchArgs.push(o && o.args ? [...o.args] : null); }, quit() { log.quit++; } },
     path: { join: (...p) => p.join("/"), resolve: (p) => p }, __dirname: "/app/electron",
     fs: { existsSync: () => true },
     EXPECTED_INSTALLER: "/tmp/egm-update/egm-setup.exe",
@@ -133,7 +142,7 @@ function winHandlerRig(name, { active, choice }) {
     dialog: { showMessageBoxSync() { log.asked++; return choice; } },
     liveRecordingsAllowQuit: async () => true, _liveQuitAnswered: false,   // no live recording here (live_quit.test.mjs)
   };
-  vm.runInNewContext(helpers(src, "windows") + handler[0], ctx);
+  vm.runInNewContext(helpers(src, "windows") + linkFilter + handler[0], ctx);
   // The handlers answer with objects from the vm context: compare them as plain JSON.
   return { ctx, log, call: async (arg) => JSON.parse(JSON.stringify(await handlers[name]({ sender: {} }, arg) ?? null)) };
 }
@@ -152,6 +161,7 @@ test("windows: Restart now to reinstall Electron, Close anyway: relaunch and qui
   await call({ relaunch: true });
   assert.equal(log.asked, 1);
   assert.equal(log.relaunch, 1);
+  assert.deepEqual(log.relaunchArgs, [["C:/app/electron"]], "this process's arguments, without the link and its --");
   assert.equal(log.quit, 1);
   assert.equal(ctx.subsForceClose, true, "before-quit would ask a second time");
 });
