@@ -280,7 +280,7 @@ test("a page that cannot be sent: nothing is opened and one line says why", asyn
     "https://user:password@example.com/": /user name or password/,
     ["https://example.com/" + "a".repeat(2048)]: /too long/,
     "https://example.com/a b": /no usable address/,
-    ["https://example.com/?q=" + CODE]: /holds the pairing code/,
+    ["https://example.com/?q=" + CODE]: /^This page cannot be sent: its address holds the pairing code, so this website may have seen it\. In EGM Downloader, open Advanced, Pairing code, click New code, then paste the new code here\.$/,
   };
   for (const [url, wording] of Object.entries(cases)) {
     const page = await openPopup({ code: CODE, url });

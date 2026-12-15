@@ -20,7 +20,7 @@
     [REASON.CREDENTIALS]: "This page cannot be sent: its address carries a user name or password.",
     [REASON.NO_HOST]: "This page cannot be sent: the browser gave no usable address for it.",
     [REASON.UNREADABLE]: "This page cannot be sent: the browser gave no usable address for it.",
-    [REASON.HOLDS_CODE]: "This page cannot be sent: its address holds the pairing code.",
+    [REASON.HOLDS_CODE]: "This page cannot be sent: its address holds the pairing code, so this website may have seen it. In EGM Downloader, open Advanced, Pairing code, click New code, then paste the new code here.",
   };
 
   const byId = (id) => document.getElementById(id);
