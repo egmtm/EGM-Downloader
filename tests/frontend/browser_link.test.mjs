@@ -159,6 +159,25 @@ test("parseLink: everything else that is off is refused", () => {
   assert.ok(ctx.parseLink(ok("https://a.example/" + "a".repeat(2000))), "2048 or under is fine");
 });
 
+test("parseLink: the whole link may be at most 4096 characters, even when the address is under 2048", () => {
+  const { ctx } = load();
+  // Each "/" in the address is 3 characters in the link (%2F), so an address well under 2048
+  // characters can make a link over 4096: the cap on the whole link does its own work.
+  const addrFor = (total) => {
+    const base = "https://a.example/" + "/".repeat(1000);
+    const over = link("send", base).length;
+    return base + "a".repeat(total - over);
+  };
+  const atLimit = addrFor(4096), overLimit = addrFor(4097);
+  assert.equal(link("send", atLimit).length, 4096);
+  assert.equal(link("send", overLimit).length, 4097);
+  assert.ok(overLimit.length < 2048, "the address alone is under its own 2048 cap");
+  const r = ctx.parseLink(link("send", atLimit));
+  assert.ok(r, "4096 is taken");
+  assert.equal(r.url, new URL(atLimit).href);
+  assert.equal(ctx.parseLink(link("send", overLimit)), null, "4097 is refused");
+});
+
 test("the pairing code: 26 base32 letters from 16 bytes, made only on request, file mode 0600", async () => {
   const { ctx, dir, handlers } = load({ code: null });
   assert.equal(ctx.makeLinkCode(Buffer.alloc(16)), "A".repeat(26));
