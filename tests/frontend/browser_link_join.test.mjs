@@ -1,8 +1,9 @@
 // The two halves of the browser extension's links, joined: links built by the extension's own
 // browser-extension/lib/link.js are fed to the app's own check (main.js, the "Browser extension
-// links" block: parseLink and linkVerify). Every link the extension builds must be taken as the same
-// action and address; every address it refuses must be one the app refuses too, or be one of the
-// extension's own stricter rules, named below; and no link may hold the pairing code.
+// links" block: parseLink and linkVerify, and the whole takeLink for rows 1 to 6). Every link the
+// extension builds must be taken as the same action and address; every address it refuses must be
+// one the app refuses too, or be one of the extension's own stricter rules, named below; no link may
+// hold the pairing code; and the extension's "five minutes" must be the app's limit.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -54,6 +55,43 @@ function plainLink(action, address, code = CODE) {
 }
 const holdsCode = (s, code = CODE) => s.toUpperCase().includes(code);
 
+// The app's whole takeLink: a code file that holds `code`, a clock set by the test and a main window
+// that has loaded, so what reaches the page is what was taken (time and used once included).
+function appWhole(code) {
+  const src = readFileSync(path.join(repo, "windows", "electron", "main.js"), "utf8");
+  const a = src.indexOf("// ── Browser extension links (egmdownloader://) · BEGIN");
+  const b = src.indexOf("// ── Browser extension links · END");
+  const clock = { now: 0 }, appEvents = {}, wc = {}, sent = [];
+  const ctx = {
+    console: { log() {}, warn() {} }, path, fs: { readFileSync: () => code },
+    crypto, Buffer, URL, Date: { now: () => clock.now }, process: { argv: ["exe"], exit() {} },
+    app: { on: (ev, fn) => { appEvents[ev] = fn; }, getPath: () => "/nowhere", releaseSingleInstanceLock() {}, quit() {} },
+    ipcMain: { handle() {} }, isTrustedSender: () => false,
+  };
+  vm.runInNewContext("var mainWindow = null, subsWindow = null; const LINK_UNSUPPORTED = null; const LINK_COLD_QUIT = false;\n" +
+    "function linkShowMain() {}\n" + src.slice(a, b) +
+    "\nthis.takeLink = takeLink; this.LINK_MAX_AGE_S = LINK_MAX_AGE_S; this.setMain = (w) => { mainWindow = w; };", ctx);
+  const main = {
+    isDestroyed: () => false, isVisible: () => true, isMinimized: () => false, on() {},
+    webContents: { send: (ch, arg) => sent.push([ch, arg]), on: (ev, fn) => { wc[ev] = fn; } },
+  };
+  ctx.setMain(main);
+  appEvents["browser-window-created"]({}, main);
+  wc["did-finish-load"]();
+  const arrived = () => sent.filter(s => s[0] === "link-arrived").map(s => ({ ...s[1] }));
+  return { takeLink: ctx.takeLink, maxAgeS: ctx.LINK_MAX_AGE_S, clock, arrived };
+}
+
+// Rows 1 to 6: code, action, time, address, and the signature both halves must make.
+const ROWS = [
+  ["ABCDEFGHIJKLMNOPQRSTUVWXYZ", "send", 1797300000, "https://example.com/watch?v=abc&t=1", "2b67df999b4bc2de68b0ecff6744fb6a61be35633b8e444561b2205a95232196"],
+  ["ABCDEFGHIJKLMNOPQRSTUVWXYZ", "fetch", 1797300000, "https://example.com/watch?v=abc&t=1", "7bbd52d3fe137d037d05f45342d8416c44494e744a80e1226aab6f009fd1b1b5"],
+  ["MZXW6YTBOI2DSNRTGQZDKMRUHE", "send", 1797300001, "https://example.com/it's_(live)!*#top", "9726160f2ec6d981346d2ff69a5e3b04e81150ecb794866e2e0b9ee2bc88472e"],
+  ["MZXW6YTBOI2DSNRTGQZDKMRUHE", "fetch", 1797300002, "https://例え.jp/パス?q=ü&list=PL1+2", "9f0909bbc0b6aa287eeb59555263c3dc9871115ad1f45320cd00bef2f510b88c"],
+  ["234567ABCDEFGHIJKLMNOPQRST", "send", 1797300003, "http://Example.COM", "caed201e2b06c38303e92675d34212e56cc6b0d0a5db18c43f38eb9380c42f83"],
+  ["MZXW6YTBOI2DSNRTGQZDKMRUHE", "send", 1797300004, "https://example.com/a%20b%2Fc?q=%E2%9C%93&r=50%25+1", "dc4ea9a5bd19ab07406c5e5035568bb6ff3c15ebfda39ed5b717d1b7130f578a"],
+];
+
 // The extension's own rules that are stricter than the app's. An address the extension refuses
 // while the app would take it must fall under one of these, with the reason the extension gives.
 const STRICTER = {
@@ -90,15 +128,7 @@ async function join(address, action = "send", code = CODE) {
 }
 
 test("the six known answers, built by the extension's own code, are taken by the app's own check", async () => {
-  const rows = [
-    ["ABCDEFGHIJKLMNOPQRSTUVWXYZ", "send", 1797300000, "https://example.com/watch?v=abc&t=1", "2b67df999b4bc2de68b0ecff6744fb6a61be35633b8e444561b2205a95232196"],
-    ["ABCDEFGHIJKLMNOPQRSTUVWXYZ", "fetch", 1797300000, "https://example.com/watch?v=abc&t=1", "7bbd52d3fe137d037d05f45342d8416c44494e744a80e1226aab6f009fd1b1b5"],
-    ["MZXW6YTBOI2DSNRTGQZDKMRUHE", "send", 1797300001, "https://example.com/it's_(live)!*#top", "9726160f2ec6d981346d2ff69a5e3b04e81150ecb794866e2e0b9ee2bc88472e"],
-    ["MZXW6YTBOI2DSNRTGQZDKMRUHE", "fetch", 1797300002, "https://例え.jp/パス?q=ü&list=PL1+2", "9f0909bbc0b6aa287eeb59555263c3dc9871115ad1f45320cd00bef2f510b88c"],
-    ["234567ABCDEFGHIJKLMNOPQRST", "send", 1797300003, "http://Example.COM", "caed201e2b06c38303e92675d34212e56cc6b0d0a5db18c43f38eb9380c42f83"],
-    ["MZXW6YTBOI2DSNRTGQZDKMRUHE", "send", 1797300004, "https://example.com/a%20b%2Fc?q=%E2%9C%93&r=50%25+1", "dc4ea9a5bd19ab07406c5e5035568bb6ff3c15ebfda39ed5b717d1b7130f578a"],
-  ];
-  for (const [code, action, t, address, sig] of rows) {
+  for (const [code, action, t, address, sig] of ROWS) {
     const r = await ext.buildLink(action, address, code, t);
     assert.ok(r.ok, address);
     assert.ok(r.link.endsWith("&sig=" + sig), "the extension's signature equals the known answer");
@@ -107,6 +137,41 @@ test("the six known answers, built by the extension's own code, are taken by the
     assert.deepEqual([l.action, l.url, l.t], [action, new URL(address).href, t]);
     assert.ok(!holdsCode(r.link, code));
     assert.equal(Buffer.from(ext.signedBytes(action, t, address)).toString("utf8"), `egmdownloader/v2\n${action}\n${t}\n${address}`);
+  }
+});
+
+test("the six known answers through the app's whole takeLink at a fixed clock: taken once, as sent, up to 300 s old", async () => {
+  for (const [code, action, t, address] of ROWS) {
+    const r = await ext.buildLink(action, address, code, t);
+    assert.ok(r.ok, address);
+    const now = appWhole(code);
+    now.clock.now = t * 1000;
+    assert.equal(now.takeLink(r.link), true, "taken at its own time: " + address);
+    assert.deepEqual(now.arrived(), [{ url: new URL(address).href, fetch: action === "fetch" }]);
+    assert.equal(now.takeLink(r.link), false, "used once: " + address);
+    assert.equal(now.arrived().length, 1);
+    const edge = appWhole(code);
+    edge.clock.now = (t + edge.maxAgeS) * 1000 + 999;
+    assert.equal(edge.takeLink(r.link), true, edge.maxAgeS + " s old: still taken");
+    const late = appWhole(code);
+    late.clock.now = (t + late.maxAgeS + 1) * 1000;
+    assert.equal(late.takeLink(r.link), false, (late.maxAgeS + 1) + " s old: too late");
+    assert.deepEqual(late.arrived(), []);
+  }
+});
+
+test("the extension says a link is good for as long as the app takes it: \"five minutes\" is the app's 300 s", () => {
+  const words = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  const maxAgeS = appWhole(CODE).maxAgeS;
+  // Every place in the popup and the README that states minutes; a new one makes this count fail on purpose.
+  for (const [file, places] of [["popup.html", 1], ["README.md", 2]]) {
+    const text = readFileSync(path.join(repo, "browser-extension", file), "utf8");
+    const found = [...text.matchAll(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+minutes?\b/gi)];
+    assert.equal(found.length, places, file + ": places that state minutes");
+    for (const m of found) {
+      const n = /^\d+$/.test(m[1]) ? Number(m[1]) : words[m[1].toLowerCase()];
+      assert.equal(n * 60, maxAgeS, `${file}: "${m[0]}" is not the app's ${maxAgeS} s`);
+    }
   }
 });
 
