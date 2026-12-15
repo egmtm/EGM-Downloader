@@ -73,6 +73,19 @@ def test_the_frontend_workflow_runs_when_a_shell_changes_and_installs_from_the_l
     assert len(readers) == 4, readers
 
 
+def test_both_workflows_run_the_browser_extensions_own_tests():
+    """The browser extension's own tests (browser-extension/tests) ran in no workflow, and the Frontend
+    Tests path filter did not name its folder. Both workflows now run them with plain node --test in
+    that folder, which has nothing to install, and the folder is in both path lists."""
+    for workflow in (".github/workflows/tests.yml", ".github/workflows/frontend-tests.yml"):
+        step = _step(read_source(workflow), "Browser extension tests")
+        assert re.search(r"^\s+working-directory: browser-extension\s*$", step, re.M), workflow
+        assert re.search(r"^\s+run: node --test\s*$", step, re.M), workflow
+        assert "|| true" not in step, workflow
+    text = read_source(".github/workflows/frontend-tests.yml")
+    assert text.count('- "browser-extension/**"') == 2, "browser-extension/** must be in the push and the pull_request paths"
+
+
 def test_the_validator_workflow_runs_when_a_file_it_checks_changes():
     """The validator checks windows/app-files.txt, the installer folder build and the language files,
     but its path filter did not list them, so a change there never ran it on its own push."""

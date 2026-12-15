@@ -80,3 +80,7 @@ jobs:
           npm ci
           EGM_DEV_MODE=1 python render_page.py "$RUNNER_TEMP/egm_rendered_index.html"
           EGM_RENDERED_PAGE="$RUNNER_TEMP/egm_rendered_index.html" node --test
+
+      - name: Browser extension tests
+        working-directory: browser-extension
+        run: node --test

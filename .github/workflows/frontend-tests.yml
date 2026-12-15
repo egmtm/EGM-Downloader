@@ -11,6 +11,7 @@ on:
       - "mac/electron/**"
       - "linux/electron/**"
       - "tests/frontend/**"
+      - "browser-extension/**"
       - ".github/workflows/frontend-tests.yml"
   pull_request:
     paths:
@@ -21,6 +22,7 @@ on:
       - "mac/electron/**"
       - "linux/electron/**"
       - "tests/frontend/**"
+      - "browser-extension/**"
 
 permissions:
   contents: read
@@ -56,4 +58,8 @@ jobs:
 
       - name: Run jsdom regression tests
         working-directory: tests/frontend
+        run: node --test
+
+      - name: Browser extension tests
+        working-directory: browser-extension
         run: node --test
