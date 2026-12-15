@@ -270,6 +270,31 @@ test("an apostrophe sent as %27 is taken; a raw quote or other unsafe character 
   }
 });
 
+test("the compare covers all 32 bytes: a change in the last character of sig is refused", () => {
+  KNOWN.forEach(([code], i) => {
+    const s = load({ code, nowS: 1797300010 });
+    s.ready();
+    const l = KNOWN_LINKS[i];
+    const last = l.slice(-1);
+    const changed = l.slice(0, -1) + (last === "0" ? "1" : "0");
+    assert.equal(s.ctx.takeLink(changed), false, "row " + (i + 1) + ": last character");
+    const mid = l.length - 32;   // and one in the middle of the 64
+    assert.equal(s.ctx.takeLink(l.slice(0, mid) + (l[mid] === "0" ? "1" : "0") + l.slice(mid + 1)), false, "row " + (i + 1) + ": middle");
+    assert.deepEqual(arrived(s.main), []);
+    assert.deepEqual(notices(s.main), ["ignored"]);
+  });
+});
+
+test("the signature is checked before the time: a link both too old and wrongly signed gets ignored, never too late", () => {
+  for (const dt of [-1000, 1000]) {
+    const s = load();
+    s.ready();
+    s.ctx.takeLink(link(s, "send", "https://example.com/", C2, nowS(s) + dt));
+    assert.deepEqual(notices(s.main), ["ignored"], String(dt));
+    assert.equal(s.logs.filter(l => /too late/.test(l)).length, 0, String(dt));
+  }
+});
+
 // ── Time (design 3) ──
 
 test("time: 300 s old and 60 s ahead are taken, 301 s old and 61 s ahead are refused with too late", () => {
