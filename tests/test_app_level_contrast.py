@@ -204,6 +204,29 @@ def test_the_subscriptions_download_selected_label_reads_on_every_theme(tree):
 
 
 @pytest.mark.parametrize("tree", TREES)
+def test_the_download_and_fetch_info_labels_read_on_every_theme_also_when_hovered(tree):
+    """The Download button (.btn-primary) is text on --acc, and on --acc-h while it is hovered. A hovered Fetch
+    Info button (.paste-fetch-btn:hover) is the same text on --acc. The text is whatever colour those rules name
+    (--btn-primary-text), and it reads at 4.5:1 on each of those backgrounds in every theme."""
+    css = (ROOT / tree / "index_styles.html").read_text(encoding="utf-8")
+    pair = r"\s*\{\s*background:\s*var\((--[\w-]+)\)\s*;\s*color:\s*var\((--[\w-]+)\)\s*;?\s*\}"
+    rest = re.search(r"^\s*\.btn-primary" + pair, css, re.M)
+    hover = re.search(r"^\s*\.btn-primary:hover:not\(:disabled\)\s*\{\s*background:\s*var\((--[\w-]+)\)\s*;", css, re.M)
+    fetch = re.search(r"^\s*\.paste-fetch-btn:hover" + pair, css, re.M)
+    assert rest and hover and fetch, "the Download or Fetch Info button rules changed shape"
+    cases = (("Download", rest.group(2), rest.group(1)),
+             ("Download, hovered", rest.group(2), hover.group(1)),
+             ("Fetch Info, hovered", fetch.group(2), fetch.group(1)))
+    low = []
+    for key, v in _theme_vars(tree).items():
+        for what, text, behind in cases:
+            r = _ratio(_rgb(v[text]), _rgb(v[behind]))
+            if r < 4.5:
+                low.append(f"{key}, {what} ({text} on {behind}): {r:.2f}")
+    assert not low, f"a button label is under 4.5:1: {low}"
+
+
+@pytest.mark.parametrize("tree", TREES)
 def test_windows_98_hover_blue_stays_lighter_than_its_accent(tree):
     """Windows 98's hover is a lighter blue than its navy accent, so its buttons light up when hovered."""
     v = _theme_vars(tree)["windows98"]
