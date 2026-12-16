@@ -1461,6 +1461,7 @@ function parseLink(raw) {
   if (seen.v !== '2' || typeof seen.url !== 'string') return null;
   if (typeof seen.t !== 'string' || !/^[1-9][0-9]{9}$/.test(seen.t)) return null;
   if (typeof seen.sig !== 'string' || !/^[0-9a-f]{64}$/.test(seen.sig)) return null;
+  // eslint-disable-next-line no-control-regex -- control characters are what this refuses
   if (seen.url.length > LINK_URL_MAX || /[\s\x00-\x1f\x7f]/.test(seen.url)) return null;
   let a;
   try { a = new URL(seen.url); } catch { return null; }
