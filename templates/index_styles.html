@@ -580,6 +580,10 @@
     input.sw[type=checkbox]::after { content:''; position:absolute; top:2px; inset-inline-start:2px; width:13px; height:13px; background:var(--btn-primary-text); border-radius:50%; transition:inset-inline-start var(--ease); }
     input.sw[type=checkbox]:checked { background: var(--acc); }
     input.sw[type=checkbox]:checked::after { inset-inline-start:17px; }
+    /* the knob of a switch that is off: black or white, whichever shows on this theme's track. It used the
+       Download label colour, which is chosen for the accent and nearly vanishes on the track of a switch that
+       is off in many themes (behind @supports for the reason given at .btn-green) */
+    @supports (color: contrast-color(red)) { input.sw[type=checkbox]:not(:checked)::after { background: contrast-color(var(--border2)); } }
     .upd-log {
       background: var(--log-bg); border: 1px solid var(--border);
       border-radius: var(--rs); padding: 9px 11px;

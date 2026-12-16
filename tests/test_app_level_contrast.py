@@ -227,6 +227,30 @@ def test_the_download_and_fetch_info_labels_read_on_every_theme_also_when_hovere
 
 
 @pytest.mark.parametrize("tree", TREES)
+def test_the_knob_of_a_switch_shows_on_every_theme_on_and_off(tree):
+    """A switch (input.sw) is a knob on a track. On, the track is --acc and the knob is the Download label colour,
+    which is chosen to read on --acc. Off, the track is --border2, where that colour nearly vanished in many
+    themes, so contrast-color() picks black or white from the track. contrast-color() judges a colour as if it
+    were opaque, so every --border2 must be a solid colour. The main window and Subscriptions each carry the rules."""
+    themes = _theme_vars(tree)
+    for name in ("index_styles.html", "subscriptions.html"):
+        css = (ROOT / tree / name).read_text(encoding="utf-8")
+        plain = _outside_supports(css)
+        assert re.search(r"input\.sw\[type=checkbox\]\s*\{[^}]*background:\s*var\(--border2\)", plain), f"{name}: the track of a switch that is off changed"
+        assert re.search(r"input\.sw\[type=checkbox\]:checked\s*\{\s*background:\s*var\(--acc\)", plain), f"{name}: the track of a switch that is on changed"
+        knob = re.search(r"input\.sw\[type=checkbox\]::after\s*\{[^}]*background:\s*var\((--[\w-]+)\)", plain)
+        assert knob, f"{name}: the knob lost its plain colour"
+        assert any("contrast-color(" in c and re.search(
+            r"input\.sw\[type=checkbox\]:not\(:checked\)::after\s*\{\s*background:\s*contrast-color\(var\(--border2\)\)", b)
+            for c, b in _supports_blocks(css)), f"{name}: the knob of a switch that is off is no longer chosen from its track"
+        low = [f"{key}: {_ratio(_rgb(v[knob.group(1)]), _rgb(v['--acc'])):.2f}" for key, v in themes.items()
+               if _ratio(_rgb(v[knob.group(1)]), _rgb(v["--acc"])) < 3]
+        assert not low, f"{name}: the knob of a switch that is on is under 3:1 on --acc: {low}"
+    for key, v in themes.items():
+        assert re.fullmatch(r"#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}", v["--border2"]), f"{key}: --border2 {v['--border2']} is not a solid colour"
+
+
+@pytest.mark.parametrize("tree", TREES)
 def test_windows_98_hover_blue_stays_lighter_than_its_accent(tree):
     """Windows 98's hover is a lighter blue than its navy accent, so its buttons light up when hovered."""
     v = _theme_vars(tree)["windows98"]
