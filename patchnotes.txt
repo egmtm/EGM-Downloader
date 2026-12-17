@@ -1,8 +1,9 @@
 vTBD - TBD (TBD)
 -----------------------------------------
 
-  • [ALL] Fixed: The Fetch Info and Download button labels are easier to read in many themes, also while you hover over them, and the Fetching and Downloading badges are easier to read in every theme.
-  • [ALL] Fixed: In the Subscriptions window, the Download selected button label is easier to read in every theme.
+  • [ALL] Fixed: The Download button label is easier to read in many themes, also while you hover over it, and so is the Fetch Info label while you hover over it. The Fetching and Downloading badges are now easy to read in every theme.
+  • [ALL] Fixed: In the Subscriptions window, the Download selected button label is now easy to read in every theme.
+  • [ALL] Fixed: A switch that is off shows its knob clearly in every theme.
   • [WINDOWS] Updated: The installer now brings yt-dlp 2026.12.12.
   • [MAC] Updated: yt-dlp 2026.12.12 now comes with the app.
   • [LINUX] Updated: yt-dlp 2026.12.12 now comes with the app.
