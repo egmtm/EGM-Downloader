@@ -8,7 +8,7 @@ vTBD - TBD (TBD)
   • [MAC] Updated: yt-dlp 2026.12.12 now comes with the app.
   • [LINUX] Updated: yt-dlp 2026.12.12 now comes with the app.
   • [WINDOWS] Changed: Portable: When the app has to download its own Node.js, it now downloads 24.24.0, the version inside Electron. A Node.js 22.12 or newer that is already there is kept.
-  • [ALL] Updated to Electron version 45.8.0.
+  • [ALL] Updated to Electron version 45.8.1.
 
 v1.5.7.0 - BACK HOME (12/09/2026)
 -----------------------------------------
