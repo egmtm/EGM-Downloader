@@ -165,6 +165,33 @@ def test_theme_data_matches_themes_array():
     assert not in_arr_not_data, f"themes in the THEMES array with no THEME_DATA entry: {in_arr_not_data}"
 
 
+def test_the_picker_swatch_and_theme_data_show_each_themes_own_accent():
+    """
+    A theme's accent is written in three places: --acc in its stylesheet block, acc in THEME_DATA, and the
+    third swatch of its row in the theme picker. Changing one and missing another leaves a swatch that is
+    not the theme's colour, and nothing else notices.
+    """
+    acc = {}
+    for m in re.finditer(r"^\s*body\.([\w-]+)\s*\{(.*?)\n\s*\}", read_source("templates/theme_styles.html"), re.S | re.M):
+        acc[m.group(1)] = re.search(r"(?<![\w-])--acc:\s*(#[0-9a-fA-F]+)", m.group(2)).group(1).lower()
+    root = re.search(r":root\s*\{(.*?)\}", read_source("templates/index_styles.html"), re.S).group(1)
+    acc["void"] = re.search(r"(?<![\w-])--acc:\s*(#[0-9a-fA-F]+)", root).group(1).lower()
+
+    data = {m.group(1): m.group(2).lower() for m in re.finditer(
+        r"^\s*'?([\w-]+)'?\s*:\s*\{label:.*?\bacc:\s*'([^']*)'", read_source("templates/theme_data.html"), re.M)}
+    data.pop("custom", None)   # the person's own theme: its swatches are filled in when it is loaded
+    rows = {m.group(1): m.group(2).lower() for m in re.finditer(
+        r'<div class="theme-row[^"]*" data-theme="([\w-]+)"[^>]*>\s*<div class="theme-swatches">'
+        r'(?:<div class="theme-sw" style="background:[^"]*"></div>){2}<div class="theme-sw" style="background:([^"]*)"></div></div>',
+        read_source("templates/index.html"))}
+
+    assert len(acc) > 400 and set(data) == set(acc) and set(rows) == set(acc), (
+        "the three lists of themes differ, or one was not read: "
+        f"{len(acc)} stylesheet blocks, {len(data)} THEME_DATA entries, {len(rows)} picker rows")
+    wrong = [f"{k}: --acc {acc[k]}, THEME_DATA {data[k]}, picker {rows[k]}" for k in sorted(acc) if not acc[k] == data[k] == rows[k]]
+    assert not wrong, f"a theme's swatch is not its accent: {wrong}"
+
+
 def test_no_duplicate_theme_labels():
     """
     No two themes may share the same display label.

@@ -181,7 +181,7 @@
     }
     .dl-bar-btn {
       padding:4px 12px;border-radius:4px;font-size:.65rem;cursor:pointer;
-      border:1px solid var(--acc);background:var(--acc);color:var(--btn-on-accent, #fff);
+      border:1px solid var(--acc);background:var(--acc);color:var(--btn-primary-text, #fff);
       font-family:inherit;font-weight:500;
     }
     .dl-bar-btn:disabled { opacity:.4;cursor:default; }
@@ -297,6 +297,9 @@
     input.sw[type=checkbox]::after { content:'';position:absolute;top:2px;inset-inline-start:2px;width:13px;height:13px;background:var(--btn-primary-text);border-radius:50%;transition:inset-inline-start .15s ease; }
     input.sw[type=checkbox]:checked { background:var(--acc); }
     input.sw[type=checkbox]:checked::after { inset-inline-start:17px; }
+    /* the knob of a switch that is off: black or white, whichever shows on this theme's track (the same rule
+       as in the main window) */
+    @supports (color: contrast-color(red)) { input.sw[type=checkbox]:not(:checked)::after { background:contrast-color(var(--border2)); } }
     /* "Quit when done" countdown: a card in the middle of the window over a dimmed page that is
        locked while it shows (the script marks the rest of the page `inert`). The dim is this theme's
        dialog overlay at 70%, a little lighter than What's New, so the finished downloads stay readable.

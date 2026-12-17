@@ -169,13 +169,89 @@ def test_windows_95_and_98_history_badges_are_white_on_the_teal_desktop_and_dark
 
 
 @pytest.mark.parametrize("tree", TREES)
-def test_windows_98_hover_blue_keeps_the_downloading_badge_readable(tree):
-    """--acc-h is the Downloading badge text as well as the hover colour: on Windows 98's light cards a bright
-    hover blue (#0e78c4) read at 2.6:1. It stays lighter than the navy accent, and reads at 4.5:1."""
+def test_the_downloading_badge_text_reads_on_every_theme(tree):
+    """The Fetching and Downloading badge (.b-dl) is text on a faint gold tint over the card. Its text was the
+    hover colour --acc-h, which follows each theme's hover choice and read under 4.5:1 in many themes; it is
+    whatever colour .b-dl names (--text since 1.6), and it reads at 4.5:1 in every theme, on --surf and --surf2."""
     css = (ROOT / tree / "index_styles.html").read_text(encoding="utf-8")
-    r, g, b, a = re.search(r"\.b-dl\s*\{\s*background:\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)\s*;\s*color:\s*var\(--acc-h\)", css).groups()
+    r, g, b, a, name = re.search(
+        r"\.b-dl\s*\{\s*background:\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)\s*;\s*color:\s*var\((--[\w-]+)\)", css).groups()
+    low = []
+    for key, v in _theme_vars(tree).items():
+        text = _rgb(v[name])
+        for surf in ("--surf", "--surf2"):
+            behind = tuple(round(int(t) * float(a) + s * (1 - float(a))) for t, s in zip((r, g, b), _rgb(v[surf])))
+            if _ratio(text, behind) < 4.5:
+                low.append(f"{key} on {surf}: {_ratio(text, behind):.2f}")
+    assert not low, f"the Downloading badge text ({name}) is under 4.5:1: {low}"
+
+
+@pytest.mark.parametrize("tree", TREES)
+def test_the_subscriptions_download_selected_label_reads_on_every_theme(tree):
+    """The Subscriptions "Download selected" button (.dl-bar-btn) is text on --acc. Its text was --btn-on-accent,
+    which read under 4.5:1 in many themes; it is whatever colour .dl-bar-btn names (--btn-primary-text since 1.6,
+    the pair the Download and Fetch Info buttons use), and it reads at 4.5:1 on --acc in every theme."""
+    css = (ROOT / tree / "subscriptions.html").read_text(encoding="utf-8")
+    rule = re.search(r"\.dl-bar-btn\s*\{([^}]*)\}", css).group(1)
+    assert re.search(r"background:\s*var\(--acc\)", rule), "the Download selected button no longer sits on --acc"
+    name, fallback = re.search(r"(?<!-)color:\s*var\((--[\w-]+)\s*,\s*(#\w+)\s*\)", rule).groups()
+    low = []
+    for key, v in _theme_vars(tree).items():
+        r = _ratio(_rgb(v.get(name, fallback)), _rgb(v["--acc"]))
+        if r < 4.5:
+            low.append(f"{key}: {r:.2f}")
+    assert not low, f"the Download selected label ({name}) is under 4.5:1 on --acc: {low}"
+
+
+@pytest.mark.parametrize("tree", TREES)
+def test_the_download_and_fetch_info_labels_read_on_every_theme_also_when_hovered(tree):
+    """The Download button (.btn-primary) is text on --acc, and on --acc-h while it is hovered. A hovered Fetch
+    Info button (.paste-fetch-btn:hover) is the same text on --acc. The text is whatever colour those rules name
+    (--btn-primary-text), and it reads at 4.5:1 on each of those backgrounds in every theme."""
+    css = (ROOT / tree / "index_styles.html").read_text(encoding="utf-8")
+    pair = r"\s*\{\s*background:\s*var\((--[\w-]+)\)\s*;\s*color:\s*var\((--[\w-]+)\)\s*;?\s*\}"
+    rest = re.search(r"^\s*\.btn-primary" + pair, css, re.M)
+    hover = re.search(r"^\s*\.btn-primary:hover:not\(:disabled\)\s*\{\s*background:\s*var\((--[\w-]+)\)\s*;", css, re.M)
+    fetch = re.search(r"^\s*\.paste-fetch-btn:hover" + pair, css, re.M)
+    assert rest and hover and fetch, "the Download or Fetch Info button rules changed shape"
+    cases = (("Download", rest.group(2), rest.group(1)),
+             ("Download, hovered", rest.group(2), hover.group(1)),
+             ("Fetch Info, hovered", fetch.group(2), fetch.group(1)))
+    low = []
+    for key, v in _theme_vars(tree).items():
+        for what, text, behind in cases:
+            r = _ratio(_rgb(v[text]), _rgb(v[behind]))
+            if r < 4.5:
+                low.append(f"{key}, {what} ({text} on {behind}): {r:.2f}")
+    assert not low, f"a button label is under 4.5:1: {low}"
+
+
+@pytest.mark.parametrize("tree", TREES)
+def test_the_knob_of_a_switch_shows_on_every_theme_on_and_off(tree):
+    """A switch (input.sw) is a knob on a track. On, the track is --acc and the knob is the Download label colour,
+    which is chosen to read on --acc. Off, the track is --border2, where that colour nearly vanished in many
+    themes, so contrast-color() picks black or white from the track. contrast-color() judges a colour as if it
+    were opaque, so every --border2 must be a solid colour. The main window and Subscriptions each carry the rules."""
+    themes = _theme_vars(tree)
+    for name in ("index_styles.html", "subscriptions.html"):
+        css = (ROOT / tree / name).read_text(encoding="utf-8")
+        plain = _outside_supports(css)
+        assert re.search(r"input\.sw\[type=checkbox\]\s*\{[^}]*background:\s*var\(--border2\)", plain), f"{name}: the track of a switch that is off changed"
+        assert re.search(r"input\.sw\[type=checkbox\]:checked\s*\{\s*background:\s*var\(--acc\)", plain), f"{name}: the track of a switch that is on changed"
+        knob = re.search(r"input\.sw\[type=checkbox\]::after\s*\{[^}]*background:\s*var\((--[\w-]+)\)", plain)
+        assert knob, f"{name}: the knob lost its plain colour"
+        assert any("contrast-color(" in c and re.search(
+            r"input\.sw\[type=checkbox\]:not\(:checked\)::after\s*\{\s*background:\s*contrast-color\(var\(--border2\)\)", b)
+            for c, b in _supports_blocks(css)), f"{name}: the knob of a switch that is off is no longer chosen from its track"
+        low = [f"{key}: {_ratio(_rgb(v[knob.group(1)]), _rgb(v['--acc'])):.2f}" for key, v in themes.items()
+               if _ratio(_rgb(v[knob.group(1)]), _rgb(v["--acc"])) < 3]
+        assert not low, f"{name}: the knob of a switch that is on is under 3:1 on --acc: {low}"
+    for key, v in themes.items():
+        assert re.fullmatch(r"#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}", v["--border2"]), f"{key}: --border2 {v['--border2']} is not a solid colour"
+
+
+@pytest.mark.parametrize("tree", TREES)
+def test_windows_98_hover_blue_stays_lighter_than_its_accent(tree):
+    """Windows 98's hover is a lighter blue than its navy accent, so its buttons light up when hovered."""
     v = _theme_vars(tree)["windows98"]
-    surf = _rgb(v["--surf"])
-    behind = tuple(round(int(t) * float(a) + s * (1 - float(a))) for t, s in zip((r, g, b), surf))
-    assert _ratio(_rgb(v["--acc-h"]), behind) >= 4.5, "the Windows 98 Downloading badge is under 4.5:1"
     assert _lum(_rgb(v["--acc-h"])) > _lum(_rgb(v["--acc"])), "the Windows 98 hover blue is no longer lighter than its accent"
