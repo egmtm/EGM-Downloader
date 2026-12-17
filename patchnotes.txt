@@ -1,10 +1,19 @@
 vTBD - TBD (TBD)
 -----------------------------------------
 
+  • [ALL] Updated to Electron version 46.
+
+v1.5.8.1 - THE CALM (12/17/2026)
+-----------------------------------------
+
+  • [ALL] Fixed: The Download button label is easier to read in many themes, also while you hover over it, and so is the Fetch Info label while you hover over it. The Fetching and Downloading badges are now easy to read in every theme.
+  • [ALL] Fixed: In the Subscriptions window, the Download selected button label is now easy to read in every theme.
+  • [ALL] Fixed: A switch that is off shows its knob clearly in every theme.
   • [WINDOWS] Updated: The installer now brings yt-dlp 2026.12.12.
   • [MAC] Updated: yt-dlp 2026.12.12 now comes with the app.
   • [LINUX] Updated: yt-dlp 2026.12.12 now comes with the app.
-  • [ALL] Updated to Electron version 46.
+  • [WINDOWS] Changed: Portable: When the app has to download its own Node.js, it now downloads 24.24.0, the version inside Electron. A Node.js 22.12 or newer that is already there is kept.
+  • [ALL] Updated to Electron version 45.8.1.
 
 v1.5.7.0 - BACK HOME (12/09/2026)
 -----------------------------------------
