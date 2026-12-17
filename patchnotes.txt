@@ -1,4 +1,4 @@
-vTBD - TBD (TBD)
+v1.5.8.1 - THE CALM (12/17/2026)
 -----------------------------------------
 
   • [ALL] Fixed: The Download button label is easier to read in many themes, also while you hover over it, and so is the Fetch Info label while you hover over it. The Fetching and Downloading badges are now easy to read in every theme.
