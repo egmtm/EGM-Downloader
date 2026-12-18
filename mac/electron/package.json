@@ -89,7 +89,7 @@
     },
     "dmg": {
       "filesystem": "APFS",
-      "background": "../../static/dmg-background.png",
+      "background": "../dmg-backgrounds/dmg-background-0-indigo.png",
       "contents": [
         {
           "x": 130,

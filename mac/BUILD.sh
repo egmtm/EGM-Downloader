@@ -65,6 +65,25 @@ VERSION=$(python3 -c "import json; d=json.load(open('$REPO_ROOT/version.json'));
 BUILD_NUM=$(python3 -c "import json; d=json.load(open('$REPO_ROOT/version.json')); print(d['build'])")
 BUILD_DATE=$(python3 -c "import json; d=json.load(open('$REPO_ROOT/version.json')); print(d['date'] + ' ' + d['time'])")
 echo "   ✓ v$VERSION Build $BUILD_NUM — $BUILD_DATE"
+
+# The disk image background: six colours, picked by the build number, so two
+# builds of the same release get the same picture. electron-builder takes the
+# @2x file next to it for Retina screens.
+DMG_BG_INDEX=$((BUILD_NUM % 6))
+DMG_BG=""
+DMG_BG_COUNT=0
+for f in "$MAC_DIR"/dmg-backgrounds/dmg-background-"$DMG_BG_INDEX"-*.png; do
+    case "$f" in *@2x.png) continue ;; esac
+    [ -f "$f" ] || continue
+    DMG_BG="$f"
+    DMG_BG_COUNT=$((DMG_BG_COUNT + 1))
+done
+if [ "$DMG_BG_COUNT" -ne 1 ] || [ ! -f "${DMG_BG%.png}@2x.png" ]; then
+    echo "❌ mac/dmg-backgrounds/ needs exactly one dmg-background-$DMG_BG_INDEX-*.png with its @2x file (build $BUILD_NUM mod 6 = $DMG_BG_INDEX)"
+    exit 1
+fi
+DMG_BG_NAME="$(basename "$DMG_BG")"
+echo "   ✓ Disk image background: $DMG_BG_NAME (build $BUILD_NUM mod 6 = $DMG_BG_INDEX)"
 echo ""
 
 # ── Clean old builds ──────────────────────────────────────────────────────────
@@ -242,7 +261,7 @@ echo ""
 # ── Build Electron app ────────────────────────────────────────────────────────
 echo "🔨 Building Electron app..."
 cd "$ELECTRON_DIR"
-npm run build --quiet
+npm run build --quiet -- -c.dmg.background="../dmg-backgrounds/$DMG_BG_NAME"
 echo "   ✓ App built"
 echo ""
 
