@@ -11,7 +11,7 @@
     "pack": "electron-builder --dir"
   },
   "devDependencies": {
-    "electron": "45.8.1",
+    "electron": "45.8.2",
     "electron-builder": "^26.18.0"
   },
   "build": {
@@ -89,7 +89,7 @@
     },
     "dmg": {
       "filesystem": "APFS",
-      "background": "../../static/dmg-background.png",
+      "background": "../dmg-backgrounds/dmg-background-0-indigo.png",
       "contents": [
         {
           "x": 130,
