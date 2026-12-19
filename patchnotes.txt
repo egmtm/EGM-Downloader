@@ -3,6 +3,12 @@ vTBD - TBD (TBD)
 
   • [ALL] Updated to Electron version 46.
 
+v1.5.8.2 - WAVES (12/18/2026)
+-----------------------------------------
+
+  • [MAC] New: The disk image has a new background, in a different colour each release.
+  • [ALL] Updated to Electron version 45.8.2.
+
 v1.5.8.1 - THE CALM (12/17/2026)
 -----------------------------------------
 

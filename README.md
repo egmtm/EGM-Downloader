@@ -83,7 +83,7 @@
 
 ## 🖼️ Screenshots
 
-> 📸 *Screenshots of v1.5.8.1, THE CALM. The UI is identical across Windows, macOS, and Linux.*
+> 📸 *Screenshots of v1.5.8.2, WAVES. The UI is identical across Windows, macOS, and Linux.*
 
 <table>
   <tr>
@@ -92,12 +92,12 @@
       <br/><sub><b>Splash Screen</b></sub>
     </td>
     <td align="center" width="33%">
-      <a href="screenshots/02-main-ui.png"><img src="screenshots/02-main-ui.png" width="260" alt="Main UI, Old San Juan theme"/></a>
-      <br/><sub><b>Main UI</b> (Old San Juan theme)</sub>
+      <a href="screenshots/02-main-ui.png"><img src="screenshots/02-main-ui.png" width="260" alt="Main UI, Christmas theme"/></a>
+      <br/><sub><b>Main UI</b> (Christmas theme)</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screenshots/03-advanced-panel.png"><img src="screenshots/03-advanced-panel.png" width="260" alt="Advanced Panel, Volcanic theme"/></a>
-      <br/><sub><b>Advanced Panel</b> (Volcanic theme)</sub>
+      <a href="screenshots/03-advanced-panel.png"><img src="screenshots/03-advanced-panel.png" width="260" alt="Advanced Panel, Prague theme"/></a>
+      <br/><sub><b>Advanced Panel</b> (Prague theme)</sub>
     </td>
   </tr>
 </table>
@@ -108,25 +108,12 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="screenshots/08-live-streams.png"><img src="screenshots/08-live-streams.png" width="271" alt="Live streams recording and a download running, Camp Nou theme"/></a>
-      <br/><sub><b>Live Streams</b> (Camp Nou theme)</sub>
+      <a href="screenshots/08-live-streams.png"><img src="screenshots/08-live-streams.png" width="271" alt="Live streams recording and a download running, La Perla theme"/></a>
+      <br/><sub><b>Live Streams</b> (La Perla theme)</sub>
     </td>
     <td align="center" width="50%">
-      <a href="screenshots/09-live-reconnecting.png"><img src="screenshots/09-live-reconnecting.png" width="371" alt="A live stream reconnecting, Gothic theme"/></a>
-      <br/><sub><b>Live Stream Reconnecting</b> (Gothic theme)</sub>
-    </td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <a href="screenshots/10-quit-when-done.png"><img src="screenshots/10-quit-when-done.png" width="308" alt="Quit when done countdown, Sand theme"/></a>
-      <br/><sub><b>Quit When Done</b> (Sand theme)</sub>
-    </td>
-    <td align="center" width="50%">
-      <a href="screenshots/06-advanced-plugins.png"><img src="screenshots/06-advanced-plugins.png" width="308" alt="Advanced Panel with the plugins list, Famicom theme"/></a>
-      <br/><sub><b>Advanced Panel, Plugins</b> (Famicom theme)</sub>
+      <a href="screenshots/09-live-reconnecting.png"><img src="screenshots/09-live-reconnecting.png" width="371" alt="A live stream reconnecting, Three Kings Day theme"/></a>
+      <br/><sub><b>Live Stream Reconnecting</b> (Three Kings Day theme)</sub>
     </td>
   </tr>
 </table>
@@ -134,12 +121,12 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="screenshots/04-all-themes.png"><img src="screenshots/04-all-themes.png" width="459" alt="All Themes, Hypnotic theme"/></a>
-      <br/><sub><b>All Themes</b> (Hypnotic theme)</sub>
+      <a href="screenshots/10-quit-when-done.png"><img src="screenshots/10-quit-when-done.png" width="308" alt="Quit when done countdown, New Year theme"/></a>
+      <br/><sub><b>Quit When Done</b> (New Year theme)</sub>
     </td>
     <td align="center" width="50%">
-      <a href="screenshots/11-theme-creator.png"><img src="screenshots/11-theme-creator.png" width="320" alt="Theme Creator with a custom theme, Slate Apricot"/></a>
-      <br/><sub><b>Theme Creator</b> (custom Slate Apricot theme)</sub>
+      <a href="screenshots/06-advanced-plugins.png"><img src="screenshots/06-advanced-plugins.png" width="308" alt="Advanced Panel with the plugins list, SNES theme"/></a>
+      <br/><sub><b>Advanced Panel, Plugins</b> (SNES theme)</sub>
     </td>
   </tr>
 </table>
@@ -147,12 +134,25 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="screenshots/05-subscriptions.png"><img src="screenshots/05-subscriptions.png" width="444" alt="Subscriptions, Saturn theme"/></a>
-      <br/><sub><b>Subscriptions</b> (Saturn theme)</sub>
+      <a href="screenshots/04-all-themes.png"><img src="screenshots/04-all-themes.png" width="459" alt="All Themes, Bologna theme"/></a>
+      <br/><sub><b>All Themes</b> (Bologna theme)</sub>
     </td>
     <td align="center" width="50%">
-      <a href="screenshots/07-download-history.png"><img src="screenshots/07-download-history.png" width="334" alt="Download History, Desert Dusk theme"/></a>
-      <br/><sub><b>Download History</b> (Desert Dusk theme)</sub>
+      <a href="screenshots/11-theme-creator.png"><img src="screenshots/11-theme-creator.png" width="320" alt="Theme Creator with a custom theme, Night Mint"/></a>
+      <br/><sub><b>Theme Creator</b> (custom Night Mint theme)</sub>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screenshots/05-subscriptions.png"><img src="screenshots/05-subscriptions.png" width="444" alt="Subscriptions, Buenos Aires theme"/></a>
+      <br/><sub><b>Subscriptions</b> (Buenos Aires theme)</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screenshots/07-download-history.png"><img src="screenshots/07-download-history.png" width="334" alt="Download History, Earth theme"/></a>
+      <br/><sub><b>Download History</b> (Earth theme)</sub>
     </td>
   </tr>
 </table>
@@ -172,18 +172,18 @@
 
 ### Windows
 🔗 **Platform page:** [windows.egmdownloader.app](https://windows.egmdownloader.app)  
-**Latest:** v1.5.8.1  
+**Latest:** v1.5.8.2  
 **Download:** [EGMd.zip](https://egerena.com/apps/EGMd.zip) (122 MB · ~800 MB after install)  
-**SHA256:** `17f26d90a01f2b7d7f551c3a5d32d99082fe4cc4a14b484b024b5c115d04a940`  
+**SHA256:** `0e384f0b9150723876f512cc3b0630bf11f95d208cdf3016e33bdc2016a4d5f5`  
 **Install:** Extract `EGMd.zip`, run `egm-setup.exe` and follow the installer. Then paste a video URL, fetch the info, and click Download.  
 **Requirements:** Windows 10/11 (64-bit), on an Intel or AMD processor. Windows 11 on ARM also works through Windows' own x64 emulation, but it is not officially supported. Nothing else: Electron and Python come with the installer  
 **Code Signed:** Installer is signed with an IV code signing certificate. SmartScreen may show a warning on first run until the certificate builds reputation.  
 **Auto-Update:** ✅ Built-in update checker with SHA256 verification
 
 ### Windows Portable
-**Latest:** v1.5.8.1  
+**Latest:** v1.5.8.2  
 **Download:** [EGMd-portable.zip](https://egerena.com/apps/EGMd-portable.zip) (730 KB · ~1 GB after first run)  
-**SHA256:** `0c3f6e8d24dc9b611d3561838353583d31727ff674d01d9af85202f584da9cc2`  
+**SHA256:** `bf3ce6a8c1436ed9942df96b553e6646382fb61ec02517e368448769fae14980`  
 **Install:** Extract `EGMd-portable.zip` and run `EGM Downloader.exe`. Settings and data stay in the same folder, so you can take it anywhere.  
 **Requirements:** Windows 10/11 (64-bit) · **Python 3.10+** — install from [python.org](https://www.python.org/downloads/) and tick “Add Python to PATH”  
 **No installer, no registry** — runs from any folder or USB drive (system Python 3.10+ is used only to bootstrap; the app then downloads a private Python and runs on that. Node, Electron, ffmpeg & Deno are fetched on first run, and a newer Electron after an app update that needs one)  
@@ -192,9 +192,9 @@
 
 ### macOS
 🔗 **Platform page:** [mac.egmdownloader.app](https://mac.egmdownloader.app)  
-**Latest:** v1.5.8.1  
+**Latest:** v1.5.8.2  
 **Download:** [EGMdM.zip](https://egerena.com/apps/EGMdM.zip) (146 MB · ~300 MB after install)  
-**SHA256:** `81a1be9e3e106c56630ab4cf9c168cb50ab67ff37ee26e29c3ee1cacfa32d568`  
+**SHA256:** `112ed4cf9ffb3551aa91d80c46a7caea200aa0c828ba24cd931e330b9a963c44`  
 **Install:** Extract `EGMdM.zip`, open the `.dmg`, drag "EGM Downloader" to Applications, and launch it.  
 **Requirements:** macOS 13.0 (Ventura) or later · Apple Silicon (M1–M5) only  
 **Signed & Notarized:** This build is Apple notarized — runs without Gatekeeper warnings  
@@ -202,15 +202,15 @@
 
 ### Linux
 🔗 **Platform page:** [linux.egmdownloader.app](https://linux.egmdownloader.app)  
-**Latest:** v1.5.8.1  
+**Latest:** v1.5.8.2  
 **Download:** [EGMdL.zip](https://egerena.com/apps/EGMdL.zip) (172 MB · ~300 MB after install)  
-**SHA256:** `05297a4027b1b969a95872f9f1d7bff64b71516e74ba4f79e6580f99111f65fb`  
+**SHA256:** `1f5e787936adae1fcf97a91bea431e0c11080a1ea1a1555e99352999f88fb709`  
 **Install:** Extract `EGMdL.zip`, make it executable with `chmod +x "EGM Downloader.AppImage"`, then double-click to launch (or run it from a terminal).  
 **Download (.deb):** [EGMdL.deb](https://egerena.com/apps/EGMdL.deb) (138 MB)  
-**SHA256 (.deb):** `513da1822472628a1d0af06895ab7076e75a6c31d7b76bf2a70a1527fd8d1dee`  
+**SHA256 (.deb):** `44012bc737c58b4c85a65b851d993036c2a85b83bb0f6b41f763054ab3d77255`  
 **Install (.deb):** `sudo apt install ./EGMdL.deb`, then open "EGM Downloader" from the applications menu.  
 **Download (.rpm):** [EGMdL.rpm](https://egerena.com/apps/EGMdL.rpm) (123 MB)  
-**SHA256 (.rpm):** `a2453e43043be6256b7eeb394901d62a476ddd4a7f7d8e7c702bf83e9e24d283`  
+**SHA256 (.rpm):** `586f5739c1735c7ef5ee614a08039d3ec4fcf2d553582cea3dc139ef3b8b2100`  
 **Install (.rpm):** `sudo dnf install ./EGMdL.rpm` on Fedora or `sudo zypper install --allow-unsigned-rpm ./EGMdL.rpm` on openSUSE, then open "EGM Downloader" from the applications menu.  
 **Format:** AppImage (Universal), .deb (Debian, Ubuntu and distributions built on them) and .rpm (tested on Fedora 45, openSUSE Tumbleweed and openSUSE Leap 16.1)  
 **Not signed:** The .deb and .rpm are not signed, so your system may warn that the package comes from a third party. Check the file against its SHA256 before installing.  
