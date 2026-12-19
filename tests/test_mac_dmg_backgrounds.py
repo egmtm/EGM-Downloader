@@ -89,3 +89,19 @@ def test_a_missing_retina_file_stops_the_build(tmp_path):
     shutil.copy(FOLDER / "dmg-background-3-forest.png", folder)
     r = _pick(tmp_path, 183)
     assert r.returncode == 1 and "needs exactly one dmg-background-3-*.png with its @2x file" in r.stdout
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
+def test_a_second_picture_for_the_same_index_stops_the_build(tmp_path):
+    """One whole pair for the index is picked; a second pair for that index stops the build, so it never
+    depends on which of the two the shell lists last."""
+    folder = tmp_path / "dmg-backgrounds"
+    folder.mkdir()
+    for suffix in (".png", "@2x.png"):
+        shutil.copy(FOLDER / f"dmg-background-3-forest{suffix}", folder)
+    r = _pick(tmp_path, 183)
+    assert r.returncode == 0 and r.stdout.strip().splitlines()[-1] == "dmg-background-3-forest.png", r.stdout + r.stderr
+    for suffix in (".png", "@2x.png"):
+        shutil.copy(FOLDER / f"dmg-background-3-forest{suffix}", folder / f"dmg-background-3-moss{suffix}")
+    r = _pick(tmp_path, 183)
+    assert r.returncode == 1 and "needs exactly one dmg-background-3-*.png with its @2x file" in r.stdout
