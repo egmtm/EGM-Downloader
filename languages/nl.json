@@ -304,6 +304,7 @@
     "subscriptions.btn.download_selected": "Geselecteerde downloaden",
     "subscriptions.btn.load_more": "Meer laden ({0} van {1})",
     "subscriptions.error.fetch_failed": "Ophalen mislukt",
+    "subscriptions.error.youtube_only": "Abonnementen werken alleen met kanalen en afspeellijsten van YouTube.",
     "subscriptions.btn.add": "+ Toevoegen",
     "subscriptions.btn.fetch_all": "Alles ophalen",
     "subscriptions.btn.starting": "Starten...",

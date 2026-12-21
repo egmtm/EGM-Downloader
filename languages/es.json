@@ -304,6 +304,7 @@
     "subscriptions.btn.download_selected": "Descargar seleccionados",
     "subscriptions.btn.load_more": "Cargar más ({0} de {1})",
     "subscriptions.error.fetch_failed": "Error al obtener",
+    "subscriptions.error.youtube_only": "Las suscripciones solo funcionan con canales y listas de reproducción de YouTube.",
     "subscriptions.btn.add": "+ Agregar",
     "subscriptions.btn.fetch_all": "Obtener todo",
     "subscriptions.btn.starting": "Iniciando...",

@@ -497,6 +497,15 @@ function egmPrompt(msg, defaultValue = '') {
 
 let subs = [];
 let activeSub = null;
+
+// Only YouTube: a video's link is built as a YouTube one from its id. The backend refuses another site when a channel
+// is added (_is_youtube_url, the same rule); a channel saved before that stays in the list, and Download says why not.
+function isYouTubeUrl(url) {
+  try { return /^(?:(?:[a-z0-9-]+\.)*youtube\.com|youtu\.be)$/.test(new URL(url).hostname); } catch { return false; }
+}
+function youtubeOnlyMsg() {
+  return i18nGet('subscriptions.error.youtube_only') || 'Subscriptions works with YouTube channels and playlists only.';
+}
 // Channels with a fetch running: subscription id -> how many fetches of it run right now. While the open channel
 // is in this map, renderDetail() shows the "Fetching videos..." line instead of the stored list, so a re-render
 // during a fetch (the language file arriving after an auto fetch started, another channel finishing, a sort
@@ -1429,12 +1438,13 @@ function renderDetail() {
     dlBtn.addEventListener('click', async () => {
       const checked = document.querySelectorAll('.video-check:checked');
       if (!checked.length) return;
+      if (!isYouTubeUrl(activeSub.url)) { egmAlert(youtubeOnlyMsg()); return; }
 
       // Get subscription settings
       const subFormat = activeSub.format || 'video';
       const subFolder = activeSub.download_folder || null;
 
-      // Get main app settings as fallback
+      // The main app's settings: format, fragments, metadata and subtitles, and its folder when the channel has none
       let appSettings = {};
       try { appSettings = await fetch('/api/settings').then(r => r.json()); } catch {}
       const dlDir = subFolder || appSettings.last_folder || '';
@@ -1476,8 +1486,12 @@ function renderDetail() {
               download_dir: dlDir,
               title: video?.title || '',
               thumbnail: video?.thumbnail_url || '',
-              embed_metadata: true,
-              subtitles: false,
+              // The app's own Settings, as a download in the main window sends them. A value that could
+              // not be read is left out, and the backend uses its default.
+              output_format: appSettings.output_format,
+              concurrent_fragments: appSettings.fragments,
+              embed_metadata: appSettings.embed_metadata !== false,
+              subtitles: appSettings.subtitles === true,
               sponsorblock_categories: sbCategories,
               ...qualityFields
             })
@@ -1702,6 +1716,7 @@ async function addSub() {
     } else {
       input.style.borderColor = 'var(--red, #e04040)';
       setTimeout(() => input.style.borderColor = '', 1500);
+      if (r.error_key === 'subscriptions.error.youtube_only') egmAlert(youtubeOnlyMsg());
     }
   } catch {}
   input.disabled = false;

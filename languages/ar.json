@@ -304,6 +304,7 @@
     "subscriptions.btn.download_selected": "تحميل المحدد",
     "subscriptions.btn.load_more": "تحميل المزيد ({0} من {1})",
     "subscriptions.error.fetch_failed": "فشل الجلب",
+    "subscriptions.error.youtube_only": "لا تعمل الاشتراكات إلا مع قنوات YouTube وقوائم تشغيله.",
     "subscriptions.btn.add": "+ إضافة",
     "subscriptions.btn.fetch_all": "جلب الكل",
     "subscriptions.btn.starting": "جارٍ البدء...",

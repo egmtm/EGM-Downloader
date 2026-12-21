@@ -109,7 +109,7 @@ def _fixtures(api):
     done = api.dl / "clip.mp4"
     done.write_bytes(b"x")
     api.mod.jobs["jdone"] = {"status": "done", "file": str(done), "filename": done.name}
-    sid = api.post("/api/subscriptions/add", {"url": "https://example.invalid/c", "name": "n"}).get_json()
+    sid = api.post("/api/subscriptions/add", {"url": "https://www.youtube.com/@c", "name": "n"}).get_json()
     sid = (sid.get("subscription") or sid).get("id")
     assert sid
 
@@ -134,8 +134,8 @@ def test_a_non_text_value_where_text_is_expected_is_a_bad_request(api):
         ("/api/rename", {"job_id": "jdone", "name": "n"}, "name"),
         ("/api/open-folder", {"folder": str(api.dl)}, "folder"),
         ("/api/cookies/save", {"content": "# Netscape HTTP Cookie File\n"}, "content"),
-        ("/api/subscriptions/add", {"url": "https://example.invalid/c2", "name": "n"}, "url"),
-        ("/api/subscriptions/add", {"url": "https://example.invalid/c3", "name": "n"}, "name"),
+        ("/api/subscriptions/add", {"url": "https://www.youtube.com/@c2", "name": "n"}, "url"),
+        ("/api/subscriptions/add", {"url": "https://www.youtube.com/@c3", "name": "n"}, "name"),
         ("/api/subscriptions/update", {"id": sid, "name": "n"}, "id"),
         ("/api/subscriptions/update", {"id": sid, "quality": "best"}, "quality"),
         ("/api/subscriptions/fetch", {"id": sid}, "id"),

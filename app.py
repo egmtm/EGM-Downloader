@@ -87,8 +87,8 @@ def _sec_event(event: str) -> None:
         if log_path.exists() and log_path.stat().st_size > 5 * 1024 * 1024:
             for i in range(2, 0, -1):
                 src = log_dir / f'security.log.{i}'
-                if src.exists(): src.rename(log_dir / f'security.log.{i + 1}')
-            log_path.rename(log_dir / 'security.log.1')
+                if src.exists(): os.replace(src, log_dir / f'security.log.{i + 1}')   # not rename: Windows refuses one onto a file that exists
+            os.replace(log_path, log_dir / 'security.log.1')
         with log_path.open('a', encoding='utf-8') as _f:
             _f.write(line + '\n')
     except Exception:
@@ -317,7 +317,8 @@ def _verify_upstream_checksum(local_path, checksum_url, filename):
         if not expected:
             _sec_event(f"Checksum: no entry found for {filename!r} in {checksum_url}")
             return False, f"No checksum entry found for {filename} — install aborted (try again later)"
-        actual = hashlib.sha256(local_path.read_bytes()).hexdigest().lower()
+        with open(local_path, "rb") as f:   # read in blocks: the ffmpeg archive is well over 100 MB
+            actual = hashlib.file_digest(f, "sha256").hexdigest()
         if actual != expected:
             _sec_event(f"Checksum mismatch for {filename!r}: expected {expected}, got {actual}")
             return False, (f"Checksum mismatch for {filename}. "
@@ -745,7 +746,8 @@ def _is_internal_host(host: str) -> bool:
         except ValueError:
             return True
         if (ip.is_private or ip.is_loopback or ip.is_link_local
-                or ip.is_reserved or ip.is_multicast or ip.is_unspecified):
+                or ip.is_reserved or ip.is_multicast or ip.is_unspecified
+                or (getattr(ip, "ipv4_mapped", None) or ip) in ipaddress.ip_network("100.64.0.0/10")):   # shared range some VPNs use: neither private nor global to Python
             return True
     return False
 
@@ -4231,6 +4233,17 @@ def subscriptions_page(): return render_template("subscriptions.html", egm_token
 
 # ── Subscriptions API ─────────────────────────────────────────────────────────
 
+_YOUTUBE_HOST_RE = _re.compile(r"(?:[a-z0-9-]+\.)*youtube\.com|youtu\.be")
+
+def _is_youtube_url(url):
+    """The host itself, never a part of the text: youtube.com.example.com and example.com/youtube.com are
+    other sites. A backslash is refused, since programs do not agree on which side of it the host is."""
+    try:
+        host = urllib.parse.urlparse(url).hostname or ""
+    except ValueError:
+        return False
+    return "\\" not in url and _YOUTUBE_HOST_RE.fullmatch(host) is not None
+
 @app.route("/api/subscriptions", methods=["GET"])
 def get_subscriptions():
     return jsonify({"subscriptions": _load_subscriptions()})
@@ -4241,6 +4254,10 @@ def add_subscription():
     url = _text(data.get("url")).strip()
     if not url or not url.startswith(("http://", "https://")):
         return jsonify({"error": "Valid HTTP(S) URL is required"}), 400
+    # The Subscriptions window builds each video's link as a YouTube one
+    if not _is_youtube_url(url):
+        return jsonify({"error": "Subscriptions works with YouTube channels and playlists only.",
+                        "error_key": "subscriptions.error.youtube_only"}), 400
 
     name = _text(data.get("name"))[:200].strip()
 

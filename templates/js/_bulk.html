@@ -105,8 +105,8 @@ function createBulkRun(mode, byCard) {
       setBadge(stEl, 'dl', i18nGet('card.status.fetching_short') || 'Fetching...'); dlBtn.disabled = true;
       loading.add(item);
       try {
-        const i2 = await post('/api/info', { url: item.url });
-        if (!i2.error) { item.info = i2; item.infoLoaded = true; }
+        const i2 = await loadInfo(item.url, item, INFO_RUN);
+        if (i2 && !i2.error && !item.infoLoaded) { item.info = i2; item.infoLoaded = true; }
       } catch {}
       loading.delete(item);
       // cleared, removed or cancelled while its info loaded
@@ -314,6 +314,7 @@ document.getElementById('clear-btn').addEventListener('click', () => {
   setDlAllVisible(false);
   items = active;
   updateQueueArrows();
+  pumpInfoLoads();   // the info of the cards that went is not loaded
   if (_bulkRun) _bulkRun.refresh();   // the cards Clear took no longer count in the bar
 });
 

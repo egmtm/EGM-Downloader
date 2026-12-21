@@ -1,0 +1,212 @@
+// Main window: the info of a playlist's videos loads a few at a time, under one limit for the whole page.
+// The browser keeps at most 6 connections to the backend: a list that asked for everything at once left none
+// for the buttons, and Download waited until the whole list had loaded.
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { bootPage, en } from "./harness.mjs";
+
+const settle = (ms = 40) => new Promise((r) => setTimeout(r, ms));
+const windows = [];
+after(() => windows.forEach((w) => w.close()));
+const LIST = "https://e.com/list", OTHER = "https://e.com/other", SINGLE = "https://e.com/single";
+const list = (n, name = "v") => Array.from({ length: n }, (_, i) => ({ url: `https://e.com/${name}${i}`, title: `${name}${i}` }));
+const short = (urls) => urls.map((u) => u.split("/").pop());
+
+// Every /api/info call is held until the test answers it.
+async function boot(entries = { [LIST]: list(10) }) {
+  const json = (o) => ({ ok: true, json: async () => o });
+  const asked = [], held = [], download = [];
+  let most = 0;
+  const ctl = { holdLists: false, lists: [] };
+  const t = await bootPage({
+    onFetch: (u, o) => {
+      const body = o && o.body ? JSON.parse(o.body) : {};
+      if (u === "/api/playlist") {
+        const answer = entries[body.url] ? { is_playlist: true, entries: entries[body.url] } : { is_playlist: false };
+        return ctl.holdLists ? new Promise((res) => ctl.lists.push(() => res(json(answer)))) : json(answer);
+      }
+      if (u === "/api/info") {
+        asked.push(body.url);
+        return new Promise((res) => {
+          held.push({ url: body.url, answer: (o2) => res(json(o2 || { title: "T " + body.url, formats: [{ id: "f1", label: "720p", height: 720 }], audio_formats: [] })) });
+          most = Math.max(most, held.length);
+        });
+      }
+      if (u === "/api/download") { download.push(body.url); return json({ job_id: "j" + download.length }); }
+      if (typeof u === "string" && u.startsWith("/api/status/")) return json({ status: "downloading", progress: 10 });
+    },
+    prep(w) { w.confirm = () => true; },
+  });
+  const { w, d } = t;
+  windows.push(w);
+  w.eval("chosenPath = '/tmp/dl'; showModal = async () => 'name'");
+  const stop = d.getElementById("cancel-fetch-btn");
+  return {
+    ...t, asked, held, download, ctl, stop,
+    most: () => most,
+    fetchLinks: async (text) => { d.getElementById("urls").value = text; d.getElementById("fetch-btn").click(); await settle(); },
+    answer: async (name, o) => {
+      const i = name ? held.findIndex((h) => h.url.endsWith("/" + name)) : 0;
+      assert.ok(i >= 0 && held.length, `${name || "a load"} is running`);
+      held.splice(i, 1)[0].answer(o); await settle(15);
+    },
+    answerAll: async () => { while (held.length) { held.splice(0).forEach((h) => h.answer()); await settle(15); } },
+    running: () => short(held.map((h) => h.url)),
+    names: () => short(JSON.parse(w.eval("JSON.stringify(items.map(i => i.url))"))),
+    cards: () => d.querySelectorAll("#results .vcard").length,
+    stopShows: () => stop.style.display !== "none",
+    toasts: () => [...d.querySelectorAll("#toasts .toast")].map((x) => x.textContent),
+    press: async (id) => { d.getElementById("dl" + id).click(); await settle(); },
+  };
+}
+
+test("a playlist loads three at a time, in order, and every card is loaded once", async () => {
+  const t = await boot();
+  await t.fetchLinks(LIST);
+  assert.equal(t.cards(), 10, "all the cards are there at once");
+  assert.deepEqual(t.running(), ["v0", "v1", "v2"]);
+  await t.answer("v1");
+  assert.deepEqual(t.running(), ["v0", "v2", "v3"], "one answer, one more load");
+  await t.answerAll();
+  assert.deepEqual(short(t.asked), list(10).map((e) => e.title));
+  assert.equal(t.most(), 3);
+  assert.equal(t.w.eval("items.every(i => i.infoLoaded)"), true);
+});
+
+test("two playlists and a single link in one paste share the same three", async () => {
+  const t = await boot({ [LIST]: list(6), [OTHER]: list(6, "o") });
+  await t.fetchLinks(`${LIST}\n${OTHER}\n${SINGLE}`);
+  assert.equal(t.cards(), 13);
+  assert.equal(t.held.length, 3);
+  await t.answer("v0");
+  assert.ok(t.running().includes("single"), "the link the fetch is waiting for goes before the playlists' waiting cards");
+  await t.answerAll();
+  assert.equal(t.most(), 3);
+  assert.equal(t.asked.length, 13);
+});
+
+test("Download all while the list loads stays within the three, takes its cards first and asks for no info twice", async () => {
+  const t = await boot();
+  await t.fetchLinks(LIST);
+  t.w.eval("document.getElementById('concurrency-sel').value = '6'");
+  t.w.eval("moveUp = items.splice(7, 3); items.unshift(...moveUp)");   // the run starts with v7, v8, v9
+  t.w.eval("downloadAll('video', null, null)"); await settle();
+  assert.equal(t.held.length, 3);
+  await t.answer("v0"); await t.answer("v1"); await t.answer("v2");
+  assert.deepEqual(t.running(), ["v7", "v8", "v9"], "the run's cards go before the ones nobody is waiting for");
+  await t.answerAll();
+  assert.equal(t.most(), 3);
+  assert.equal(t.asked.length, 10);
+  assert.equal(new Set(t.download).size, 6, "six at once, as set");
+});
+
+test("the card whose Download is pressed is next, before the run's and the waiting ones, and its download starts", async () => {
+  const t = await boot();
+  await t.fetchLinks(LIST);
+  t.w.eval("document.getElementById('concurrency-sel').value = '6'; downloadAll('video', null, null)"); await settle();
+  await t.press(8);
+  assert.equal(t.held.length, 3, "no fourth load for it");
+  await t.answer("v0");
+  assert.deepEqual(t.running(), ["v1", "v2", "v8"]);
+  await t.answer("v8");
+  assert.deepEqual(short(t.download), ["v0", "v8"]);
+  assert.equal(t.asked.filter((u) => u.endsWith("/v8")).length, 1);
+});
+
+test("Download pressed on a card whose load is already running uses that answer", async () => {
+  const t = await boot();
+  await t.fetchLinks(LIST);
+  await t.press(1);
+  await t.answer("v1");
+  assert.deepEqual(short(t.download), ["v1"]);
+  assert.equal(t.asked.filter((u) => u.endsWith("/v1")).length, 1);
+});
+
+test("a pressed card whose link fails becomes the error card, and nothing is downloaded", async () => {
+  const t = await boot();
+  await t.fetchLinks(LIST);
+  await t.press(1);
+  await t.answer("v1", { error: "gone", error_key: null });
+  assert.equal(t.d.querySelectorAll("#results .fetch-err").length, 1);
+  assert.ok(!t.names().includes("v1"));
+  assert.deepEqual(t.download, []);
+});
+
+test("a card removed or cleared while it waits is never loaded", async () => {
+  const t = await boot();
+  await t.fetchLinks(LIST);
+  t.d.querySelector('.vcard-remove[data-id="3"]').click();
+  await t.answer("v0");
+  assert.deepEqual(t.running(), ["v1", "v2", "v4"], "v3 is skipped");
+  t.d.getElementById("clear-btn").click(); await settle();
+  assert.equal(t.stopShows(), false, "nothing is loading for a card in the list");
+  await t.answerAll();
+  assert.deepEqual(short(t.asked), ["v0", "v1", "v2", "v4"]);
+  assert.equal(t.cards(), 0, "an answer that comes after Clear brings no card back");
+});
+
+test("Stop stays until the last card has loaded; Fetch is free as soon as the links are read", async () => {
+  const t = await boot({ [LIST]: list(4) });
+  await t.fetchLinks(LIST);
+  assert.equal(t.stopShows(), true);
+  assert.equal(t.d.getElementById("fetch-btn").disabled, false);
+  await t.answer(); await t.answer(); await t.answer();
+  assert.equal(t.stopShows(), true, "one is still loading");
+  await t.answer();
+  assert.equal(t.stopShows(), false);
+});
+
+test("Stop drops what has not loaded, keeps what has, and says how many", async () => {
+  const t = await boot();
+  await t.fetchLinks(LIST);
+  await t.answer("v0"); await t.answer("v1");
+  t.stop.click(); await settle();
+  assert.deepEqual(t.names(), ["v0", "v1"]);
+  assert.equal(t.cards(), 2);
+  assert.equal(t.stopShows(), false);
+  assert.deepEqual(t.toasts(), [en.strings["toast.stopped_keeping_many"].replace("{0}", "2")]);
+  const before = t.asked.length;
+  await t.answerAll();
+  assert.equal(t.asked.length, before, "no more loads start");
+  assert.equal(t.cards(), 2, "the answers of the loads that were running bring no card back");
+});
+
+test("Stop keeps a card whose Download was pressed and the ones Download all has queued", async () => {
+  const t = await boot({ [LIST]: list(6), [OTHER]: list(4, "o") });
+  await t.fetchLinks(LIST);
+  t.w.eval("document.getElementById('concurrency-sel').value = '2'; downloadAll('video', null, null)"); await settle();
+  await t.fetchLinks(OTHER);
+  await t.press(9);   // o3
+  t.stop.click(); await settle();
+  assert.deepEqual(t.names(), ["v0", "v1", "v2", "v3", "v4", "v5", "o3"]);
+  assert.equal(t.stopShows(), false, "what is left loads for a download");
+  await t.answerAll();
+  assert.ok(short(t.download).includes("o3"));
+  assert.equal(t.w.eval("items.every(i => i.infoLoaded)"), true, "the queued cards still get their info");
+});
+
+test("Stop, then Fetch again: the stopped fetch does not come back", async () => {
+  const t = await boot({ [LIST]: list(2), [OTHER]: list(2, "o") });
+  t.ctl.holdLists = true;
+  await t.fetchLinks(`${LIST}\n${SINGLE}`);
+  t.stop.click(); await settle();
+  await t.fetchLinks(OTHER);
+  t.ctl.lists.splice(0).forEach((go) => go()); await settle();
+  assert.deepEqual(t.names(), ["o0", "o1"], "the list that was asked for before Stop adds nothing");
+  assert.equal(t.ctl.lists.length, 0, "and its next link is not read");
+  await t.answerAll();
+  assert.equal(t.stopShows(), false);
+  assert.equal(t.d.getElementById("fetch-btn").disabled, false);
+});
+
+test("Stop counts the cards of every fetch since the button appeared, not the ones from before", async () => {
+  const t = await boot({ [LIST]: list(1), [OTHER]: list(3, "o"), "https://e.com/third": list(1, "t") });
+  await t.fetchLinks(LIST);
+  await t.answerAll();
+  await t.fetchLinks(OTHER);
+  await t.fetchLinks("https://e.com/third");   // Stop has been there since the second list
+  await t.answer("o0"); await t.answer("o1");
+  t.stop.click(); await settle();
+  assert.deepEqual(t.names(), ["v0", "o0", "o1"]);
+  assert.deepEqual(t.toasts(), [en.strings["toast.stopped_keeping_many"].replace("{0}", "2")]);
+});

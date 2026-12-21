@@ -304,6 +304,7 @@
     "subscriptions.btn.download_selected": "Télécharger la sélection",
     "subscriptions.btn.load_more": "Charger plus ({0} sur {1})",
     "subscriptions.error.fetch_failed": "Échec de la récupération",
+    "subscriptions.error.youtube_only": "Les abonnements ne fonctionnent qu'avec les chaînes et les playlists YouTube.",
     "subscriptions.btn.add": "+ Ajouter",
     "subscriptions.btn.fetch_all": "Tout récupérer",
     "subscriptions.btn.starting": "Démarrage...",
