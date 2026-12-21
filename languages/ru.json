@@ -276,6 +276,7 @@
     "subscriptions.btn.download_selected": "Скачать выбранные",
     "subscriptions.btn.load_more": "Загрузить ещё ({0} из {1})",
     "subscriptions.error.fetch_failed": "Ошибка получения",
+    "subscriptions.error.youtube_only": "Подписки работают только с каналами и плейлистами YouTube.",
     "subscriptions.btn.add": "+ Добавить",
     "subscriptions.btn.fetch_all": "Получить всё",
     "subscriptions.btn.starting": "Запуск...",

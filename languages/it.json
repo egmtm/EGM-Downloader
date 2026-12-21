@@ -276,6 +276,7 @@
     "subscriptions.btn.download_selected": "Scarica selezionati",
     "subscriptions.btn.load_more": "Carica altri ({0} di {1})",
     "subscriptions.error.fetch_failed": "Recupero fallito",
+    "subscriptions.error.youtube_only": "Gli abbonamenti funzionano solo con canali e playlist di YouTube.",
     "subscriptions.btn.add": "+ Aggiungi",
     "subscriptions.btn.fetch_all": "Carica tutto",
     "subscriptions.btn.starting": "Avvio...",

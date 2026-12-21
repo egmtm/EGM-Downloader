@@ -276,6 +276,7 @@
     "subscriptions.btn.download_selected": "Download selected",
     "subscriptions.btn.load_more": "Load more ({0} of {1})",
     "subscriptions.error.fetch_failed": "Fetch failed",
+    "subscriptions.error.youtube_only": "Subscriptions works with YouTube channels and playlists only.",
     "subscriptions.btn.add": "+ Add",
     "subscriptions.btn.fetch_all": "Fetch All",
     "subscriptions.btn.starting": "Starting...",

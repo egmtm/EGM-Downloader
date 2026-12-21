@@ -4011,6 +4011,17 @@ def subscriptions_page(): return render_template("subscriptions.html", egm_token
 
 # ── Subscriptions API ─────────────────────────────────────────────────────────
 
+_YOUTUBE_HOST_RE = _re.compile(r"(?:[a-z0-9-]+\.)*youtube\.com|youtu\.be")
+
+def _is_youtube_url(url):
+    """The host itself, never a part of the text: youtube.com.example.com and example.com/youtube.com are
+    other sites. A backslash is refused, since programs do not agree on which side of it the host is."""
+    try:
+        host = urllib.parse.urlparse(url).hostname or ""
+    except ValueError:
+        return False
+    return "\\" not in url and _YOUTUBE_HOST_RE.fullmatch(host) is not None
+
 @app.route("/api/subscriptions", methods=["GET"])
 def get_subscriptions():
     return jsonify({"subscriptions": _load_subscriptions()})
@@ -4021,6 +4032,10 @@ def add_subscription():
     url = _text(data.get("url")).strip()
     if not url or not url.startswith(("http://", "https://")):
         return jsonify({"error": "Valid HTTP(S) URL is required"}), 400
+    # The Subscriptions window builds each video's link as a YouTube one
+    if not _is_youtube_url(url):
+        return jsonify({"error": "Subscriptions works with YouTube channels and playlists only.",
+                        "error_key": "subscriptions.error.youtube_only"}), 400
 
     name = _text(data.get("name"))[:200].strip()
 

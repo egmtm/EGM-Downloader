@@ -276,6 +276,7 @@
     "subscriptions.btn.download_selected": "Ausgewählte herunterladen",
     "subscriptions.btn.load_more": "Mehr laden ({0} von {1})",
     "subscriptions.error.fetch_failed": "Abruf fehlgeschlagen",
+    "subscriptions.error.youtube_only": "Abonnements funktionieren nur mit Kanälen und Playlists von YouTube.",
     "subscriptions.btn.add": "+ Hinzufügen",
     "subscriptions.btn.fetch_all": "Alle laden",
     "subscriptions.btn.starting": "Wird gestartet...",
