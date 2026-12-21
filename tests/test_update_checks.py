@@ -283,6 +283,18 @@ def test_an_upstream_checksum_that_does_not_match_or_cannot_be_read_fails_closed
     assert ok is False and "aborted" in msg, (case, msg)
 
 
+def test_the_download_is_hashed_in_blocks_not_read_into_memory_whole(backend, checksum_rig, monkeypatch):
+    """The ffmpeg archive is well over 100 MB."""
+    f, good, served = checksum_rig
+    served["body"] = f"{good}  ffmpeg-x.zip\n"
+
+    def whole(self):
+        raise AssertionError("the whole file was read into memory")
+    monkeypatch.setattr(type(f), "read_bytes", whole)
+    ok, msg = backend._verify_upstream_checksum(f, "https://github.com/x/sums", "ffmpeg-x.zip")
+    assert ok is True, msg
+
+
 def test_windows_reads_the_powershell_checksum_format_and_still_fails_closed(app_module, tmp_path, monkeypatch):
     import hashlib
     f = tmp_path / "deno-x86_64-pc-windows-msvc.zip"

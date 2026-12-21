@@ -248,7 +248,8 @@ def _verify_upstream_checksum(local_path, checksum_url, filename):
         if not expected:
             _sec_event(f"Checksum: no entry found for {filename!r} in {checksum_url}")
             return False, f"No checksum entry found for {filename} — install aborted (try again later)"
-        actual = hashlib.sha256(local_path.read_bytes()).hexdigest().lower()
+        with open(local_path, "rb") as f:   # read in blocks: the ffmpeg archive is well over 100 MB
+            actual = hashlib.file_digest(f, "sha256").hexdigest()
         if actual != expected:
             _sec_event(f"Checksum mismatch for {filename!r}: expected {expected}, got {actual}")
             return False, (f"Checksum mismatch for {filename}. "
