@@ -745,7 +745,8 @@ def _is_internal_host(host: str) -> bool:
         except ValueError:
             return True
         if (ip.is_private or ip.is_loopback or ip.is_link_local
-                or ip.is_reserved or ip.is_multicast or ip.is_unspecified):
+                or ip.is_reserved or ip.is_multicast or ip.is_unspecified
+                or (getattr(ip, "ipv4_mapped", None) or ip) in ipaddress.ip_network("100.64.0.0/10")):   # shared range some VPNs use: neither private nor global to Python
             return True
     return False
 
