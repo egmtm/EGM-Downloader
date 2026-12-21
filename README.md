@@ -4,32 +4,20 @@
     <source media="(prefers-color-scheme: light)" srcset=".github/images/banner-light.png">
     <img src=".github/images/banner-light.png" alt="EGM Downloader: a downloader with a wardrobe. Free, open source, no account. Windows, macOS and Linux. egmdownloader.app">
   </picture>
-  
-  <p>
-    <img src="https://img.shields.io/badge/dynamic/json?url=https://egerena.com/version.json&query=version&label=version&style=flat-square&color=0078b0" alt="Version"/>
-    <img src="https://img.shields.io/badge/Electron-46.0.0--beta.6-47848F?logo=electron&logoColor=white" alt="Electron"/>
-    <img src="https://github.com/egmtm/EGM-Downloader/workflows/Validate%20Version%20Sync/badge.svg" alt="Version Sync"/>
-    <img src="https://github.com/egmtm/EGM-Downloader/workflows/Lint%20Python/badge.svg" alt="Python Lint"/>
-    <img src="https://github.com/egmtm/EGM-Downloader/workflows/Lint%20JavaScript/badge.svg" alt="JavaScript Lint"/>
-    <img src="https://github.com/egmtm/EGM-Downloader/workflows/Tests/badge.svg" alt="Tests"/>
-  </p>
-  <p>
-    <img src="https://img.shields.io/badge/Windows-10%2F11-0078D6?logo=windows&logoColor=white" alt="Windows"/>
-    <img src="https://img.shields.io/badge/Windows-Code_Signed-0078D6?logo=windows&logoColor=white" alt="Windows Code Signed"/>
-    <img src="https://img.shields.io/badge/macOS-Ventura+-000000?logo=apple&logoColor=white" alt="macOS"/>
-    <img src="https://img.shields.io/badge/macOS-Notarized-000000?logo=apple&logoColor=white" alt="macOS Notarized"/>
-    <img src="https://img.shields.io/badge/Linux-AppImage%2C_.deb%2C_.rpm-FCC624?logo=linux&logoColor=black" alt="Linux"/>
-    <a href="https://www.gnu.org/licenses/agpl-3.0"><img src="https://img.shields.io/badge/License-AGPL_3.0-blue.svg" alt="License"/></a>
-  </p>
-  <p>
-    <a href="https://x.com/EGMDownloader"><img src="https://img.shields.io/badge/follow-%40EGMDownloader-000000?logo=x&logoColor=white" alt="Follow on X"/></a>
-    <a href="https://www.instagram.com/egmdownloader"><img src="https://img.shields.io/badge/follow-%40EGMDownloader-E4405F?logo=instagram&logoColor=white" alt="Follow on Instagram"/></a>
-  </p>
 
   <p><strong>A powerful, multi-platform video and audio downloader for 1000+ websites.</strong></p>
   
   <p>Download videos or extract audio from YouTube, TikTok, Instagram, Twitter, Facebook, and hundreds of other platforms with a beautiful, easy-to-use interface.</p>
   <p><em>Powered by yt-dlp · runs locally · no cloud · no tracking · no accounts</em></p>
+
+  <p>
+    <img src="https://img.shields.io/badge/dynamic/json?url=https://egerena.com/version.json&query=version&label=version&style=flat-square&color=0078b0" alt="Version"/>
+    <img src="https://img.shields.io/badge/Windows-Code_Signed-0078D6?logo=windows&logoColor=white" alt="Windows Code Signed"/>
+    <img src="https://img.shields.io/badge/macOS-Notarized-000000?logo=apple&logoColor=white" alt="macOS Notarized"/>
+    <img src="https://img.shields.io/badge/Linux-AppImage%2C_.deb%2C_.rpm-FCC624?logo=linux&logoColor=black" alt="Linux"/>
+    <a href="https://www.gnu.org/licenses/agpl-3.0"><img src="https://img.shields.io/badge/License-AGPL_3.0-blue.svg" alt="License"/></a>
+  </p>
+
 </div>
 
 ---
@@ -161,46 +149,64 @@
 
 ## 📥 Download
 
-| Platform | File | Size | Platform page |
-|---|---|---|---|
-| Windows | [EGMd.zip](https://egerena.com/apps/EGMd.zip) | 122 MB | [windows.egmdownloader.app](https://windows.egmdownloader.app) |
-| Windows Portable | [EGMd-portable.zip](https://egerena.com/apps/EGMd-portable.zip) | 730 KB | [windows.egmdownloader.app](https://windows.egmdownloader.app) |
-| macOS | [EGMdM.zip](https://egerena.com/apps/EGMdM.zip) | 146 MB | [mac.egmdownloader.app](https://mac.egmdownloader.app) |
-| Linux AppImage | [EGMdL.zip](https://egerena.com/apps/EGMdL.zip) | 172 MB | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
-| Linux .deb | [EGMdL.deb](https://egerena.com/apps/EGMdL.deb) | 138 MB | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
-| Linux .rpm | [EGMdL.rpm](https://egerena.com/apps/EGMdL.rpm) | 123 MB | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
+<a id="system-requirements"></a>
 
-### Windows
+| Platform | File | Size | Requirements | Platform page |
+|---|---|---|---|---|
+| Windows | [EGMd.zip](https://egerena.com/apps/EGMd.zip) | 122 MB | Windows 10/11 (64-bit) | [windows.egmdownloader.app](https://windows.egmdownloader.app) |
+| Windows Portable | [EGMd-portable.zip](https://egerena.com/apps/EGMd-portable.zip) | 730 KB | Windows 10/11 (64-bit), Python 3.10+ | [windows.egmdownloader.app](https://windows.egmdownloader.app) |
+| macOS | [EGMdM.zip](https://egerena.com/apps/EGMdM.zip) | 146 MB | macOS 13 (Ventura) or later, Apple Silicon | [mac.egmdownloader.app](https://mac.egmdownloader.app) |
+| Linux AppImage | [EGMdL.zip](https://egerena.com/apps/EGMdL.zip) | 172 MB | 64-bit Linux, FUSE | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
+| Linux .deb | [EGMdL.deb](https://egerena.com/apps/EGMdL.deb) | 138 MB | 64-bit Debian, Ubuntu and distributions built on them | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
+| Linux .rpm | [EGMdL.rpm](https://egerena.com/apps/EGMdL.rpm) | 123 MB | 64-bit Fedora, openSUSE | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
+
+Full install steps for each system are on its platform page.
+
+<details>
+<summary><b>Windows</b></summary>
+
 🔗 **Platform page:** [windows.egmdownloader.app](https://windows.egmdownloader.app)  
 **Latest:** v1.5.8.2  
 **Download:** [EGMd.zip](https://egerena.com/apps/EGMd.zip) (122 MB · ~800 MB after install)  
 **SHA256:** `0e384f0b9150723876f512cc3b0630bf11f95d208cdf3016e33bdc2016a4d5f5`  
 **Install:** Extract `EGMd.zip`, run `egm-setup.exe` and follow the installer. Then paste a video URL, fetch the info, and click Download.  
-**Requirements:** Windows 10/11 (64-bit), on an Intel or AMD processor. Windows 11 on ARM also works through Windows' own x64 emulation, but it is not officially supported. Nothing else: Electron and Python come with the installer  
+**Requirements:** Windows 10/11 (64-bit), on an Intel or AMD processor. Windows 11 on ARM also works through Windows' own x64 emulation, but it is not officially supported. Nothing else: Electron and Python come with the installer · Internet on first launch  
 **Code Signed:** Installer is signed with an IV code signing certificate. SmartScreen may show a warning on first run until the certificate builds reputation.  
 **Auto-Update:** ✅ Built-in update checker with SHA256 verification
 
-### Windows Portable
+</details>
+
+<details>
+<summary><b>Windows Portable</b></summary>
+
 **Latest:** v1.5.8.2  
 **Download:** [EGMd-portable.zip](https://egerena.com/apps/EGMd-portable.zip) (730 KB · ~1 GB after first run)  
 **SHA256:** `bf3ce6a8c1436ed9942df96b553e6646382fb61ec02517e368448769fae14980`  
 **Install:** Extract `EGMd-portable.zip` and run `EGM Downloader.exe`. Settings and data stay in the same folder, so you can take it anywhere.  
-**Requirements:** Windows 10/11 (64-bit) · **Python 3.10+** — install from [python.org](https://www.python.org/downloads/) and tick “Add Python to PATH”  
+**Requirements:** Windows 10/11 (64-bit) · Internet on first launch · **Python 3.10+** — install from [python.org](https://www.python.org/downloads/) and tick “Add Python to PATH”  
 **No installer, no registry** — runs from any folder or USB drive (system Python 3.10+ is used only to bootstrap; the app then downloads a private Python and runs on that. Node, Electron, ffmpeg & Deno are fetched on first run, and a newer Electron after an app update that needs one)  
 **Code Signed:** Portable is signed with an IV code signing certificate. SmartScreen may show a warning on first run until the certificate builds reputation.  
 **Auto-Update:** ❌ Manual — check the [releases page](https://github.com/egmtm/EGM-Downloader/releases)
 
-### macOS
+</details>
+
+<details>
+<summary><b>macOS</b></summary>
+
 🔗 **Platform page:** [mac.egmdownloader.app](https://mac.egmdownloader.app)  
 **Latest:** v1.5.8.2  
 **Download:** [EGMdM.zip](https://egerena.com/apps/EGMdM.zip) (146 MB · ~300 MB after install)  
 **SHA256:** `112ed4cf9ffb3551aa91d80c46a7caea200aa0c828ba24cd931e330b9a963c44`  
 **Install:** Extract `EGMdM.zip`, open the `.dmg`, drag "EGM Downloader" to Applications, and launch it.  
-**Requirements:** macOS 13.0 (Ventura) or later · Apple Silicon (M1–M5) only  
+**Requirements:** macOS 13.0 (Ventura) or later · Apple Silicon (M1–M5) only · Internet on first launch (ffmpeg and Deno download)  
 **Signed & Notarized:** This build is Apple notarized — runs without Gatekeeper warnings  
 **Auto-Update:** Built-in update checker (signed release feed); it opens the download page and you install the new version yourself
 
-### Linux
+</details>
+
+<details>
+<summary><b>Linux (AppImage, .deb, .rpm)</b></summary>
+
 🔗 **Platform page:** [linux.egmdownloader.app](https://linux.egmdownloader.app)  
 **Latest:** v1.5.8.2  
 **Download:** [EGMdL.zip](https://egerena.com/apps/EGMdL.zip) (172 MB · ~300 MB after install)  
@@ -214,15 +220,21 @@
 **Install (.rpm):** `sudo dnf install ./EGMdL.rpm` on Fedora or `sudo zypper install --allow-unsigned-rpm ./EGMdL.rpm` on openSUSE, then open "EGM Downloader" from the applications menu.  
 **Format:** AppImage (Universal), .deb (Debian, Ubuntu and distributions built on them) and .rpm (tested on Fedora 45, openSUSE Tumbleweed and openSUSE Leap 16.1)  
 **Not signed:** The .deb and .rpm are not signed, so your system may warn that the package comes from a third party. Check the file against its SHA256 before installing.  
-**Supported Distros:** Ubuntu 20.04+, Mint 20+, Pop!_OS, Fedora 39+, Arch, and more  
+**Requirements:** 64-bit distribution · ~300 MB disk space · FUSE support (AppImage only) · Internet on first launch (ffmpeg and Deno download)  
+**Supported Distros:** Ubuntu 20.04/22.04/24.04/26.04, Mint 20/21/22, Pop!_OS 22.04, Zorin 16/17, elementary 7, Debian 11/12, KDE Neon, Fedora 39/40/41, openSUSE Leap 15.5/Tumbleweed, Rocky/AlmaLinux 9, Arch, Manjaro, EndeavourOS  
+**FUSE:** The AppImage on Ubuntu 22.04+ may require `libfuse2`: `sudo apt install libfuse2`. The .deb and .rpm need no FUSE.  
 **Auto-Update:** Built-in update checker (signed release feed); it opens the download page, and you replace the AppImage or install the new package yourself, or check the [releases page](https://github.com/egmtm/EGM-Downloader/releases)
+
+</details>
+
+Every download comes from egerena.com. The GitHub release pages carry the notes and link there. Check your download against the SHA256 in its platform's details.
+
+<details>
+<summary><b>For the curious</b>: first launch, what's inside each download, signed updates</summary>
 
 **First launch:** The Windows installer, macOS and Linux bundle Electron and Python inside the package, which is why their file sizes are larger, and download ffmpeg in the background on first launch. The Windows portable downloads its runtime components (Node.js, Electron, a private Python, ffmpeg) into its own folder on first launch. Electron alone is about 250 MB, so its first launch download is several hundred MB. When a newer portable needs a newer Electron, the new one is downloaded next to the current one and only switched in once it works. If the download fails or you are offline, a point update keeps the current Electron and tries again at the next launch. On all platforms the app also downloads Deno (a JavaScript runtime that improves YouTube quality) in the background.
 
 ### What's inside each download
-
-<details>
-<summary><b>Files in each download</b> (6, click to open)</summary>
 
 | Download | Contents | Start with |
 |---|---|---|
@@ -233,25 +245,9 @@
 | `EGMdL.deb` (Linux, Debian and Ubuntu) | the package itself, not zipped | `sudo apt install ./EGMdL.deb` |
 | `EGMdL.rpm` (Linux, Fedora and openSUSE) | the package itself, not zipped | `sudo dnf install ./EGMdL.rpm` |
 
-</details>
-
-Every download comes from egerena.com. The GitHub release pages carry the notes and link there. Check your download against the SHA256 listed above.
-
 **Signed updates:** The release feeds the app reads carry two signatures, Ed25519 and ML-DSA-87 (post quantum, NIST FIPS 204). From v1.5.7.0 the app checks both and refuses an update if either fails; versions from v0.99.12 to v1.5.6.x check Ed25519 only and keep updating as usual. The Windows portable does not check for updates: download each new version from the platform page. If an update ever fails to verify, download the app again from egerena.com and check it against the SHA256 above. The ML-DSA-87 public key is `keys/egm_manifest_mldsa87_public.pem` in this repository, SHA256 `b8403d0de30e6be5b267a0331b8e0b85a125b4cd747b7ccf6b75641186af6a8f`.
 
----
-
-<a id="system-requirements"></a>
-
-### ⚙️ System Requirements
-
-**Windows:** Windows 10/11 (64-bit), on an Intel or AMD processor (Windows 11 on ARM also works through Windows' own x64 emulation, but it is not officially supported) · ~1 GB disk space · Internet on first launch
-
-**macOS:** macOS 13.0+ (Ventura) · Apple Silicon (M1–M5) · ~300 MB disk space · Internet on first launch (ffmpeg and Deno download)
-
-**Linux:** 64-bit distribution · ~300 MB disk space · FUSE support (AppImage only) · Internet on first launch (ffmpeg and Deno download)
-Supported: Ubuntu 20.04/22.04/24.04/26.04, Mint 20/21/22, Pop!_OS 22.04, Zorin 16/17, elementary 7, Debian 11/12, KDE Neon, Fedora 39/40/41, openSUSE Leap 15.5/Tumbleweed, Rocky/AlmaLinux 9, Arch, Manjaro, EndeavourOS
-> The AppImage on Ubuntu 22.04+ may require `libfuse2`: `sudo apt install libfuse2`. The .deb and .rpm need no FUSE.
+</details>
 
 ---
 
@@ -365,6 +361,14 @@ If you're unsure whether your use case is legal, consult a legal professional in
 ---
 
 ## 🛠️ For Developers
+
+<p>
+  <img src="https://img.shields.io/badge/Electron-46.0.0--beta.6-47848F?logo=electron&logoColor=white" alt="Electron"/>
+  <img src="https://github.com/egmtm/EGM-Downloader/workflows/Validate%20Version%20Sync/badge.svg" alt="Version Sync"/>
+  <img src="https://github.com/egmtm/EGM-Downloader/workflows/Lint%20Python/badge.svg" alt="Python Lint"/>
+  <img src="https://github.com/egmtm/EGM-Downloader/workflows/Lint%20JavaScript/badge.svg" alt="JavaScript Lint"/>
+  <img src="https://github.com/egmtm/EGM-Downloader/workflows/Tests/badge.svg" alt="Tests"/>
+</p>
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the project structure, complete build guide, version management workflow, and CI details.
 
