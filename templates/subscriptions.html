@@ -1413,7 +1413,7 @@ function renderDetail() {
       const subFormat = activeSub.format || 'video';
       const subFolder = activeSub.download_folder || null;
 
-      // Get main app settings as fallback
+      // The main app's settings: format, fragments, metadata and subtitles, and its folder when the channel has none
       let appSettings = {};
       try { appSettings = await fetch('/api/settings').then(r => r.json()); } catch {}
       const dlDir = subFolder || appSettings.last_folder || '';
@@ -1455,8 +1455,12 @@ function renderDetail() {
               download_dir: dlDir,
               title: video?.title || '',
               thumbnail: video?.thumbnail_url || '',
-              embed_metadata: true,
-              subtitles: false,
+              // The app's own Settings, as a download in the main window sends them. A value that could
+              // not be read is left out, and the backend uses its default.
+              output_format: appSettings.output_format,
+              concurrent_fragments: appSettings.fragments,
+              embed_metadata: appSettings.embed_metadata !== false,
+              subtitles: appSettings.subtitles === true,
               sponsorblock_categories: sbCategories,
               ...qualityFields
             })
