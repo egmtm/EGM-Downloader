@@ -87,8 +87,8 @@ def _sec_event(event: str) -> None:
         if log_path.exists() and log_path.stat().st_size > 5 * 1024 * 1024:
             for i in range(2, 0, -1):
                 src = log_dir / f'security.log.{i}'
-                if src.exists(): src.rename(log_dir / f'security.log.{i + 1}')
-            log_path.rename(log_dir / 'security.log.1')
+                if src.exists(): os.replace(src, log_dir / f'security.log.{i + 1}')   # not rename: Windows refuses one onto a file that exists
+            os.replace(log_path, log_dir / 'security.log.1')
         with log_path.open('a', encoding='utf-8') as _f:
             _f.write(line + '\n')
     except Exception:
