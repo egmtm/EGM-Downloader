@@ -1,10 +1,85 @@
 // ── Fetch ─────────────────────────────────────────────────────────────────────
 document.getElementById('fetch-btn').addEventListener('click', fetchAll);
 
+document.getElementById('cancel-fetch-btn').addEventListener('click', stopFetch);
+
+// ── Info loads: a few at a time, for the whole page ───────────────────────────
+// The browser keeps at most 6 connections open to the backend. A playlist that asked for the info of all its
+// videos at once took every one of them, and whatever was pressed meanwhile (Download, Cancel, a setting) waited
+// until the list had loaded. So every /api/info call goes through loadInfo: INFO_LOAD_MAX run, the others wait
+// here. The highest rank goes first, then the order they came in.
+const INFO_LOAD_MAX = 3;
+const INFO_BACKGROUND = 0;   // a playlist filling its cards
+const INFO_RUN = 1;          // a card Download all has reached
+const INFO_PRESSED = 2;      // something the person pressed and waits for
+let infoLoads = [];          // waiting and running: { url, item, rank, running, promise, resolve, reject }
+
+// The backend's answer for a link. item is its card, or null for a link that has none yet. A card has one load at
+// most: a second caller gets the first one's answer and can only move it forward. null: the card was removed,
+// cleared or stopped before its turn came, and nothing was asked.
+function loadInfo(url, item, rank) {
+  let load = item && infoLoads.find(l => l.item === item);
+  if (load) {
+    load.rank = Math.max(load.rank, rank);
+    syncStopBtn();
+    return load.promise;
+  }
+  load = { url, item, rank, running: false };
+  load.promise = new Promise((resolve, reject) => { load.resolve = resolve; load.reject = reject; });
+  infoLoads.push(load);
+  pumpInfoLoads();
+  return load.promise;
+}
+
+function pumpInfoLoads() {
+  for (const l of infoLoads.filter(l => !l.running && l.item && (l.item.infoLoaded || !items.includes(l.item)))) {
+    infoLoads = infoLoads.filter(x => x !== l);
+    l.resolve(null);
+  }
+  while (infoLoads.filter(l => l.running).length < INFO_LOAD_MAX) {
+    const waiting = infoLoads.filter(l => !l.running);
+    if (!waiting.length) break;
+    const next = waiting.reduce((a, b) => b.rank > a.rank ? b : a);
+    next.running = true;
+    post('/api/info', { url: next.url }).then(next.resolve, next.reject).finally(() => {
+      infoLoads = infoLoads.filter(x => x !== next);
+      pumpInfoLoads();
+    });
+  }
+  syncStopBtn();
+}
+
+// Stop shows while links are read and until the last card of a playlist has its info
+function syncStopBtn() {
+  const on = fetchRun || infoLoads.some(l => l.rank === INFO_BACKGROUND && items.includes(l.item));
+  document.getElementById('cancel-fetch-btn').style.display = on ? '' : 'none';
+}
+
+let stopFrom = 0;   // the cards Stop counts as kept have an id from here on: those added since the Stop button appeared
+function stopFetch() {
+  fetchRun = null;
+  document.getElementById('fetch-btn').disabled = false;
+  // Cards still without their info go. One that Download all has queued stays, and loads for that download;
+  // one whose own Download was pressed is not a background load any more.
+  const queued = runQueuedItems();
+  for (const l of infoLoads.filter(l => l.rank === INFO_BACKGROUND)) {
+    if (queued.includes(l.item) || isActiveItem(l.item)) { l.rank = INFO_RUN; continue; }
+    document.getElementById('st' + l.item.id)?.closest('.vcard')?.remove();
+    items = items.filter(i => i !== l.item);
+  }
+  pumpInfoLoads();
+  updateQueueArrows();
+  setDlAllVisible(items.length > 1);
+  const kept = items.filter(i => i.id >= stopFrom).length;   // not the ones that were in the list before
+  toast(kept === 1
+    ? (i18nFmt('toast.stopped_keeping_one', kept) || 'Stopped — keeping 1 loaded video')
+    : (i18nFmt('toast.stopped_keeping_many', kept) || ('Stopped — keeping ' + kept + ' loaded videos')));
+}
+
 // Fetch info for a single non-playlist URL and render its card
-async function fetchSingle(url, ph) {
-  const info = await post('/api/info', { url });
-  if (fetchAbort) { ph.remove(); return; }
+async function fetchSingle(url, ph, run) {
+  const info = await loadInfo(url, null, INFO_PRESSED);
+  if (fetchRun !== run) { ph.remove(); return; }
   if (info.error) { const er = new Error(info.error); er.i18nKey = info.error_key; throw er; }
   const item = addItem(url, info);
   item.infoLoaded = true;   // the backend's full answer, even when it has no quality lists
@@ -12,11 +87,10 @@ async function fetchSingle(url, ph) {
   updateQueueArrows();
 }
 
-// Enqueue all playlist entries as stub cards, then fetch full info in parallel
-function fetchPlaylistEntries(entries, pendingInfo, finishFetch) {
+// Enqueue all playlist entries as stub cards; their full info loads in the background
+function fetchPlaylistEntries(entries) {
   let added = 0;
   for (const e of entries) {
-    if (fetchAbort) break;
     if (items.some(i => i.url === e.url || (e.vkey && i.vkey === e.vkey))) continue;   // already in the list (same link, or same site and video id): skipped, never a second card
     added++;
     const el    = makeCardEl();
@@ -28,14 +102,11 @@ function fetchPlaylistEntries(entries, pendingInfo, finishFetch) {
     });
     pItem.vkey = e.vkey || '';
     renderCard(el, pItem);
-    pendingInfo.count++;
     (async () => {
       try {
-        const info2 = await post('/api/info', { url: pItem.url });
-        if (fetchAbort) {
-          el.remove();
-          items = items.filter(i => i !== pItem);
-        } else if (!info2.error) {
+        const info2 = await loadInfo(pItem.url, pItem, INFO_BACKGROUND);
+        if (!info2 || !items.includes(pItem)) return;   // removed, cleared or stopped meanwhile
+        if (!info2.error) {
           pItem.info = info2;
           pItem.infoLoaded = true;   // a plain file link answers with no quality lists: loaded, not loading
           // A card whose download is already done reads Done until it fades away: a rebuild would show
@@ -56,8 +127,6 @@ function fetchPlaylistEntries(entries, pendingInfo, finishFetch) {
           updateQueueArrows();   // the stub was an idle card — re-derive edges
         }
       } catch {}
-      pendingInfo.count--;
-      if (fetchAbort && pendingInfo.count === 0) finishFetch();
     })();
   }
   // Every real fetch routes through here: /api/playlist returns entries even
@@ -65,7 +134,7 @@ function fetchPlaylistEntries(entries, pendingInfo, finishFetch) {
   // path that updated the arrows — almost never runs in practice.
   updateQueueArrows();
   // Everything this link brought was already in the list: say so instead of doing nothing.
-  if (!added && entries.length && !fetchAbort) toast(i18nGet('toast.already_in_list') || 'Already in the list');
+  if (!added && entries.length) toast(i18nGet('toast.already_in_list') || 'Already in the list');
 }
 
 async function fetchAll() {
@@ -76,52 +145,34 @@ async function fetchAll() {
   const have = new Set(items.map(i => i.url));
   const urls = typed.filter(u => !have.has(u));
   if (!urls.length) { toast(i18nGet('toast.already_in_list') || 'Already in the list'); return; }
-  const firstId = seq;   // the cards this fetch adds all have an id from here on
-  fetchAbort = false;
+  if (document.getElementById('cancel-fetch-btn').style.display === 'none') stopFrom = seq;
+  const run = fetchRun = {};
   // A link that failed last time is tried again below (or was deleted from the box): drop its old error card.
   document.querySelectorAll('#results .vcard.fetch-err').forEach(c => c.remove());
   document.getElementById('fetch-btn').disabled = true;
-  document.getElementById('cancel-fetch-btn').style.display = '';
-
-  document.getElementById('cancel-fetch-btn').onclick = () => {
-    fetchAbort = true;
-    document.getElementById('fetch-btn').disabled = false;
-    document.getElementById('cancel-fetch-btn').style.display = 'none';
-    if (items.length > 1) setDlAllVisible(true);
-    const kept = items.filter(i => i.id >= firstId).length;   // this fetch's own, not the ones already in the list
-    toast(kept === 1
-      ? (i18nFmt('toast.stopped_keeping_one', kept) || 'Stopped — keeping 1 loaded video')
-      : (i18nFmt('toast.stopped_keeping_many', kept) || ('Stopped — keeping ' + kept + ' loaded videos')));
-  };
-
-  // Use an object so fetchPlaylistEntries can mutate the counter by reference
-  const pendingInfo = { count: 0 };
-
-  function finishFetch() {
-    fetchAbort = false;
-    document.getElementById('fetch-btn').disabled = false;
-    document.getElementById('cancel-fetch-btn').style.display = 'none';
-    if (items.length > 1) setDlAllVisible(true);
-  }
+  syncStopBtn();
 
   for (const url of urls) {
-    if (fetchAbort) break;
+    if (fetchRun !== run) return;   // stopped (stopFetch has tidied up)
     const ph = makePh(url);
     try {
       const pl = await post('/api/playlist', { url });
-      if (fetchAbort) { ph.remove(); break; }
+      if (fetchRun !== run) { ph.remove(); return; }
       if (pl.error) throw new Error(pl.error);
       if (pl.is_playlist && pl.entries?.length) {
         ph.remove();
-        fetchPlaylistEntries(pl.entries, pendingInfo, finishFetch);
+        fetchPlaylistEntries(pl.entries);
       } else {
-        await fetchSingle(url, ph);
+        await fetchSingle(url, ph, run);
       }
     } catch (e) { renderErr(ph, url, e.message, e.i18nKey); }
   }
 
-  // Finish immediately if not aborted, or if aborted with no pending info calls
-  if (!fetchAbort || pendingInfo.count === 0) finishFetch();
+  if (fetchRun !== run) return;
+  fetchRun = null;
+  document.getElementById('fetch-btn').disabled = false;
+  syncStopBtn();
+  if (items.length > 1) setDlAllVisible(true);
 }
 
 function addItem(url, info) {
@@ -384,6 +435,7 @@ function removeItem(id, el) {
   el.remove();
   if (items.length <= 1) setDlAllVisible(false);
   updateQueueArrows();   // the new first/last cards gain an edge
+  pumpInfoLoads();       // a removed card's info is not loaded
   reportActivity();
   if (_bulkRun) _bulkRun.refresh();   // a removed card that did not finish no longer counts in the bar
 }
@@ -431,13 +483,16 @@ async function startDl(item, n) {
     const dlBtn = document.getElementById(`dl${n}`);
     setBadge(stEl, 'dl', i18nGet('card.status.fetching_quality') || 'Fetching quality…'); dlBtn.disabled = true;
     try {
-      const i2 = await post('/api/info', { url: item.url });
-      if (i2.error) throw new Error(i2.error);
-      item.info = i2;
-      item.infoLoaded = true;
-      const card = dlBtn?.closest?.('.vcard');
-      if (card) renderCard(card, item);
-      updateQueueArrows();
+      const i2 = await loadInfo(item.url, item, INFO_PRESSED);
+      if (!items.includes(item)) return;   // removed or cleared meanwhile, or the link failed and its card says why
+      if (!item.infoLoaded) {              // nobody else was waiting for this answer
+        if (i2.error) throw new Error(i2.error);
+        item.info = i2;
+        item.infoLoaded = true;
+        const card = dlBtn?.closest?.('.vcard');
+        if (card) renderCard(card, item);
+        updateQueueArrows();
+      }
       return startDl(item, n);
     } catch (e) {
       setBadge(document.getElementById(`st${n}`), 'error', e.message);

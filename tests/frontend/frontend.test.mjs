@@ -298,7 +298,7 @@ test("playlist-path fetch errors render a localized error card, not a stuck stub
   // fetch takes (single URLs come back as one-entry playlists). Before the
   // fix, an /api/info error left the stub card spinning forever with no
   // error shown at all.
-  w.eval(`fetchAbort = false; items = []; fetchPlaylistEntries([{ url: 'https://example.com/watch?v=1', title: 'T' }], { count: 0 }, () => {});`);
+  w.eval(`items = []; fetchPlaylistEntries([{ url: 'https://example.com/watch?v=1', title: 'T' }]);`);
   await new Promise((r) => setTimeout(r, 150));
   const badge = results.querySelector(".b-error");
   assert.ok(badge, "error card rendered on the playlist path");
