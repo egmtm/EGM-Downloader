@@ -501,7 +501,7 @@ let activeSub = null;
 // Only YouTube: a video's link is built as a YouTube one from its id. The backend refuses another site when a channel
 // is added (_is_youtube_url, the same rule); a channel saved before that stays in the list, and Download says why not.
 function isYouTubeUrl(url) {
-  try { return /^(?:(?:[a-z0-9-]+\.)*youtube\.com|youtu\.be)$/.test(new URL(url).hostname); } catch { return false; }
+  try { return /^(?:(?:[a-z0-9-]+\.)*youtube(?:kids)?\.com|youtu\.be)$/.test(new URL(url).hostname); } catch { return false; }
 }
 function youtubeOnlyMsg() {
   return i18nGet('subscriptions.error.youtube_only') || 'Subscriptions works with YouTube channels and playlists only.';

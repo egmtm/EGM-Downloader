@@ -19,10 +19,12 @@ YOUTUBE = [
     "https://www.youtube.com/@channel", "https://youtube.com/channel/UC123", "http://www.youtube.com/c/name/videos",
     "https://m.youtube.com/@channel", "https://music.youtube.com/playlist?list=PL1", "https://WWW.YouTube.com/@Channel",
     "https://www.youtube.com:443/playlist?list=PL1", "https://youtu.be/abc?list=PL1",
+    "https://www.youtubekids.com/channel/UC123", "https://youtubekids.com/watch?v=abc&list=PL1",
 ]
 OTHER = [
     "https://vimeo.com/channels/staffpicks", "https://example.com/@channel",
     "https://youtube.com.example.com/@channel", "https://notyoutube.com/@channel", "https://my-youtube.com/@channel",
+    "https://notyoutubekids.com/channel/UC123", "https://youtubekids.com.example.com/channel/UC123", "https://youtubekid.com/channel/UC123",
     "https://example.com/youtube.com/@channel", "https://example.com/?u=https://www.youtube.com/@channel",
     "https://example.com/#youtube.com", "https://www.youtube.com@example.com/@channel",
     "https://www.youtube.com\\@example.com/", "https://example.com\\.youtube.com/", "https://example.com\\@www.youtube.com/",
