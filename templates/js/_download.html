@@ -118,6 +118,7 @@ function fetchPlaylistEntries(entries) {
           // Ready and a Download button again, and the card would leave in the middle of that download.
           if (pItem.status !== 'done') {
             renderCard(el, pItem);
+            if (pItem.status === 'cancelled') setBadge(document.getElementById(`st${pItem.id}`), 'cancel', i18nGet('card.status.cancelled') || 'Cancelled');   // by Cancel all, while it waited
             updateQueueArrows();   // renderCard rebuilds the card — visibility resets
           }
         } else {

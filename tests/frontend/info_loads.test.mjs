@@ -295,3 +295,13 @@ test("Audio and its quality, picked while a card loads, are still picked when it
   assert.deepEqual([shown("aqg0"), shown("vqg0"), t.d.getElementById("aq0").value], [true, false, "flac"]);
   assert.equal(t.w.eval("items[0].selFmt + ' ' + items[0].audioQual"), "audio flac");
 });
+
+test("a card Cancel all took while it waited still reads Cancelled when its info arrives", async () => {
+  const t = await boot({ [LIST]: list(4) });
+  await t.fetchLinks(LIST);
+  t.w.eval("document.getElementById('concurrency-sel').value = '2'; downloadAll('video', null, null)"); await settle();
+  t.w.eval("cancelBulk()");
+  await t.answerAll();
+  assert.equal(t.w.eval("items.every(i => i.status === 'cancelled' && i.infoLoaded)"), true);
+  for (const id of [0, 1, 2, 3]) assert.equal(t.d.getElementById("st" + id).textContent.trim(), en.strings["card.status.cancelled"]);
+});
