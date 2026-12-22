@@ -363,7 +363,7 @@ If you're unsure whether your use case is legal, consult a legal professional in
 ## 🛠️ For Developers
 
 <p>
-  <img src="https://img.shields.io/badge/Electron-46.0.0--beta.6-47848F?logo=electron&logoColor=white" alt="Electron"/>
+  <img src="https://img.shields.io/badge/Electron-46.0.0--beta.7-47848F?logo=electron&logoColor=white" alt="Electron"/>
   <img src="https://github.com/egmtm/EGM-Downloader/workflows/Validate%20Version%20Sync/badge.svg" alt="Version Sync"/>
   <img src="https://github.com/egmtm/EGM-Downloader/workflows/Lint%20Python/badge.svg" alt="Python Lint"/>
   <img src="https://github.com/egmtm/EGM-Downloader/workflows/Lint%20JavaScript/badge.svg" alt="JavaScript Lint"/>
