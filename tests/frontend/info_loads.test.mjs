@@ -13,9 +13,9 @@ const list = (n, name = "v") => Array.from({ length: n }, (_, i) => ({ url: `htt
 const short = (urls) => urls.map((u) => u.split("/").pop());
 
 // Every /api/info call is held until the test answers it.
-async function boot(entries = { [LIST]: list(10) }) {
+async function boot(entries = { [LIST]: list(10) }, { nameBox = false } = {}) {
   const json = (o) => ({ ok: true, json: async () => o });
-  const asked = [], held = [], download = [];
+  const asked = [], held = [], download = [], saved = [];
   let most = 0;
   const ctl = { holdLists: false, lists: [], clip: "" };
   const t = await bootPage({
@@ -32,7 +32,7 @@ async function boot(entries = { [LIST]: list(10) }) {
           most = Math.max(most, held.length);
         });
       }
-      if (u === "/api/download") { download.push(body.url); return json({ job_id: "j" + download.length }); }
+      if (u === "/api/download") { download.push(body.url); saved.push(`${short([body.url])[0]} as ${body.title}`); return json({ job_id: "j" + download.length }); }
       if (typeof u === "string" && u.startsWith("/api/status/")) return json({ status: "downloading", progress: 10 });
     },
     prep(w) {
@@ -42,10 +42,11 @@ async function boot(entries = { [LIST]: list(10) }) {
   });
   const { w, d } = t;
   windows.push(w);
-  w.eval("chosenPath = '/tmp/dl'; showModal = async () => 'name'");
+  w.eval("chosenPath = '/tmp/dl'");
+  if (!nameBox) w.eval("showModal = async () => 'name'");
   const stop = d.getElementById("cancel-fetch-btn");
   return {
-    ...t, asked, held, download, ctl, stop,
+    ...t, asked, held, download, saved, ctl, stop,
     most: () => most,
     fetchLinks: async (text) => { d.getElementById("urls").value = text; d.getElementById("fetch-btn").click(); await settle(); },
     pasteFetch: async (text) => { ctl.clip = text; d.getElementById("paste-fetch-btn").click(); await settle(); },
@@ -304,4 +305,43 @@ test("a card Cancel all took while it waited still reads Cancelled when its info
   await t.answerAll();
   assert.equal(t.w.eval("items.every(i => i.status === 'cancelled' && i.infoLoaded)"), true);
   for (const id of [0, 1, 2, 3]) assert.equal(t.d.getElementById("st" + id).textContent.trim(), en.strings["card.status.cancelled"]);
+});
+
+// The name box itself: Download pressed on cards that are still loading opens it when each one is ready.
+const box = (t) => ({
+  open: () => t.d.getElementById("name-modal").style.display === "flex",
+  input: t.d.getElementById("modal-input"),
+  click: async (label) => { [...t.d.querySelectorAll("#name-modal button")].find((b) => b.getAttribute("onclick") === label).click(); await settle(); },
+});
+
+test("Download pressed on three cards that load: one name box after the other, and each name goes to its own video", async () => {
+  const t = await boot(undefined, { nameBox: true }), b = box(t);
+  await t.fetchLinks(LIST);
+  await t.press(0); await t.press(1); await t.press(2);
+  await t.answer("v0", { title: "First", formats: [], audio_formats: [] });
+  assert.equal(b.input.value, "First");
+  b.input.value = "my name for the first";
+  await t.answer("v1", { title: "Second", formats: [], audio_formats: [] });
+  await t.answer("v2", { title: "Third", formats: [], audio_formats: [] });
+  assert.equal(b.input.value, "my name for the first", "the box does not change under the person's hands");
+  await b.click("confirmModal()");
+  assert.ok(b.open(), "the second card's box opens by itself");
+  assert.equal(b.input.value, "Second");
+  await b.click("closeModal()");
+  assert.equal(b.input.value, "Third", "Cancel answers one card only");
+  await b.click("confirmModal()");
+  assert.equal(b.open(), false);
+  assert.deepEqual(t.saved, ["v0 as my name for the first", "v2 as Third"]);
+});
+
+test("a card removed, or started by Download all, while it waits for the name box is not asked about", async () => {
+  const t = await boot(undefined, { nameBox: true }), b = box(t);
+  await t.fetchLinks(LIST);
+  await t.press(0); await t.press(1); await t.press(2);
+  await t.answer("v0"); await t.answer("v1"); await t.answer("v2");
+  t.d.querySelector('.vcard-remove[data-id="1"]').click();
+  t.w.eval("items.find(i => i.url.endsWith('/v2')).status = 'downloading'");
+  await b.click("confirmModal()");
+  assert.equal(b.open(), false);
+  assert.deepEqual(short(t.download), ["v0"]);
 });
