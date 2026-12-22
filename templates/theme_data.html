@@ -507,6 +507,11 @@ const THEME_DATA = {
     ramadan:              {label:'Ramadan',           bg:'#150f2a', surf:'#1d1636', acc:'#e8907a', cat:'seasonal'},
     womensday:            {label:"Women's Day",       bg:'#fbf8e9', surf:'#fffdf3', acc:'#6b2a9a', cat:'seasonal'},
     holi:                 {label:'Holi',              bg:'#0b1a10', surf:'#112417', acc:'#ff63ad', cat:'seasonal'},
+    semanasanta:          {label:'Semana Santa',      bg:'#341a4a', surf:'#40225a', acc:'#ffd98a', cat:'seasonal'},
+    passover:             {label:'Passover',          bg:'#ecdcb8', surf:'#f5e9cd', acc:'#701a36', cat:'seasonal'},
+    earthday:             {label:'Earth Day',         bg:'#083840', surf:'#0d444d', acc:'#9be15d', cat:'seasonal'},
+    mayday:               {label:'May Day',           bg:'#6e0c12', surf:'#7c1218', acc:'#fbeccb', cat:'seasonal'},
+    eidaladha:            {label:'Eid al-Adha',       bg:'#0f3d2a', surf:'#144633', acc:'#f4f7f2', cat:'seasonal'},
     distractedboyfriend:  {label:'Distracted Boyfriend', bg:'#0a0810', surf:'#14101c', acc:'#e82950', cat:'memes'},
     stonks:               {label:'Stonks',               bg:'#020e04', surf:'#041c08', acc:'#20e850', cat:'memes'},
     gigachad:             {label:'Gigachad',             bg:'#030303', surf:'#0a0a0a', acc:'#ffffff', cat:'memes'},
@@ -626,6 +631,8 @@ const SEASONAL_FIXED = {
     hanami:        [[3,20],[5,5]],
     orthodoxchristmas: [[12,24],[1,14]],
     womensday:      [[2,22],[3,15]],
+    earthday:      [[4,8],[4,29]],
+    mayday:        [[4,17],[5,8]],
 };
 // Variable: the holiday date per year; shown from 30 days before to 30 days after, unless SEASONAL_SPAN says otherwise.
 const SEASONAL_VARIABLE = {
@@ -639,6 +646,9 @@ const SEASONAL_VARIABLE = {
     lanternfestival: {2025:[2,12],2026:[3,3],2027:[2,20],2028:[2,9],2029:[2,27],2030:[2,17]},
     ramadan:  {2025:[3,1],2026:[2,18],2027:[2,8],2028:[1,28],2029:[1,16],2030:[1,6]},
     holi:     {2025:[3,14],2026:[3,4],2027:[3,22],2028:[3,11],2029:[3,1],2030:[3,20]},
+    semanasanta: {2025:[4,20],2026:[4,5],2027:[3,28],2028:[4,16],2029:[4,1],2030:[4,21]},
+    passover: {2025:[4,13],2026:[4,2],2027:[4,22],2028:[4,11],2029:[3,31],2030:[4,18]},
+    eidaladha: {2025:[6,6],2026:[5,27],2027:[5,16],2028:[5,5],2029:[4,24],2030:[4,13]},
 };
 // Variable windows other than 30 days either side: [days before, days after] the date above. An 'after'
 // that names another holiday ends the day before that holiday's date in the same year: Ramadan runs from
@@ -646,6 +656,9 @@ const SEASONAL_VARIABLE = {
 const SEASONAL_SPAN = {
     ramadan: [14, 'eid'],
     eid:     [3, 30],
+    semanasanta: [14, 0],
+    passover: [14, 7],
+    eidaladha: [14, 7],
 };
 // The set of seasonal theme keys whose window contains `now`.
 function seasonalVisibleKeys(now = new Date()) {

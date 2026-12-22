@@ -65,6 +65,20 @@ test("short fixed windows: Orthodox Christmas across New Year, Women's Day", () 
   assert.ok(on(2027, 3, 15).includes("womensday") && !on(2027, 3, 16).includes("womensday"), "closes after Mar 15");
 });
 
+test("spring windows of 2027, first and last day: Semana Santa, Passover, Earth Day, May Day and Eid al-Adha", () => {
+  const windows = {
+    semanasanta: [[3, 14], [3, 28]],   // two weeks, to Easter Sunday
+    passover:    [[4, 8], [4, 29]],    // two weeks before the first full day, to the last day
+    earthday:    [[4, 8], [4, 29]],
+    mayday:      [[4, 17], [5, 8]],
+    eidaladha:   [[5, 2], [5, 23]],
+  };
+  for (const [key, [[m1, d1], [m2, d2]]] of Object.entries(windows)) {
+    assert.ok(!on(2027, m1, d1 - 1).includes(key) && on(2027, m1, d1).includes(key), `${key} opens ${m1}/${d1}`);
+    assert.ok(on(2027, m2, d2).includes(key) && !on(2027, m2, d2 + 1).includes(key), `${key} closes after ${m2}/${d2}`);
+  }
+});
+
 // Boots the rendered main page with the clock frozen at y-m-d (self-contained, so it runs on any branch's harness).
 async function seasonalRowsShownOn(y, m, d) {
   const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
