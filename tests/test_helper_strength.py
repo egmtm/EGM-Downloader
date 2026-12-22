@@ -133,7 +133,7 @@ def test_safe_urlopen_lets_an_allowed_host_through(backend, monkeypatch):
 
 # ── _is_internal_host and the thumbnail download ────────────────────────────────────────────
 
-@pytest.mark.parametrize("host", ["127.0.0.1", "10.1.2.3", "192.168.1.10", "172.16.0.5", "169.254.169.254", "::1", "0.0.0.0"])
+@pytest.mark.parametrize("host", ["127.0.0.1", "10.1.2.3", "192.168.1.10", "172.16.0.5", "169.254.169.254", "::1", "0.0.0.0", "fec0::1"])
 def test_internal_addresses_are_internal(backend, host):
     assert backend._is_internal_host(host) is True
 
