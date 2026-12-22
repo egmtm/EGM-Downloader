@@ -27,8 +27,8 @@ async function boot(entries = { [LIST]: list(10) }) {
       }
       if (u === "/api/info") {
         asked.push(body.url);
-        return new Promise((res) => {
-          held.push({ url: body.url, answer: (o2) => res(json(o2 || { title: "T " + body.url, formats: [{ id: "f1", label: "720p", height: 720 }], audio_formats: [] })) });
+        return new Promise((res, rej) => {
+          held.push({ url: body.url, fail: () => rej(new TypeError("Failed to fetch")), answer: (o2) => res(json(o2 || { title: "T " + body.url, formats: [{ id: "f1", label: "720p", height: 720 }], audio_formats: [] })) });
           most = Math.max(most, held.length);
         });
       }
@@ -54,6 +54,7 @@ async function boot(entries = { [LIST]: list(10) }) {
       assert.ok(i >= 0 && held.length, `${name || "a load"} is running`);
       held.splice(i, 1)[0].answer(o); await settle(15);
     },
+    fail: async (name) => { held.splice(held.findIndex((h) => h.url.endsWith("/" + name)), 1)[0].fail(); await settle(15); },
     answerAll: async () => { while (held.length) { held.splice(0).forEach((h) => h.answer()); await settle(15); } },
     running: () => short(held.map((h) => h.url)),
     names: () => short(JSON.parse(w.eval("JSON.stringify(items.map(i => i.url))"))),
@@ -124,6 +125,31 @@ test("Download pressed on a card whose load is already running uses that answer"
   await t.answer("v1");
   assert.deepEqual(short(t.download), ["v1"]);
   assert.equal(t.asked.filter((u) => u.endsWith("/v1")).length, 1);
+});
+
+test("a request that fails gives its place to the next one, and the press that waited for it can be tried again", async () => {
+  const t = await boot({ [LIST]: list(7) });
+  await t.fetchLinks(LIST);
+  await t.press(0);
+  await t.fail("v0"); await t.fail("v1"); await t.fail("v2");
+  assert.deepEqual(t.running(), ["v3", "v4", "v5"], "no place is lost");
+  assert.equal(t.d.getElementById("dl0").disabled, false);
+  await t.press(0);
+  await t.answer("v3");
+  assert.deepEqual(t.running(), ["v4", "v5", "v0"], "asked for again, before the waiting ones");
+  await t.answer("v0");
+  assert.deepEqual(short(t.download), ["v0"]);
+});
+
+test("a card whose Download is pressed stays first when Download all reaches it too, and is downloaded once", async () => {
+  const t = await boot();
+  await t.fetchLinks(LIST);
+  await t.press(8);
+  t.w.eval("document.getElementById('concurrency-sel').value = '10'; downloadAll('video', null, null)"); await settle();
+  await t.answer("v0");
+  assert.deepEqual(t.running(), ["v1", "v2", "v8"]);
+  await t.answer("v8");
+  assert.equal(short(t.download).filter((n) => n === "v8").length, 1);
 });
 
 test("a pressed card whose link fails becomes the error card, and nothing is downloaded", async () => {
