@@ -203,6 +203,22 @@ test("Stop, then Fetch again: the stopped fetch does not come back", async () =>
   assert.equal(t.d.getElementById("fetch-btn").disabled, false);
 });
 
+test("Stop drops a single link too, waiting or loading, and the link after it is not read", async () => {
+  const t = await boot({ [LIST]: list(4) });
+  await t.fetchLinks(`${LIST}\n${SINGLE}\n${OTHER}`);   // three of the list load, the single link waits
+  t.ctl.holdLists = true;
+  t.stop.click(); await settle();
+  assert.equal(t.cards(), 0, "its placeholder goes at once");
+  await t.answerAll();
+  assert.deepEqual(short(t.asked), ["v0", "v1", "v2"], "it is not asked for after Stop");
+  assert.equal(t.ctl.lists.length, 0);
+  t.ctl.holdLists = false;
+  await t.fetchLinks(SINGLE);
+  t.stop.click(); await settle();
+  await t.answer("single");
+  assert.deepEqual([t.names(), t.cards()], [[], 0], "an answer that comes after Stop adds no card");
+});
+
 test("Paste & Fetch while another link is read: both arrive, Fetch Info waits for the last one, and Stop ends both", async () => {
   const t = await boot({ [LIST]: list(2), [OTHER]: list(2, "o") });
   const fetchInfo = t.d.getElementById("fetch-btn");

@@ -67,6 +67,11 @@ function stopFetch() {
     document.getElementById('st' + l.item.id)?.closest('.vcard')?.remove();
     items = items.filter(i => i !== l.item);
   }
+  // A link that waits for its turn is not asked for any more; fetchSingle takes its placeholder away
+  for (const l of infoLoads.filter(l => !l.item && !l.running)) {
+    infoLoads = infoLoads.filter(x => x !== l);
+    l.resolve(null);
+  }
   pumpInfoLoads();
   updateQueueArrows();
   setDlAllVisible(items.length > 1);
