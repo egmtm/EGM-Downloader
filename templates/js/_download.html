@@ -51,13 +51,13 @@ function pumpInfoLoads() {
 
 // Stop shows while links are read and until the last card of a playlist has its info
 function syncStopBtn() {
-  const on = fetchRun || infoLoads.some(l => l.rank === INFO_BACKGROUND && items.includes(l.item));
+  const on = fetchRuns.size || infoLoads.some(l => l.rank === INFO_BACKGROUND && items.includes(l.item));
   document.getElementById('cancel-fetch-btn').style.display = on ? '' : 'none';
 }
 
 let stopFrom = 0;   // the cards Stop counts as kept have an id from here on: those added since the Stop button appeared
 function stopFetch() {
-  fetchRun = null;
+  fetchRuns.clear();
   document.getElementById('fetch-btn').disabled = false;
   // Cards still without their info go. One that Download all has queued stays, and loads for that download;
   // one whose own Download was pressed is not a background load any more.
@@ -79,7 +79,7 @@ function stopFetch() {
 // Fetch info for a single non-playlist URL and render its card
 async function fetchSingle(url, ph, run) {
   const info = await loadInfo(url, null, INFO_PRESSED);
-  if (fetchRun !== run) { ph.remove(); return; }
+  if (!fetchRuns.has(run)) { ph.remove(); return; }
   if (info.error) { const er = new Error(info.error); er.i18nKey = info.error_key; throw er; }
   const item = addItem(url, info);
   item.infoLoaded = true;   // the backend's full answer, even when it has no quality lists
@@ -146,18 +146,19 @@ async function fetchAll() {
   const urls = typed.filter(u => !have.has(u));
   if (!urls.length) { toast(i18nGet('toast.already_in_list') || 'Already in the list'); return; }
   if (document.getElementById('cancel-fetch-btn').style.display === 'none') stopFrom = seq;
-  const run = fetchRun = {};
+  const run = {};
+  fetchRuns.add(run);
   // A link that failed last time is tried again below (or was deleted from the box): drop its old error card.
   document.querySelectorAll('#results .vcard.fetch-err').forEach(c => c.remove());
   document.getElementById('fetch-btn').disabled = true;
   syncStopBtn();
 
   for (const url of urls) {
-    if (fetchRun !== run) return;   // stopped (stopFetch has tidied up)
+    if (!fetchRuns.has(run)) return;   // stopped (stopFetch has tidied up)
     const ph = makePh(url);
     try {
       const pl = await post('/api/playlist', { url });
-      if (fetchRun !== run) { ph.remove(); return; }
+      if (!fetchRuns.has(run)) { ph.remove(); return; }
       if (pl.error) throw new Error(pl.error);
       if (pl.is_playlist && pl.entries?.length) {
         ph.remove();
@@ -168,9 +169,8 @@ async function fetchAll() {
     } catch (e) { renderErr(ph, url, e.message, e.i18nKey); }
   }
 
-  if (fetchRun !== run) return;
-  fetchRun = null;
-  document.getElementById('fetch-btn').disabled = false;
+  if (!fetchRuns.delete(run)) return;
+  document.getElementById('fetch-btn').disabled = fetchRuns.size > 0;   // another one may still be reading
   syncStopBtn();
   if (items.length > 1) setDlAllVisible(true);
 }

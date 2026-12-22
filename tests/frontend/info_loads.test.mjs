@@ -17,7 +17,7 @@ async function boot(entries = { [LIST]: list(10) }) {
   const json = (o) => ({ ok: true, json: async () => o });
   const asked = [], held = [], download = [];
   let most = 0;
-  const ctl = { holdLists: false, lists: [] };
+  const ctl = { holdLists: false, lists: [], clip: "" };
   const t = await bootPage({
     onFetch: (u, o) => {
       const body = o && o.body ? JSON.parse(o.body) : {};
@@ -35,7 +35,10 @@ async function boot(entries = { [LIST]: list(10) }) {
       if (u === "/api/download") { download.push(body.url); return json({ job_id: "j" + download.length }); }
       if (typeof u === "string" && u.startsWith("/api/status/")) return json({ status: "downloading", progress: 10 });
     },
-    prep(w) { w.confirm = () => true; },
+    prep(w) {
+      w.confirm = () => true;
+      Object.defineProperty(w.navigator, "clipboard", { value: { readText: async () => ctl.clip } });
+    },
   });
   const { w, d } = t;
   windows.push(w);
@@ -45,6 +48,7 @@ async function boot(entries = { [LIST]: list(10) }) {
     ...t, asked, held, download, ctl, stop,
     most: () => most,
     fetchLinks: async (text) => { d.getElementById("urls").value = text; d.getElementById("fetch-btn").click(); await settle(); },
+    pasteFetch: async (text) => { ctl.clip = text; d.getElementById("paste-fetch-btn").click(); await settle(); },
     answer: async (name, o) => {
       const i = name ? held.findIndex((h) => h.url.endsWith("/" + name)) : 0;
       assert.ok(i >= 0 && held.length, `${name || "a load"} is running`);
@@ -197,6 +201,32 @@ test("Stop, then Fetch again: the stopped fetch does not come back", async () =>
   await t.answerAll();
   assert.equal(t.stopShows(), false);
   assert.equal(t.d.getElementById("fetch-btn").disabled, false);
+});
+
+test("Paste & Fetch while another link is read: both arrive, Fetch Info waits for the last one, and Stop ends both", async () => {
+  const t = await boot({ [LIST]: list(2), [OTHER]: list(2, "o") });
+  const fetchInfo = t.d.getElementById("fetch-btn");
+  t.ctl.holdLists = true;
+  const both = async () => {
+    await t.pasteFetch(LIST);
+    t.d.getElementById("urls").value = "";
+    await t.pasteFetch(OTHER);
+    assert.equal(t.ctl.lists.length, 2);
+  };
+  await both();
+  t.ctl.lists.shift()(); await settle();
+  assert.deepEqual(t.names(), ["v0", "v1"], "the link pasted first is not dropped");
+  assert.equal(fetchInfo.disabled, true, "the second one is still read");
+  t.ctl.lists.shift()(); await settle();
+  assert.deepEqual(t.names(), ["v0", "v1", "o0", "o1"]);
+  assert.equal(fetchInfo.disabled, false);
+  t.d.getElementById("clear-btn").click(); await settle();
+  await both();
+  t.stop.click(); await settle();
+  assert.equal(fetchInfo.disabled, false);
+  t.ctl.lists.splice(0).forEach((go) => go()); await settle();
+  assert.deepEqual(t.names(), []);
+  assert.equal(t.cards(), 0, "no placeholder is left either");
 });
 
 test("Stop counts the cards of every fetch since the button appeared, not the ones from before", async () => {
