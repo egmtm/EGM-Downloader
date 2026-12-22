@@ -450,8 +450,10 @@ function removeItem(id, el) {
 // ── Modal ─────────────────────────────────────────────────────────────────────
 function safeName(s) { return s.replace(/[\/\\:\*\?"<>|]/g,'').trim().slice(0,120).trim() || 'download'; }
 
+let _modalOpen = null;   // the open name box's answer, or null when none is open
+
 function showModal(name, ext) {
-  return new Promise(resolve => {
+  return _modalOpen = new Promise(resolve => {
     _modalOk = resolve;
     document.getElementById('modal-input').value = safeName(name);
     document.getElementById('modal-ext').textContent = ext;
@@ -469,6 +471,7 @@ function confirmModal() {
 }
 function closeModal(result=null) {
   document.getElementById('name-modal').style.display = 'none';
+  _modalOpen = null;
   if (_modalOk) { _modalOk(result); _modalOk = null; }
 }
 
@@ -507,6 +510,10 @@ async function startDl(item, n) {
       return;
     }
   }
+
+  // One name box at a time: a card that becomes ready while another one's box is open waits for its answer
+  while (_modalOpen) await _modalOpen;
+  if (item.status === 'downloading' || !items.includes(item)) return;   // started by Download all, or removed, meanwhile
 
   // Compute extension to display in name modal — reflects current selector state
   // Audio: default audio format selector (mp3/m4a/opus/flac variants)
