@@ -517,6 +517,11 @@ const THEME_DATA = {
     festajunina:          {label:'Festa Junina',      bg:'#5a1a3c', surf:'#672147', acc:'#ffb75a', cat:'seasonal'},
     canadaday:            {label:'Canada Day',        bg:'#bcd3e5', surf:'#d3e3f0', acc:'#950c22', cat:'seasonal'},
     tanabata:             {label:'Tanabata',          bg:'#23285e', surf:'#2c326e', acc:'#ffc2d9', cat:'seasonal'},
+    indiaindependence:    {label:'Indian Independence Day', bg:'#0a2e68', surf:'#0f3672', acc:'#ffa648', cat:'seasonal'},
+    mexicanindependence:  {label:'Mexican Independence', bg:'#f7a8c0', surf:'#fbc4d4', acc:'#09462b', cat:'seasonal'},
+    chuseok:              {label:'Chuseok',           bg:'#742e09', surf:'#7d350e', acc:'#fff3d8', cat:'seasonal'},
+    navratri:             {label:'Navratri',          bg:'#ffc83d', surf:'#ffd970', acc:'#8a0f2a', cat:'seasonal'},
+    loykrathong:          {label:'Loy Krathong',      bg:'#1f4519', surf:'#275020', acc:'#ffe08a', cat:'seasonal'},
     distractedboyfriend:  {label:'Distracted Boyfriend', bg:'#0a0810', surf:'#14101c', acc:'#e82950', cat:'memes'},
     stonks:               {label:'Stonks',               bg:'#020e04', surf:'#041c08', acc:'#20e850', cat:'memes'},
     gigachad:             {label:'Gigachad',             bg:'#030303', surf:'#0a0a0a', acc:'#ffffff', cat:'memes'},
@@ -642,6 +647,8 @@ const SEASONAL_FIXED = {
     festajunina:   [[6,1],[6,30]],
     canadaday:     [[6,17],[7,8]],
     tanabata:      [[6,23],[7,14]],
+    indiaindependence: [[8,1],[8,22]],
+    mexicanindependence: [[9,2],[9,23]],
 };
 // Variable: the holiday date per year; shown from 30 days before to 30 days after, unless SEASONAL_SPAN says otherwise.
 const SEASONAL_VARIABLE = {
@@ -659,6 +666,9 @@ const SEASONAL_VARIABLE = {
     passover: {2025:[4,13],2026:[4,2],2027:[4,22],2028:[4,11],2029:[3,31],2030:[4,18]},
     eidaladha: {2025:[6,6],2026:[5,27],2027:[5,16],2028:[5,5],2029:[4,24],2030:[4,13]},
     dragonboat: {2025:[5,31],2026:[6,19],2027:[6,9],2028:[5,28],2029:[6,16],2030:[6,5]},
+    chuseok: {2025:[10,6],2026:[9,25],2027:[9,15],2028:[10,3],2029:[9,22],2030:[9,12]},
+    navratri: {2025:[9,22],2026:[10,11],2027:[9,30],2028:[9,19],2029:[10,8],2030:[9,28]},
+    loykrathong: {2025:[11,5],2026:[11,24],2027:[11,13],2028:[11,1],2029:[11,20],2030:[11,9]},
 };
 // Variable windows other than 30 days either side: [days before, days after] the date above. An 'after'
 // that names another holiday ends the day before that holiday's date in the same year: Ramadan runs from
@@ -670,6 +680,9 @@ const SEASONAL_SPAN = {
     passover: [14, 7],
     eidaladha: [14, 7],
     dragonboat: [14, 7],
+    chuseok: [14, 7],
+    navratri: [14, 10],
+    loykrathong: [14, 7],
 };
 // The set of seasonal theme keys whose window contains `now`.
 function seasonalVisibleKeys(now = new Date()) {

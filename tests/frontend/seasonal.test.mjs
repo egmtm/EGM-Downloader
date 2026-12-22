@@ -77,6 +77,11 @@ test("the short windows of 2027 open and close on their days", () => {
     festajunina: [[6, 1], [6, 30]],
     canadaday:   [[6, 17], [7, 8]],
     tanabata:    [[6, 23], [7, 14]],
+    indiaindependence:   [[8, 1], [8, 22]],
+    mexicanindependence: [[9, 2], [9, 23]],
+    chuseok:     [[9, 1], [9, 22]],
+    navratri:    [[9, 16], [10, 10]],  // from two weeks before, to cover the nine nights and Dussehra
+    loykrathong: [[10, 30], [11, 20]],
   };
   for (const [key, [[m1, d1], [m2, d2]]] of Object.entries(windows)) {
     assert.ok(!on(2027, m1, d1 - 1).includes(key) && on(2027, m1, d1).includes(key), `${key} opens ${m1}/${d1}`);
