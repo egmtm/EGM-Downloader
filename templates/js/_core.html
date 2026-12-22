@@ -21,7 +21,7 @@
 // ── State ─────────────────────────────────────────────────────────────────────
 let items       = [];
 let bulkStop    = false;
-let fetchRun    = null;    // the fetchAll that is reading links now; Stop clears it, and a fetchAll that is no longer this one ends
+const fetchRuns = new Set();   // the fetchAlls that are reading links now (Paste & Fetch starts one while another reads); Stop empties it, and a fetchAll that is no longer in it ends
 const bulkCancelledJobs = new Set();   // job IDs cancelled via Cancel All
 let seq         = 0;
 let _modalOk    = null;

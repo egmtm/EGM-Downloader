@@ -17,7 +17,7 @@ async function boot(entries = { [LIST]: list(10) }) {
   const json = (o) => ({ ok: true, json: async () => o });
   const asked = [], held = [], download = [];
   let most = 0;
-  const ctl = { holdLists: false, lists: [] };
+  const ctl = { holdLists: false, lists: [], clip: "" };
   const t = await bootPage({
     onFetch: (u, o) => {
       const body = o && o.body ? JSON.parse(o.body) : {};
@@ -27,15 +27,18 @@ async function boot(entries = { [LIST]: list(10) }) {
       }
       if (u === "/api/info") {
         asked.push(body.url);
-        return new Promise((res) => {
-          held.push({ url: body.url, answer: (o2) => res(json(o2 || { title: "T " + body.url, formats: [{ id: "f1", label: "720p", height: 720 }], audio_formats: [] })) });
+        return new Promise((res, rej) => {
+          held.push({ url: body.url, fail: () => rej(new TypeError("Failed to fetch")), answer: (o2) => res(json(o2 || { title: "T " + body.url, formats: [{ id: "f1", label: "720p", height: 720 }], audio_formats: [] })) });
           most = Math.max(most, held.length);
         });
       }
       if (u === "/api/download") { download.push(body.url); return json({ job_id: "j" + download.length }); }
       if (typeof u === "string" && u.startsWith("/api/status/")) return json({ status: "downloading", progress: 10 });
     },
-    prep(w) { w.confirm = () => true; },
+    prep(w) {
+      w.confirm = () => true;
+      Object.defineProperty(w.navigator, "clipboard", { value: { readText: async () => ctl.clip } });
+    },
   });
   const { w, d } = t;
   windows.push(w);
@@ -45,11 +48,13 @@ async function boot(entries = { [LIST]: list(10) }) {
     ...t, asked, held, download, ctl, stop,
     most: () => most,
     fetchLinks: async (text) => { d.getElementById("urls").value = text; d.getElementById("fetch-btn").click(); await settle(); },
+    pasteFetch: async (text) => { ctl.clip = text; d.getElementById("paste-fetch-btn").click(); await settle(); },
     answer: async (name, o) => {
       const i = name ? held.findIndex((h) => h.url.endsWith("/" + name)) : 0;
       assert.ok(i >= 0 && held.length, `${name || "a load"} is running`);
       held.splice(i, 1)[0].answer(o); await settle(15);
     },
+    fail: async (name) => { held.splice(held.findIndex((h) => h.url.endsWith("/" + name)), 1)[0].fail(); await settle(15); },
     answerAll: async () => { while (held.length) { held.splice(0).forEach((h) => h.answer()); await settle(15); } },
     running: () => short(held.map((h) => h.url)),
     names: () => short(JSON.parse(w.eval("JSON.stringify(items.map(i => i.url))"))),
@@ -120,6 +125,31 @@ test("Download pressed on a card whose load is already running uses that answer"
   await t.answer("v1");
   assert.deepEqual(short(t.download), ["v1"]);
   assert.equal(t.asked.filter((u) => u.endsWith("/v1")).length, 1);
+});
+
+test("a request that fails gives its place to the next one, and the press that waited for it can be tried again", async () => {
+  const t = await boot({ [LIST]: list(7) });
+  await t.fetchLinks(LIST);
+  await t.press(0);
+  await t.fail("v0"); await t.fail("v1"); await t.fail("v2");
+  assert.deepEqual(t.running(), ["v3", "v4", "v5"], "no place is lost");
+  assert.equal(t.d.getElementById("dl0").disabled, false);
+  await t.press(0);
+  await t.answer("v3");
+  assert.deepEqual(t.running(), ["v4", "v5", "v0"], "asked for again, before the waiting ones");
+  await t.answer("v0");
+  assert.deepEqual(short(t.download), ["v0"]);
+});
+
+test("a card whose Download is pressed stays first when Download all reaches it too, and is downloaded once", async () => {
+  const t = await boot();
+  await t.fetchLinks(LIST);
+  await t.press(8);
+  t.w.eval("document.getElementById('concurrency-sel').value = '10'; downloadAll('video', null, null)"); await settle();
+  await t.answer("v0");
+  assert.deepEqual(t.running(), ["v1", "v2", "v8"]);
+  await t.answer("v8");
+  assert.equal(short(t.download).filter((n) => n === "v8").length, 1);
 });
 
 test("a pressed card whose link fails becomes the error card, and nothing is downloaded", async () => {
@@ -199,6 +229,48 @@ test("Stop, then Fetch again: the stopped fetch does not come back", async () =>
   assert.equal(t.d.getElementById("fetch-btn").disabled, false);
 });
 
+test("Stop drops a single link too, waiting or loading, and the link after it is not read", async () => {
+  const t = await boot({ [LIST]: list(4) });
+  await t.fetchLinks(`${LIST}\n${SINGLE}\n${OTHER}`);   // three of the list load, the single link waits
+  t.ctl.holdLists = true;
+  t.stop.click(); await settle();
+  assert.equal(t.cards(), 0, "its placeholder goes at once");
+  await t.answerAll();
+  assert.deepEqual(short(t.asked), ["v0", "v1", "v2"], "it is not asked for after Stop");
+  assert.equal(t.ctl.lists.length, 0);
+  t.ctl.holdLists = false;
+  await t.fetchLinks(SINGLE);
+  t.stop.click(); await settle();
+  await t.answer("single");
+  assert.deepEqual([t.names(), t.cards()], [[], 0], "an answer that comes after Stop adds no card");
+});
+
+test("Paste & Fetch while another link is read: both arrive, Fetch Info waits for the last one, and Stop ends both", async () => {
+  const t = await boot({ [LIST]: list(2), [OTHER]: list(2, "o") });
+  const fetchInfo = t.d.getElementById("fetch-btn");
+  t.ctl.holdLists = true;
+  const both = async () => {
+    await t.pasteFetch(LIST);
+    t.d.getElementById("urls").value = "";
+    await t.pasteFetch(OTHER);
+    assert.equal(t.ctl.lists.length, 2);
+  };
+  await both();
+  t.ctl.lists.shift()(); await settle();
+  assert.deepEqual(t.names(), ["v0", "v1"], "the link pasted first is not dropped");
+  assert.equal(fetchInfo.disabled, true, "the second one is still read");
+  t.ctl.lists.shift()(); await settle();
+  assert.deepEqual(t.names(), ["v0", "v1", "o0", "o1"]);
+  assert.equal(fetchInfo.disabled, false);
+  t.d.getElementById("clear-btn").click(); await settle();
+  await both();
+  t.stop.click(); await settle();
+  assert.equal(fetchInfo.disabled, false);
+  t.ctl.lists.splice(0).forEach((go) => go()); await settle();
+  assert.deepEqual(t.names(), []);
+  assert.equal(t.cards(), 0, "no placeholder is left either");
+});
+
 test("Stop counts the cards of every fetch since the button appeared, not the ones from before", async () => {
   const t = await boot({ [LIST]: list(1), [OTHER]: list(3, "o"), "https://e.com/third": list(1, "t") });
   await t.fetchLinks(LIST);
@@ -209,4 +281,27 @@ test("Stop counts the cards of every fetch since the button appeared, not the on
   t.stop.click(); await settle();
   assert.deepEqual(t.names(), ["v0", "o0", "o1"]);
   assert.deepEqual(t.toasts(), [en.strings["toast.stopped_keeping_many"].replace("{0}", "2")]);
+});
+
+test("Audio and its quality, picked while a card loads, are still picked when its info arrives", async () => {
+  const t = await boot({ [LIST]: list(1) });
+  await t.fetchLinks(LIST);
+  const pick = (id, set) => { const e = t.d.getElementById(id); set(e); e.dispatchEvent(new t.w.Event("change")); };
+  pick("fa0", (e) => { e.checked = true; });
+  pick("aq0", (e) => { e.value = "flac"; });
+  await t.answerAll();
+  const shown = (id) => t.d.getElementById(id).style.display !== "none";
+  assert.deepEqual([t.d.getElementById("fa0").checked, t.d.getElementById("fv0").checked], [true, false]);
+  assert.deepEqual([shown("aqg0"), shown("vqg0"), t.d.getElementById("aq0").value], [true, false, "flac"]);
+  assert.equal(t.w.eval("items[0].selFmt + ' ' + items[0].audioQual"), "audio flac");
+});
+
+test("a card Cancel all took while it waited still reads Cancelled when its info arrives", async () => {
+  const t = await boot({ [LIST]: list(4) });
+  await t.fetchLinks(LIST);
+  t.w.eval("document.getElementById('concurrency-sel').value = '2'; downloadAll('video', null, null)"); await settle();
+  t.w.eval("cancelBulk()");
+  await t.answerAll();
+  assert.equal(t.w.eval("items.every(i => i.status === 'cancelled' && i.infoLoaded)"), true);
+  for (const id of [0, 1, 2, 3]) assert.equal(t.d.getElementById("st" + id).textContent.trim(), en.strings["card.status.cancelled"]);
 });

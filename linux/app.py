@@ -662,6 +662,7 @@ def _is_internal_host(host: str) -> bool:
             return True
         if (ip.is_private or ip.is_loopback or ip.is_link_local
                 or ip.is_reserved or ip.is_multicast or ip.is_unspecified
+                or getattr(ip, "is_site_local", False)   # fec0::/10, the old private IPv6 range: is_private leaves it out
                 or (getattr(ip, "ipv4_mapped", None) or ip) in ipaddress.ip_network("100.64.0.0/10")):   # shared range some VPNs use: neither private nor global to Python
             return True
     return False

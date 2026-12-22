@@ -51,13 +51,13 @@ function pumpInfoLoads() {
 
 // Stop shows while links are read and until the last card of a playlist has its info
 function syncStopBtn() {
-  const on = fetchRun || infoLoads.some(l => l.rank === INFO_BACKGROUND && items.includes(l.item));
+  const on = fetchRuns.size || infoLoads.some(l => l.rank === INFO_BACKGROUND && items.includes(l.item));
   document.getElementById('cancel-fetch-btn').style.display = on ? '' : 'none';
 }
 
 let stopFrom = 0;   // the cards Stop counts as kept have an id from here on: those added since the Stop button appeared
 function stopFetch() {
-  fetchRun = null;
+  fetchRuns.clear();
   document.getElementById('fetch-btn').disabled = false;
   // Cards still without their info go. One that Download all has queued stays, and loads for that download;
   // one whose own Download was pressed is not a background load any more.
@@ -66,6 +66,11 @@ function stopFetch() {
     if (queued.includes(l.item) || isActiveItem(l.item)) { l.rank = INFO_RUN; continue; }
     document.getElementById('st' + l.item.id)?.closest('.vcard')?.remove();
     items = items.filter(i => i !== l.item);
+  }
+  // A link that waits for its turn is not asked for any more; fetchSingle takes its placeholder away
+  for (const l of infoLoads.filter(l => !l.item && !l.running)) {
+    infoLoads = infoLoads.filter(x => x !== l);
+    l.resolve(null);
   }
   pumpInfoLoads();
   updateQueueArrows();
@@ -79,7 +84,7 @@ function stopFetch() {
 // Fetch info for a single non-playlist URL and render its card
 async function fetchSingle(url, ph, run) {
   const info = await loadInfo(url, null, INFO_PRESSED);
-  if (fetchRun !== run) { ph.remove(); return; }
+  if (!fetchRuns.has(run)) { ph.remove(); return; }
   if (info.error) { const er = new Error(info.error); er.i18nKey = info.error_key; throw er; }
   const item = addItem(url, info);
   item.infoLoaded = true;   // the backend's full answer, even when it has no quality lists
@@ -113,6 +118,7 @@ function fetchPlaylistEntries(entries) {
           // Ready and a Download button again, and the card would leave in the middle of that download.
           if (pItem.status !== 'done') {
             renderCard(el, pItem);
+            if (pItem.status === 'cancelled') setBadge(document.getElementById(`st${pItem.id}`), 'cancel', i18nGet('card.status.cancelled') || 'Cancelled');   // by Cancel all, while it waited
             updateQueueArrows();   // renderCard rebuilds the card — visibility resets
           }
         } else {
@@ -146,18 +152,19 @@ async function fetchAll() {
   const urls = typed.filter(u => !have.has(u));
   if (!urls.length) { toast(i18nGet('toast.already_in_list') || 'Already in the list'); return; }
   if (document.getElementById('cancel-fetch-btn').style.display === 'none') stopFrom = seq;
-  const run = fetchRun = {};
+  const run = {};
+  fetchRuns.add(run);
   // A link that failed last time is tried again below (or was deleted from the box): drop its old error card.
   document.querySelectorAll('#results .vcard.fetch-err').forEach(c => c.remove());
   document.getElementById('fetch-btn').disabled = true;
   syncStopBtn();
 
   for (const url of urls) {
-    if (fetchRun !== run) return;   // stopped (stopFetch has tidied up)
+    if (!fetchRuns.has(run)) return;   // stopped (stopFetch has tidied up)
     const ph = makePh(url);
     try {
       const pl = await post('/api/playlist', { url });
-      if (fetchRun !== run) { ph.remove(); return; }
+      if (!fetchRuns.has(run)) { ph.remove(); return; }
       if (pl.error) throw new Error(pl.error);
       if (pl.is_playlist && pl.entries?.length) {
         ph.remove();
@@ -168,9 +175,8 @@ async function fetchAll() {
     } catch (e) { renderErr(ph, url, e.message, e.i18nKey); }
   }
 
-  if (fetchRun !== run) return;
-  fetchRun = null;
-  document.getElementById('fetch-btn').disabled = false;
+  if (!fetchRuns.delete(run)) return;
+  document.getElementById('fetch-btn').disabled = fetchRuns.size > 0;   // another one may still be reading
   syncStopBtn();
   if (items.length > 1) setDlAllVisible(true);
 }
@@ -273,6 +279,7 @@ function renderCard(el, item) {
   }).join('');
   const aOpts = (info.audio_formats||[]).map(f => `<option value="${esc(f.id)}">${esc(f.label)}</option>`).join('');
   const hasQ  = (info.formats||[]).length > 0 || (info.audio_formats||[]).length > 0;
+  const isAudio = item.selFmt === 'audio';   // picked while the card was still loading: this draws it again
 
   el.innerHTML = `
     <button class="vcard-remove" title="${i18nAttr('tooltip.card.remove', 'Remove')}" data-id="${n}">✕</button>
@@ -287,19 +294,19 @@ function renderCard(el, item) {
         <div class="qual-group">
           <span class="qual-label">${i18nAttr('card.label.format', 'Format')}</span>
           <div class="pills">
-            <input type="radio" name="fmt${n}" id="fv${n}" value="video" checked>
+            <input type="radio" name="fmt${n}" id="fv${n}" value="video"${isAudio ? '' : ' checked'}>
             <label for="fv${n}">🎬 ${i18nAttr('card.format.video', 'Video')}</label>
-            <input type="radio" name="fmt${n}" id="fa${n}" value="audio">
+            <input type="radio" name="fmt${n}" id="fa${n}" value="audio"${isAudio ? ' checked' : ''}>
             <label for="fa${n}">🎵 ${i18nAttr('card.format.audio', 'Audio')}</label>
           </div>
         </div>
-        <div class="qual-group" id="vqg${n}" ${!hasQ?'style="display:none"':''}>
+        <div class="qual-group" id="vqg${n}" ${!hasQ || isAudio?'style="display:none"':''}>
           <span class="qual-label">${i18nAttr('card.label.video_quality', 'Video quality')}</span>
           <select class="qsel" id="vq${n}">
             <option value="">${i18nAttr('card.quality.best', 'Best available')}</option>${vOpts}
           </select>
         </div>
-        <div class="qual-group" id="aqg${n}" style="display:none">
+        <div class="qual-group" id="aqg${n}" ${isAudio?'':'style="display:none"'}>
           <span class="qual-label">${i18nAttr('card.label.audio_quality', 'Audio quality')}</span>
           <select class="qsel" id="aq${n}">
             <option value="320" selected>MP3 320 kbps</option>
@@ -348,7 +355,7 @@ function renderCard(el, item) {
   if (vq) vq.addEventListener('change', () => { item.selFmtId = vq.value; });
   const aq = document.getElementById(`aq${n}`);
   if (aq) {
-    const savedAudioFmt = document.getElementById('default-audio-fmt-sel')?.value || '320';
+    const savedAudioFmt = (isAudio && item.audioQual) || document.getElementById('default-audio-fmt-sel')?.value || '320';
     aq.value = savedAudioFmt;
     item.audioQual = savedAudioFmt;
     aq.addEventListener('change', () => { item.audioQual = aq.value; });
