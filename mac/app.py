@@ -4012,7 +4012,7 @@ def subscriptions_page(): return render_template("subscriptions.html", egm_token
 
 # ── Subscriptions API ─────────────────────────────────────────────────────────
 
-_YOUTUBE_HOST_RE = _re.compile(r"(?:[a-z0-9-]+\.)*youtube\.com|youtu\.be")
+_YOUTUBE_HOST_RE = _re.compile(r"(?:[a-z0-9-]+\.)*youtube(?:kids)?\.com|youtu\.be")   # YouTube Kids has the same channels and video ids
 
 def _is_youtube_url(url):
     """The host itself, never a part of the text: youtube.com.example.com and example.com/youtube.com are

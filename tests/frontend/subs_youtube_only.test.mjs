@@ -66,7 +66,7 @@ test("Download on a saved channel of another site says why, starts nothing and l
   assert.equal(t.calls.fetch.includes("/api/subscriptions/remove"), false);
 });
 
-for (const url of ["https://www.youtube.com/@chan", "https://m.youtube.com/@chan", "https://youtu.be/abc?list=PL1"]) {
+for (const url of ["https://www.youtube.com/@chan", "https://m.youtube.com/@chan", "https://youtu.be/abc?list=PL1", "https://www.youtubekids.com/channel/UC123"]) {
   test(`Download works for ${url}`, async () => {
     const t = await boot({ url });
     await t.download();
@@ -77,7 +77,7 @@ for (const url of ["https://www.youtube.com/@chan", "https://m.youtube.com/@chan
 
 test("a look alike address is another site", async () => {
   const t = await boot();
-  for (const url of ["https://youtube.com.example.com/@c", "https://notyoutube.com/@c", "https://example.com/youtube.com", "https://www.youtube.com@example.com/", "https://example.com\\.youtube.com/", "", "x"]) {
+  for (const url of ["https://youtube.com.example.com/@c", "https://notyoutube.com/@c", "https://notyoutubekids.com/@c", "https://example.com/youtube.com", "https://www.youtube.com@example.com/", "https://example.com\\.youtube.com/", "", "x"]) {
     assert.equal(t.w.eval(`isYouTubeUrl(${JSON.stringify(url)})`), false, url);
   }
 });
