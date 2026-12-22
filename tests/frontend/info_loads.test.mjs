@@ -282,3 +282,16 @@ test("Stop counts the cards of every fetch since the button appeared, not the on
   assert.deepEqual(t.names(), ["v0", "o0", "o1"]);
   assert.deepEqual(t.toasts(), [en.strings["toast.stopped_keeping_many"].replace("{0}", "2")]);
 });
+
+test("Audio and its quality, picked while a card loads, are still picked when its info arrives", async () => {
+  const t = await boot({ [LIST]: list(1) });
+  await t.fetchLinks(LIST);
+  const pick = (id, set) => { const e = t.d.getElementById(id); set(e); e.dispatchEvent(new t.w.Event("change")); };
+  pick("fa0", (e) => { e.checked = true; });
+  pick("aq0", (e) => { e.value = "flac"; });
+  await t.answerAll();
+  const shown = (id) => t.d.getElementById(id).style.display !== "none";
+  assert.deepEqual([t.d.getElementById("fa0").checked, t.d.getElementById("fv0").checked], [true, false]);
+  assert.deepEqual([shown("aqg0"), shown("vqg0"), t.d.getElementById("aq0").value], [true, false, "flac"]);
+  assert.equal(t.w.eval("items[0].selFmt + ' ' + items[0].audioQual"), "audio flac");
+});

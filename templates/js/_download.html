@@ -278,6 +278,7 @@ function renderCard(el, item) {
   }).join('');
   const aOpts = (info.audio_formats||[]).map(f => `<option value="${esc(f.id)}">${esc(f.label)}</option>`).join('');
   const hasQ  = (info.formats||[]).length > 0 || (info.audio_formats||[]).length > 0;
+  const isAudio = item.selFmt === 'audio';   // picked while the card was still loading: this draws it again
 
   el.innerHTML = `
     <button class="vcard-remove" title="${i18nAttr('tooltip.card.remove', 'Remove')}" data-id="${n}">✕</button>
@@ -292,19 +293,19 @@ function renderCard(el, item) {
         <div class="qual-group">
           <span class="qual-label">${i18nAttr('card.label.format', 'Format')}</span>
           <div class="pills">
-            <input type="radio" name="fmt${n}" id="fv${n}" value="video" checked>
+            <input type="radio" name="fmt${n}" id="fv${n}" value="video"${isAudio ? '' : ' checked'}>
             <label for="fv${n}">🎬 ${i18nAttr('card.format.video', 'Video')}</label>
-            <input type="radio" name="fmt${n}" id="fa${n}" value="audio">
+            <input type="radio" name="fmt${n}" id="fa${n}" value="audio"${isAudio ? ' checked' : ''}>
             <label for="fa${n}">🎵 ${i18nAttr('card.format.audio', 'Audio')}</label>
           </div>
         </div>
-        <div class="qual-group" id="vqg${n}" ${!hasQ?'style="display:none"':''}>
+        <div class="qual-group" id="vqg${n}" ${!hasQ || isAudio?'style="display:none"':''}>
           <span class="qual-label">${i18nAttr('card.label.video_quality', 'Video quality')}</span>
           <select class="qsel" id="vq${n}">
             <option value="">${i18nAttr('card.quality.best', 'Best available')}</option>${vOpts}
           </select>
         </div>
-        <div class="qual-group" id="aqg${n}" style="display:none">
+        <div class="qual-group" id="aqg${n}" ${isAudio?'':'style="display:none"'}>
           <span class="qual-label">${i18nAttr('card.label.audio_quality', 'Audio quality')}</span>
           <select class="qsel" id="aq${n}">
             <option value="320" selected>MP3 320 kbps</option>
@@ -353,7 +354,7 @@ function renderCard(el, item) {
   if (vq) vq.addEventListener('change', () => { item.selFmtId = vq.value; });
   const aq = document.getElementById(`aq${n}`);
   if (aq) {
-    const savedAudioFmt = document.getElementById('default-audio-fmt-sel')?.value || '320';
+    const savedAudioFmt = (isAudio && item.audioQual) || document.getElementById('default-audio-fmt-sel')?.value || '320';
     aq.value = savedAudioFmt;
     item.audioQual = savedAudioFmt;
     aq.addEventListener('change', () => { item.audioQual = aq.value; });
