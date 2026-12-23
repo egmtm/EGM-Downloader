@@ -297,7 +297,7 @@ def test_every_themes_category_is_named_by_the_language_file():
     labels = re.search(r"const CAT_LABELS = \{(.*?)\n\};", page, re.S).group(1)
     ids = set(re.findall(r"\b(\w+):\s*'", labels)) - {"seasonal", "custom"}
     sections = re.findall(r"key: '([^']+)'", re.search(r"const SECTIONS = \[(.*?)\n\];", page, re.S).group(1))
-    assert len(ids) == 32 and len(sections) == 5, f"expected 32 categories and 5 sections, found {len(ids)} and {len(sections)}"
+    assert len(ids) == 33 and len(sections) == 6, f"expected 33 categories and 6 sections, found {len(ids)} and {len(sections)}"
     missing = sorted({f"themes.cat.{i}" for i in ids} - set(EN)) + sorted(set(sections) - set(EN))
     assert not missing, f"the Themes sidebar names these in a language file, but en.json lacks them: {missing}"
     assert "'themes.cat.' + id" in page, "the sidebar no longer reads themes.cat.<id>, so the 32 translations never show"
