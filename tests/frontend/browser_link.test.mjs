@@ -730,6 +730,73 @@ test("the loose shapes the v=2 parser takes are pinned, each with a valid signat
     "https://example.com/c", "https://example.com/d", "https://example.com/e"]);
 });
 
+// ── What the signature does not excuse ──
+
+test("a link of another shape is refused although it is signed with the right code", () => {
+  const s = load();
+  s.ready();
+  const t = nowS(s), good = "https://example.com/a";
+  // address: what the signature covers. The link is refused for its shape alone.
+  const make = ({ action = "send", address = good, enc = extEnc(address), at = action, query }) =>
+    `egmdownloader://${at}?` + (query || "v=2&t=T&url=U&sig=S").replace("T", t).replace("U", () => enc).replace("S", sign(C1, action, t, address));
+  const shapes = {
+    "another action": make({ action: "download" }),
+    "a path after the action": make({ at: "send/x" }),
+    "a user name": make({ at: "user@send" }),
+    "a password": make({ at: ":secret@send" }),
+    "a port": make({ at: "send:8899" }),
+    "a fragment": make({}) + "#x",
+    "no version": make({ query: "t=T&url=U&sig=S" }),
+    "the address twice, the first one signed": make({ query: "v=2&t=T&url=U&url=" + extEnc("https://example.com/b") + "&sig=S" }),
+    "the address twice, the last one signed": make({ query: "v=2&t=T&url=" + extEnc("https://example.com/b") + "&url=U&sig=S" }),
+    "a broken percent sequence": make({ address: "https://example.com/%zz", enc: "https%3A%2F%2Fexample.com%2F%zz" }),
+    "DEL in the address": make({ address: "https://example.com/\x7f" }),
+    "a password alone in the address": make({ address: "https://:secret@example.com/" }),
+    "another link type": make({}).replace("egmdownloader:", "https:"),
+  };
+  for (const c of ["'", '"', "<", ">", "\\", "`"]) {
+    shapes["a raw " + c] = make({ address: good + c + "b", enc: extEnc(good) + c + "b" });
+    if (c !== "\\") assert.ok(s.ctx.parseLink(make({ address: good + c + "b" })), "encoded, " + c + " is fine");
+  }
+  assert.ok(s.ctx.parseLink(make({})), "the plain shape is taken");
+  for (const [what, l] of Object.entries(shapes)) {
+    assert.equal(s.ctx.parseLink(l), null, what);
+    assert.equal(s.ctx.takeLink(l), false, what);
+  }
+  assert.deepEqual(arrived(s.main), []);
+});
+
+test("a code file that holds anything but a code counts as no code: its text signs nothing", async () => {
+  for (const text of ["", "\n", "A", C1.slice(1), C1 + "A", C1.toLowerCase(), C1.slice(1) + "1", "{}"]) {
+    const s = load({ code: text });
+    s.ready();
+    if (text.trim()) assert.equal(s.ctx.takeLink(link(s, "send", "https://example.com/", text.trim())), false, JSON.stringify(text));
+    assert.deepEqual({ ...await s.handlers["link-code-get"]({ trusted: true }) }, { supported: true, code: null }, JSON.stringify(text));
+    assert.deepEqual(arrived(s.main), []);
+  }
+});
+
+test("a new code comes from the system's random source, 16 bytes each time", async () => {
+  const s = load({ code: null });
+  const asked = [];
+  s.ctx.crypto = { ...crypto, randomBytes: (n) => { asked.push(n); return Buffer.alloc(n, asked.length); } };
+  for (const nth of [1, 2]) {
+    assert.equal((await s.handlers["link-code-new"]({ trusted: true })).code, s.ctx.makeLinkCode(Buffer.alloc(16, nth)));
+  }
+  assert.deepEqual(asked, [16, 16]);
+});
+
+test("never logged either: a code when it is made or renewed, and any part of a link that is not one", async () => {
+  const s = load({ code: null });
+  s.ready();
+  const codes = [];
+  for (let i = 0; i < 2; i++) codes.push((await s.handlers["link-code-new"]({ trusted: true })).code);
+  s.ctx.takeLink(`egmdownloader://send?v=1&url=${extEnc("https://secret.example/private")}&code=${codes[1]}`);
+  s.ctx.takeLink("egmdownloader://secret.example/private");
+  assert.equal(ignoredLines(s.logs).length, 2);
+  for (const l of s.logs) assert.ok(!codes.some((c) => l.includes(c)) && !/secret|private|v=1/.test(l), l);
+});
+
 // ── The quit at a cold start, never from a running app, never on the Mac ──
 
 test("a cold start by a link that is not taken quits: lock released first, then quit, then exit", () => {
