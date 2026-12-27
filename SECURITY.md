@@ -147,6 +147,8 @@ EGM Downloader makes network requests to:
 
 Nothing else reaches out. The window downloads no spellcheck dictionary and makes no early DNS lookups of links on screen, and the app ignores your own yt-dlp configuration and your pip settings, so neither can add a proxy or change what is sent. The app's window follows your system's proxy settings. On Windows, with automatic proxy detection turned on, that includes looking up a computer named "wpad" on your local network.
 
+**Known issue (up to v1.5.8.2):** when the window shows a preview, the site that serves the picture can leave a cookie in it. The window then sends that cookie back to the same site with later previews, also after *Clear History* and a restart, so that site could tell it is the same app again. Pictures for your download history and the cookies you add under *Site Cookies* are not affected. Fixed in the next version, which also removes any cookie that was kept.
+
 All network activity is related to core functionality. We do not send telemetry or analytics.
 
 #### Thumbnail Fetching — Design Decision
