@@ -7,6 +7,12 @@ const http = require('http');
 const os   = require('os');
 const crypto = require('crypto');
 
+// A start by the browser extension has the link, and in it the page's whole address, on its command
+// line. The system log keeps a process's command line next to every line it prints, where Clear
+// History can't reach it. So such a start gives itself a plain one before it prints anything
+// (process.argv is a copy and keeps the link for the check below).
+if (process.argv.some((a) => /^egmdownloader:/i.test(a))) process.title = 'egm-downloader';
+
 // ── Sandbox: AppImages cannot set SUID on chrome-sandbox — off inside one ─────
 // Safe here because we only load a local Flask server (127.0.0.1), never
 // arbitrary web content. No remote code execution risk.

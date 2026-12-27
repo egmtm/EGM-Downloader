@@ -6,6 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, mkdtempSync, statSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -795,6 +796,24 @@ test("never logged either: a code when it is made or renewed, and any part of a 
   s.ctx.takeLink("egmdownloader://secret.example/private");
   assert.equal(ignoredLines(s.logs).length, 2);
   for (const l of s.logs) assert.ok(!codes.some((c) => l.includes(c)) && !/secret|private|v=1/.test(l), l);
+});
+
+// ── Linux: the system log keeps the command line of whatever prints ──
+
+test("Linux: a start by a link takes it off the command line before anything can print", { skip: process.platform !== "linux" && "needs /proc" }, () => {
+  const src = srcOf("linux");
+  const at = src.search(/^if \(process\.argv\.some\(.*process\.title = /m);
+  assert.ok(at > 0, "the line is there");
+  const line = src.slice(at, src.indexOf("\n", at));
+  assert.doesNotMatch(src.slice(0, at).replace(/^\s*\/\/.*$/gm, ""), /console\.|app\.|spawn\(|process\.std/, "nothing before it prints");
+  const run = (arg) => JSON.parse(execFileSync(process.execPath, ["-e", line +
+    "\nprocess.stdout.write(JSON.stringify([require('fs').readFileSync('/proc/self/cmdline', 'latin1'), process.argv]));", "--", arg], { encoding: "utf8" }));
+  for (const l of [KNOWN_LINKS[0], KNOWN_LINKS[0].replace("egmdownloader:", "EGMDOWNLOADER:")]) {
+    const [cmdline, argv] = run(l);
+    assert.equal(cmdline.replace(/\0+$/, ""), "egm-downloader");
+    assert.ok(argv.includes(l), "the check still gets the link");
+  }
+  assert.ok(run("--some-switch")[0].includes("--some-switch"), "any other start is left alone");
 });
 
 // ── The quit at a cold start, never from a running app, never on the Mac ──
