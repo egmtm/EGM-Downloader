@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Send to EGM Downloader",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Sends the address of the page you are on to the EGM Downloader app, in place of copy and paste.",
   "icons": {
     "16": "icons/icon-16.png",

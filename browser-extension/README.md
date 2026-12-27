@@ -12,7 +12,7 @@ actions, and only to the app on your computer. It makes no network request of an
 browser's own storage for this extension and is not synced. The extension never sends it anywhere
 and never puts it in a link: it uses the code only to sign the link it opens for the app.
 
-Status: version 0.1.0, for testing. It is not in any store.
+Status: version 1.0.0. It is not in any store yet.
 
 ## Where it works, and where it does not
 
