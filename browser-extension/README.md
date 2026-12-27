@@ -74,7 +74,8 @@ Allow it. Both browsers offer to remember that answer. The popup stays open and 
 is on its way, a line that fades after a few seconds; click anywhere else to close it.
 
 Each link is signed with the pairing code. The code itself is not in the link. A link is good for
-five minutes, and the app takes it once: the same link does nothing a second time.
+five minutes, and the app takes it once: while the app stays open, the same link does nothing a
+second time.
 
 ## What it asks the browser for
 
