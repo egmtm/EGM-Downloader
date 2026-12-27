@@ -504,19 +504,21 @@ test("portable and AppImage: any link, malformed included, gets the edition noti
   }
 });
 
-test("never logged: the code, the signature, the time, or the address beyond its host", () => {
+test("never logged: the code, the signature, the time, or any part of the address", () => {
   const s = load();
   s.ready();
   const t = nowS(s);
   const good = link(s, "send", "https://secret.example/path/token?q=private", C1, t);
   s.ctx.takeLink(good);
+  s.ctx.takeLink(link(s, "fetch", "https://secret.example/2", C1, t));
   s.ctx.takeLink(link(s, "send", "https://secret.example/", C2, t));
   const all = s.logs.join("\n");
   assert.ok(!all.includes(C1) && !all.includes(C2));
   assert.ok(!all.includes(good.match(/sig=(\w+)/)[1]));
   assert.ok(!all.includes(String(t)));
-  assert.ok(!/path\/token|private/.test(all));
-  assert.match(all, /send, host secret\.example/);
+  assert.ok(!/secret|path\/token|private/.test(all));
+  assert.match(all, /Browser extension: send$/m);
+  assert.match(all, /Browser extension: fetch$/m);
 });
 
 // ── Delivery, carried over ──

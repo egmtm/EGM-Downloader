@@ -1092,8 +1092,8 @@ function linkShowMain() {
 // code itself never travels. Any website can open the same kind of link, so every link is treated
 // as coming from a stranger: a valid signature, a time within the last 5 minutes, never seen
 // before, or nothing happens. A link never downloads: the most it does is put the address in the
-// box and, for fetch, press Fetch Info. Never logged: the code, the signature, the time, and the
-// address beyond its host. The installer and the deb and rpm register the link type; the portable
+// box and, for fetch, press Fetch Info. Never logged: the code, the signature, the time, or any
+// part of the address. The installer and the deb and rpm register the link type; the portable
 // and the AppImage do not, and ignore a link that reaches them anyway.
 const LINK_SCHEME       = 'egmdownloader:';
 const LINK_MAX          = 4096;
@@ -1312,7 +1312,7 @@ function takeLink(raw) {
   if (_linkSeen.has(link.sig)) { linkRefuse(now, 'repeat'); return false; }
   if (!linkAllowed('valid', now)) { linkNotice('too_many'); return false; }   // not remembered: it can be sent again
   linkRemember(link.sig);
-  console.log('[EGM] Browser extension: ' + link.action + ', host ' + new URL(link.url).hostname);
+  console.log('[EGM] Browser extension: ' + link.action);   // never the site: a system log could keep it
   if (linkPageReady()) linkDeliver(link, link.action === 'fetch');
   else {
     if (_linkQueue.length >= LINK_PER_MINUTE) _linkQueue.shift();
