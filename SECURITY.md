@@ -180,6 +180,21 @@ From v1.5.7.0, on Windows, macOS and Linux, the update link only opens pages on 
 
 This covers the update check. The downloads themselves keep their platform signatures (Windows code signing, Apple notarization) and their SHA256 in the README. If an update fails to verify, do not work around it: download the app again from https://egerena.com and report it as described above.
 
+### Links from the Browser Extension
+
+The installed app on Windows, macOS and Linux (`.deb` and `.rpm`) opens links that start with `egmdownloader://`. The browser extension *Send to EGM Downloader* makes them. The Windows portable and the AppImage take no links.
+
+Any website can open a link of this type, so the app treats each one as a stranger's until it has checked it:
+
+- **Signed with your pairing code.** The app makes the code, 128 random bits, when you ask for it, and you paste it into the extension once. Each link carries an HMAC-SHA256 signature over the action, the time and the address. The code itself is never in a link
+- **Good for five minutes, and taken once** while the app stays open
+- **At most 20 a minute** are taken
+- **Nothing more than this:** a link puts an address in the links box and, if you chose *Send and Fetch Info*, presses *Fetch Info*. It cannot start a download, change a setting, choose a folder or name a file
+
+A link that fails the check puts nothing in the app. What any website can still cause, once you allow your browser's question, is that the app starts if it was closed (on Windows and Linux it closes again by itself), and that a short notice shows, at most once a minute, if you have made a code. A website may also be able to tell that this link type is registered on your computer.
+
+The app keeps the code in a small file of its own, `browser-link-code`, in its profile folder, readable only by your user on macOS and Linux. It is not in the settings and not in an export. *New code* replaces it, and links signed with the old one stop working at once. The extension keeps the code in its own storage in that browser, and it is not synced. Other programs that run as you can read both, as they can read your other files.
+
 ### Cookies
 
 Cookies you add under *Site Cookies* are saved as `cookies.txt` in the app's data folder, in plain text like any cookies.txt:
