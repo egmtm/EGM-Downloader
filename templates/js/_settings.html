@@ -1,4 +1,13 @@
 // ── Init ──────────────────────────────────────────────────────────────────────
+// A link that starts the app comes in as soon as the page has loaded, which can be before the function
+// below has the settings and can place it. So the page listens from the start, and what comes early
+// waits here.
+const _earlyFromBrowser = [];
+let _fromBrowser = (...call) => { _earlyFromBrowser.push(call); };
+if (window.electronAPI && typeof window.electronAPI.onLinkArrived === 'function') {
+  try { window.electronAPI.onLinkArrived((link) => _fromBrowser('link', link)); } catch {}
+  try { window.electronAPI.onLinkNotice((kind) => _fromBrowser('notice', kind)); } catch {}
+}
 (async () => {
   try {
     const s = await fetch('/api/settings').then(r => r.json());
@@ -185,15 +194,12 @@ const LINK_NOTICES = {
   edition_portable: ['toast.link.edition_portable', 'Links from the browser work in the installed app, not in the portable version.'],
   edition_appimage: ['toast.link.edition_appimage', 'Links from the browser work in the installed app, not in the AppImage.'],
 };
-if (window.electronAPI && typeof window.electronAPI.onLinkArrived === 'function') {
-  try { window.electronAPI.onLinkArrived(_takeExtensionLink); } catch {}
-  try {
-    window.electronAPI.onLinkNotice((kind) => {
-      const n = LINK_NOTICES[kind];
-      if (n) toast(i18nGet(n[0]) || n[1], 'err');
-    });
-  } catch {}
-}
+_fromBrowser = (what, value) => {
+  if (what === 'link') { _takeExtensionLink(value); return; }
+  const n = LINK_NOTICES[value];
+  if (n) toast(i18nGet(n[0]) || n[1], 'err');
+};
+_earlyFromBrowser.splice(0).forEach((call) => _fromBrowser(...call));
 })();
 
 // ── Advanced > Browser extension: the pairing code (made, shown and renewed in the shell) ──

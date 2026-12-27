@@ -4,7 +4,7 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { bootPage, bootSubsPage, en } from "./harness.mjs";
+import { bootPage, bootSubsPage, en, CURRENT_APP_VERSION } from "./harness.mjs";
 
 const S = en.strings;
 const settle = (ms = 40) => new Promise((r) => setTimeout(r, ms));
@@ -56,6 +56,43 @@ test("send: the address goes into the box, after what is there, and a repeat is 
   assert.equal(t.box(), "https://e.com/a\nhttps://e.com/it's");
   await settle();
   assert.deepEqual(t.ctl.infoCalls, [], "send never fetches");
+});
+
+test("a link or a notice that comes before the settings have been read waits for them", async () => {
+  // The shell hands a link over when the page has loaded, whether or not /api/settings has answered.
+  const waiting = [], infoCalls = [];
+  let arrived, notice;
+  const t = await bootPage({
+    onFetch: (u, o) => {
+      if (u === "/api/settings") return new Promise((r) => waiting.push(r));
+      if (u === "/api/info" || u === "/api/playlist") { infoCalls.push(JSON.parse(o.body).url); return new Promise(() => {}); }
+    },
+    prep(w) {
+      w.focus = () => {};
+      w.electronAPI = {
+        platform: "win", onReceiveUrl() {}, onThemeChanged() {},
+        onLinkArrived: (cb) => { arrived = cb; }, onLinkNotice: (cb) => { notice = cb; },
+        linkCodeGet: async () => ({ supported: true, code: null }), linkCodeNew: async () => ({ error: "unused" }),
+      };
+    },
+  });
+  windows.push(t.w);
+  const box = () => t.d.getElementById("urls").value;
+  assert.ok(waiting.length > 0, "the settings have not been answered yet");
+  assert.equal(typeof arrived, "function", "the page listens for a link already");
+  assert.equal(typeof notice, "function", "and for a notice");
+  arrived({ url: "https://e.com/first", fetch: false });
+  arrived({ url: "https://e.com/second", fetch: true });
+  notice("too_late");
+  assert.equal(box(), "", "nothing is placed before the settings are known");
+  assert.deepEqual(infoCalls, []);
+  waiting.splice(0).forEach((r) => r({ ok: true, json: async () => ({ language: "en", last_seen_version: CURRENT_APP_VERSION }) }));
+  await settle(120);
+  assert.equal(box(), "https://e.com/first\nhttps://e.com/second", "both are placed, in their order");
+  assert.ok(infoCalls.length > 0, "Fetch Info was pressed");
+  assert.deepEqual([...t.d.querySelectorAll("#toasts .toast")].map((x) => x.textContent), [S["toast.link.too_late"]], "the notice shows, and each is taken once");
+  arrived({ url: "https://e.com/third", fetch: false });
+  assert.ok(box().endsWith("https://e.com/third"), "a later link goes in at once");
 });
 
 test("fetch: the address goes in and Fetch Info is pressed; while a fetch runs it is only added", async () => {
