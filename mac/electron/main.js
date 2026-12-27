@@ -1083,6 +1083,12 @@ app.whenReady().then(async () => {
   });
   // A finished download's picture (see History thumbnails above): the page's /api/status answers name it.
   session.defaultSession.webRequest.onCompleted(noticeThumbnail);
+  // Clear History also empties the window's cache: it keeps the addresses of the preview pictures and
+  // the list of downloads as the page last read it, on disk until the next start. This call also
+  // forgets which hosts the window has connected to (clearCache does not).
+  session.defaultSession.webRequest.onResponseStarted({ urls: [APP_URL + '/api/history/clear'] }, (details) => {
+    if (details.statusCode === 200) session.defaultSession.clearData({ dataTypes: ['cache'] }).catch(() => {});
+  });
   // Content-Security-Policy: applied to all responses from Flask
   // 'unsafe-inline' for scripts/styles required because templates use inline JS/CSS.
   // External scripts, frames, objects, plugins, non-self connections all blocked.
