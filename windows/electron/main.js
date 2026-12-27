@@ -725,6 +725,8 @@ async function createWindow() {
     // after an app update. Without this, stale index.html may persist across
     // upgrades. Cheap on every launch (templates re-fetch from local Flask).
     try { await mainWindow.webContents.session.clearCache(); } catch {}
+    // Cookies an earlier version kept from the preview pictures' hosts.
+    try { await mainWindow.webContents.session.clearStorageData({ storages: ['cookies'] }); } catch {}
     mainWindow.loadURL(APP_URL);
     hardenWindow(mainWindow);
   } catch (e) {
@@ -1449,10 +1451,14 @@ app.whenReady().then(async () => {
   // Content-Security-Policy: applied to all responses from Flask
   // 'unsafe-inline' for scripts/styles required because templates use inline JS/CSS.
   // External scripts, frames, objects, plugins, non-self connections all blocked.
+  // No answer leaves a cookie. The app uses none, and one kept from a preview picture's host would go
+  // back to it with every later preview, also after a restart.
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+    const headers = { ...details.responseHeaders };
+    for (const name of Object.keys(headers)) if (name.toLowerCase() === 'set-cookie') delete headers[name];
     callback({
       responseHeaders: {
-        ...details.responseHeaders,
+        ...headers,
         'Content-Security-Policy': [
           "default-src 'self'; " +
           "script-src 'self' 'unsafe-inline'; " +
