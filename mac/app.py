@@ -347,6 +347,13 @@ def _no_dns_prefetch(response):
     response.headers["X-DNS-Prefetch-Control"] = "off"
     return response
 
+@app.after_request
+def _no_framing(response):
+    """No other page, on the web or on this computer, can show the app inside a frame of its own. The
+    app's windows open each page on its own, never in a frame. Said on every response."""
+    response.headers["X-Frame-Options"] = "DENY"
+    return response
+
 # ── Platform detection (Mac build — arm64 primary, x86_64 fallback) ───────────
 IS_ARM = _platform.machine().lower() in ("arm64", "aarch64")
 
@@ -711,7 +718,7 @@ class _ThumbRedirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         host = urllib.parse.urlparse(newurl).hostname or ""
         if not newurl.startswith("https://") or _is_internal_host(host):
-            _sec_event(f"Thumbnail redirect rejected (not HTTPS or internal host): {host!r}")
+            _sec_event("Thumbnail redirect rejected (not HTTPS or internal host)")
             raise urllib.error.HTTPError(newurl, code, "redirect refused", headers, fp)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -738,7 +745,7 @@ def _fetch_thumbnail(url: str, user_agent: str) -> bytes:
     # SSRF guard: never let a thumbnail URL point the backend at an internal host.
     _thumb_host = urllib.parse.urlparse(url).hostname or ""
     if _is_internal_host(_thumb_host):
-        _sec_event(f"Thumbnail URL rejected (internal/unresolvable host): {_thumb_host!r}")
+        _sec_event("Thumbnail URL rejected (internal/unresolvable host)")
         return b""
     CAP = _THUMB_CAP
     try:
@@ -748,7 +755,7 @@ def _fetch_thumbnail(url: str, user_agent: str) -> bytes:
         # 302 to an internal address (mirrors _safe_urlopen's redirect guard).
         final_host = urllib.parse.urlparse(req.url).hostname or ""
         if _is_internal_host(final_host):
-            _sec_event(f"Thumbnail redirect rejected (internal host): {final_host!r}")
+            _sec_event("Thumbnail redirect rejected (internal host)")
             req.close()
             return b""
         # Reject non-image responses before reading the body

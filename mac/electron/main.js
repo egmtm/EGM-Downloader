@@ -575,6 +575,8 @@ async function createWindow() {
     await waitForFlask();
     splashProgress(85, 6);   // backend answers
     try { await mainWindow.webContents.session.clearCache(); } catch {}
+    // Cookies an earlier version kept from the preview pictures' hosts.
+    try { await mainWindow.webContents.session.clearStorageData({ storages: ['cookies'] }); } catch {}
     mainWindow.loadURL(APP_URL);
     hardenWindow(mainWindow);
   } catch (e) {
@@ -1392,13 +1394,23 @@ app.whenReady().then(async () => {
   });
   // A finished download's picture (see History thumbnails above): the page's /api/status answers name it.
   session.defaultSession.webRequest.onCompleted(noticeThumbnail);
+  // Clear History also empties the window's cache: it keeps the addresses of the preview pictures and
+  // the list of downloads as the page last read it, on disk until the next start. This call also
+  // forgets which hosts the window has connected to (clearCache does not).
+  session.defaultSession.webRequest.onResponseStarted({ urls: [APP_URL + '/api/history/clear'] }, (details) => {
+    if (details.statusCode === 200) session.defaultSession.clearData({ dataTypes: ['cache'] }).catch(() => {});
+  });
   // Content-Security-Policy: applied to all responses from Flask
   // 'unsafe-inline' for scripts/styles required because templates use inline JS/CSS.
   // External scripts, frames, objects, plugins, non-self connections all blocked.
+  // No answer leaves a cookie. The app uses none, and one kept from a preview picture's host would go
+  // back to it with every later preview, also after a restart.
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+    const headers = { ...details.responseHeaders };
+    for (const name of Object.keys(headers)) if (name.toLowerCase() === 'set-cookie') delete headers[name];
     callback({
       responseHeaders: {
-        ...details.responseHeaders,
+        ...headers,
         'Content-Security-Policy': [
           "default-src 'self'; " +
           "script-src 'self' 'unsafe-inline'; " +
