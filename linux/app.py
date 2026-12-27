@@ -350,6 +350,13 @@ def _no_dns_prefetch(response):
     response.headers["X-DNS-Prefetch-Control"] = "off"
     return response
 
+@app.after_request
+def _no_framing(response):
+    """No other page, on the web or on this computer, can show the app inside a frame of its own. The
+    app's windows open each page on its own, never in a frame. Said on every response."""
+    response.headers["X-Frame-Options"] = "DENY"
+    return response
+
 # ── Paths ──────────────────────────────────────────────────────────────────────
 # APP_DIR: read-only — inside the AppImage squashfs mount.
 #          Safe to read files from here; never write here.
