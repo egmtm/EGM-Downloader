@@ -6,6 +6,8 @@
 * The system Python, the fallback, runs as before: the user's environment and no flag.
 * Linux: yt-dlp's PYTHONPATH is the packages folder alone, not the user's value appended, and the
   yt-dlp child gets no -E or -I (it needs that PYTHONPATH). macOS has no packages folder.
+* What the backend prints goes nowhere, as on Windows: it names the site of each download, and a
+  desktop can keep an app's output in the system log, where Clear History can't reach it.
 
 findPython and startFlask are cut out of each main.js and run in Node against stand ins for Electron
 and child_process, so what runs is the shipped text.
@@ -50,7 +52,7 @@ const ctx = {
     probes.push({ cmd, args, env: opts && opts.env ? opts.env : null });
     if (!scenario.working.includes(cmd)) throw new Error('not found');
   },
-  spawn: (cmd, args, opts) => { spawned.push({ cmd, args, env: opts.env }); return { on() {} }; },
+  spawn: (cmd, args, opts) => { spawned.push({ cmd, args, env: opts.env, stdio: opts.stdio }); return { on() {} }; },
   dialog: { showErrorBox: (t) => boxes.push(t) },
   dropSplash() {}, splashProgress() {},
   PORT: 8899, HOST: '127.0.0.1', EGM_TOKEN: 'token',
@@ -105,6 +107,19 @@ def test_the_system_python_fallback_runs_as_before(tmp_path, rel):
     assert proc["cmd"] == "python3" and proc["args"] == [RES + "/app.asar/app/app.py"]
     for k, v in USER_ENV.items():
         assert proc["env"][k] == v, k
+
+
+@pytest.mark.parametrize("rel", SHELLS)
+@pytest.mark.parametrize("python", [BUNDLED, "python3"], ids=["bundled", "system"])
+def test_what_the_backend_prints_is_not_passed_on(tmp_path, rel, python):
+    (proc,) = _run(tmp_path, rel, [python])["spawned"]
+    assert proc["stdio"] == "ignore", "the backend prints the site of each download"
+
+
+def test_the_windows_shell_does_not_pass_it_on_either():
+    src = read_source("windows/electron/main.js")
+    start = src.index("flaskProc = spawn(")
+    assert "stdio: 'ignore'," in src[start:src.index("});", start)]
 
 
 def test_the_two_shells_start_python_with_the_same_code():

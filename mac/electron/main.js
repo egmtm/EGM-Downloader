@@ -379,7 +379,9 @@ async function startFlask() {
   flaskProc = spawn(python, bundled ? ['-E', '-s', appPy] : [appPy], {
     cwd: path.join(__dirname, '..'),
     env: bundled ? bundledPythonEnv(env) : env,
-    stdio: 'inherit',  // Show output for debugging
+    // Not 'inherit': what the backend prints (the site of each download, for one) could end up in a
+    // system log that Clear History can't reach. The app's own debug log has it, and that is cleared.
+    stdio: 'ignore',
     detached: false,
   });
 
