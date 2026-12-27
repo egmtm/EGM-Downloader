@@ -17,13 +17,15 @@
 
   function render() {
     byId("status").textContent = saved === null ? "No code is saved." : "A code is saved.";
+    byId("status").className = saved === null ? "" : "saved";
     byId("saved-row").hidden = saved === null;
     byId("saved-code").textContent = saved === null ? "" : (shown ? saved : HIDDEN_CODE);
     byId("toggle-show").textContent = shown ? "Hide" : "Show";
   }
 
-  function say(text) {
+  function say(text, bad = false) {
     byId("message").textContent = text;
+    byId("message").className = bad ? "bad" : "";
   }
 
   async function load() {
@@ -41,14 +43,15 @@
     event.preventDefault();
     const input = byId("code-input");
     const code = normalizeCode(input.value);
+    input.setAttribute("aria-invalid", String(code === null));
     if (code === null) {
-      say("That is not a valid code. A code is 26 characters: the letters A to Z and the digits 2 to 7. Nothing was saved.");
+      say("That is not a valid code. A code is 26 characters: the letters A to Z and the digits 2 to 7. Nothing was saved.", true);
       return;
     }
     try {
       await api.storage.local.set({ [STORAGE_KEY]: code });
     } catch (error) {
-      say("The browser could not save the code. Nothing was saved.");
+      say("The browser could not save the code. Nothing was saved.", true);
       return;
     }
     input.value = "";
@@ -65,7 +68,7 @@
     try {
       await api.storage.local.remove(STORAGE_KEY);
     } catch (error) {
-      say("The browser could not remove the code.");
+      say("The browser could not remove the code.", true);
       return;
     }
     await load();

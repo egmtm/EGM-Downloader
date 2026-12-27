@@ -164,7 +164,7 @@ test("the extension says a link is good for as long as the app takes it: \"five 
   const words = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
   const maxAgeS = appWhole(CODE).maxAgeS;
   // Every place in the popup and the README that states minutes; a new one makes this count fail on purpose.
-  for (const [file, places] of [["popup.html", 1], ["README.md", 2]]) {
+  for (const [file, places] of [["popup.html", 0], ["README.md", 2]]) {
     const text = readFileSync(path.join(repo, "browser-extension", file), "utf8");
     const found = [...text.matchAll(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+minutes?\b/gi)];
     assert.equal(found.length, places, file + ": places that state minutes");

@@ -47,6 +47,8 @@ async function openPopup(options = {}) {
     appended: [],       // what was added to the page: the frames that open a link
     tabUpdates: [],     // calls to tabs.update
     closed: 0,          // calls to window.close
+    settingsOpened: 0,  // calls to runtime.openOptionsPage
+    fades: [],          // lines that were told to fade away
     bodyClasses: [],
     clock: options.clock ?? 1797300000000,
     clockReads: 0,
@@ -60,6 +62,11 @@ async function openPopup(options = {}) {
       listeners: {},
       addEventListener(type, listener) { this.listeners[type] = listener; },
       remove() { page.elements.delete(this.id); },
+      animate(frames, options) {
+        const fade = { id, options, cancelled: false, cancel() { this.cancelled = true; } };
+        page.fades.push(fade);
+        return fade;
+      },
     });
   }
   const sandbox = {
@@ -81,7 +88,7 @@ async function openPopup(options = {}) {
         query: async () => (options.url === undefined ? [] : [{ id: 7, url: options.url }]),
         update: async (id, change) => { page.tabUpdates.push({ id, change }); },
       },
-      runtime: { openOptionsPage: async () => {} },
+      runtime: { openOptionsPage: async () => { page.settingsOpened++; } },
     },
     EgmLink,
     Date: { now: () => { page.clockReads++; return page.clock; } },
@@ -235,7 +242,7 @@ test("signing that fails: nothing is opened and one line says so", async () => {
       });
     }
   }
-  assert.match(POPUP_HTML, /<p id="sign-problem" class="notice" hidden>This browser could not sign the link\. Nothing was sent\.<\/p>/);
+  assert.match(POPUP_HTML, /<p id="sign-problem" class="notice bad" hidden><svg [^\n]*<\/svg><span>This browser could not sign the link\. Nothing was sent\.<\/span><\/p>/);
 });
 
 test("after a failed signing, a click that works takes the line away again", async () => {
@@ -280,7 +287,7 @@ test("a page that cannot be sent: nothing is opened and one line says why", asyn
     "https://user:password@example.com/": /user name or password/,
     ["https://example.com/" + "a".repeat(2048)]: /too long/,
     "https://example.com/a b": /no usable address/,
-    ["https://example.com/?q=" + CODE]: /^This page cannot be sent: its address holds the pairing code, so this website may have seen it\. In EGM Downloader, open Advanced, Pairing code, click New code, then paste the new code here\.$/,
+    ["https://example.com/?q=" + CODE]: /^This page cannot be sent: this website may have seen your pairing code\. In the app, open Advanced, Pairing code, click New code, then paste it in the settings\.$/,
   };
   for (const [url, wording] of Object.entries(cases)) {
     const page = await openPopup({ code: CODE, url });
@@ -289,7 +296,8 @@ test("a page that cannot be sent: nothing is opened and one line says why", asyn
     assert.deepEqual(page.appended, [], url);
     assert.deepEqual(page.tabUpdates, []);
     assert.deepEqual(page.shown(), ["page-problem"], url);
-    assert.match(page.line("page-problem").textContent, wording);
+    assert.match(page.line("page-problem-text").textContent, wording);
+    assert.equal(page.line("page-problem-settings").hidden, !url.includes(CODE), url);
     assert.equal(page.line("send").disabled, true);
   }
 });
@@ -301,4 +309,96 @@ test("what is sent is the page as it is at the click, not as it was when the pop
   await page.click("send");
   assert.deepEqual(page.appended, []);
   assert.deepEqual(page.shown(), ["page-problem"]);
+});
+
+// ── The page's address on show ───────────────────────────────────────────────
+
+test("the address is shown while the page can be sent, without https:// and www.", async () => {
+  const cases = {
+    [PAGE]: "example.com/watch?v=abc&t=1",
+    "https://www.example.com/a": "example.com/a",
+    "http://www.example.com/a": "http://www.example.com/a",
+    "https://example.com/?next=https://www.example.org/": "example.com/?next=https://www.example.org/",
+  };
+  for (const [url, shown] of Object.entries(cases)) {
+    const page = await openPopup({ code: CODE, url });
+    assert.equal(page.line("address").hidden, false);
+    assert.equal(page.line("address").textContent, shown);
+    await page.click("send");
+    assert.equal(page.line("address").textContent, shown);
+  }
+});
+
+test("a refused page's address is never on show, from the moment the popup opens", async () => {
+  const refused = [
+    "https://user:password@example.com/",
+    "https://example.com/?q=" + CODE,
+    "https://example.com/?q=" + CODE.toLowerCase(),
+    "about:blank",
+    undefined,
+  ];
+  for (const url of refused) {
+    const page = await openPopup({ code: CODE, url });
+    // No click yet: the popup has only been opened.
+    assert.deepEqual(page.shown(), ["page-problem"], String(url));
+    assert.equal(page.line("send").disabled, true);
+    for (const element of page.elements.values()) {
+      assert.doesNotMatch(element.textContent, /password@|abcdefghijklmnopqrstuvwxyz/i, element.id);
+    }
+    assert.equal(page.line("address").hidden, true);
+    assert.equal(page.line("address").textContent, "");
+  }
+  const noCode = await openPopup({ url: PAGE });
+  assert.equal(noCode.line("address").hidden, true);
+  assert.equal(noCode.line("address").textContent, "");
+});
+
+test("a page that changed to a refused one before the click: its address is taken away", async () => {
+  const options = { code: CODE, url: PAGE };
+  const page = await openPopup(options);
+  options.url = "https://example.com/?q=" + CODE;
+  await page.click("send");
+  assert.equal(page.line("address").hidden, true);
+  assert.equal(page.line("address").textContent, "");
+});
+
+test("the three ways to the settings open them and close the popup", async () => {
+  for (const id of ["open-settings", "no-code-settings", "page-problem-settings"]) {
+    const page = await openPopup({ code: CODE, url: PAGE });
+    await page.click(id);
+    assert.equal(page.settingsOpened, 1, id);
+    assert.equal(page.closed, 1, id);
+  }
+});
+
+test("after a click the popup claims only that the link is on its way", () => {
+  assert.match(POPUP_HTML, /<p id="handed-over" class="notice" hidden>.*<span>On its way\. If your browser asks, allow it\.<\/span><\/p>/);
+});
+
+test("nothing in the two pages comes from outside the extension", () => {
+  for (const file of ["popup.html", "options.html", "style.css"]) {
+    assert.doesNotMatch(fs.readFileSync(path.join(FOLDER, file), "utf8"), /https?:|url\(|@import/, file);
+  }
+});
+
+// ── "On its way" fades away ──────────────────────────────────────────────────
+
+test("\"On its way\" goes away after 7 seconds, and a new click starts the time again", async () => {
+  const page = await openPopup({ code: CODE, url: PAGE });
+  await page.click("send");
+  await page.click("fetch");
+  assert.deepEqual(page.fades.map((fade) => [fade.id, fade.options.delay + fade.options.duration]), [["handed-over", 7000], ["handed-over", 7000]]);
+  // The first one must not take the second one's line away early.
+  assert.deepEqual(page.fades.map((fade) => fade.cancelled), [true, false]);
+  assert.deepEqual(page.shown(), ["handed-over"]);
+  page.fades[1].onfinish();
+  assert.deepEqual(page.shown(), []);
+  assert.equal(page.line("send").disabled, false);
+});
+
+test("a line about a problem never fades", async () => {
+  const page = await openPopup({ code: CODE, url: PAGE });
+  await withCrypto({}, () => page.click("send"));
+  assert.deepEqual(page.shown(), ["sign-problem"]);
+  assert.deepEqual(page.fades, []);
 });

@@ -6,19 +6,29 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="popup">
-<h1>Send to EGM Downloader</h1>
-<div class="actions">
-  <button id="send" type="button" disabled>Send to app</button>
-  <button id="fetch" type="button" disabled>Send and Fetch Info</button>
-</div>
-<p id="no-code" class="notice" hidden>No pairing code is saved yet. Open EGM Downloader, go to the Advanced tab, click "Pairing code", make a code if there is none yet, and paste it into this extension's settings.</p>
-<p id="page-problem" class="notice" hidden></p>
-<p id="open-problem" class="notice" hidden>The browser did not open the link. Nothing was sent.</p>
-<p id="sign-problem" class="notice" hidden>This browser could not sign the link. Nothing was sent.</p>
-<p id="handed-over" class="notice" hidden>The link was handed to the browser. If the browser asks whether to open it, allow it.</p>
-<p><button id="open-settings" type="button">Open settings</button></p>
-<p class="small">Nothing happened? This extension cannot see whether the app is installed. Check that EGM Downloader is installed, that the browser was allowed to open the link, and that the code saved here is the one the app shows (Advanced tab, "Pairing code"). A link is good for five minutes: if you answered the browser's question later than that, click again.</p>
-<p class="small">Works with the installed app on Windows, macOS and Linux (.deb and .rpm). It does not work with the AppImage or the Windows portable.</p>
+<header>
+  <img src="icons/icon-64.png" alt="" width="28" height="28">
+  <h1>Send to EGM Downloader</h1>
+  <button id="open-settings" type="button" class="gear" title="Open settings" aria-label="Open settings"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06 .06a2 2 0 1 1 -2.83 2.83l-.06 -.06a1.65 1.65 0 0 0 -2.8 1.17v.18a2 2 0 1 1 -4 0v-.09a1.65 1.65 0 0 0 -2.9 -1.26l-.06 .06a2 2 0 1 1 -2.83 -2.83l.06 -.06a1.65 1.65 0 0 0 -1.17 -2.8h-.18a2 2 0 1 1 0 -4h.09a1.65 1.65 0 0 0 1.26 -2.9l-.06 -.06a2 2 0 1 1 2.83 -2.83l.06 .06a1.65 1.65 0 0 0 2.8 -1.17v-.18a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.9 1.26l.06 -.06a2 2 0 1 1 2.83 2.83l-.06 .06a1.65 1.65 0 0 0 1.17 2.8h.18a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0 -1.51 1z"/></svg></button>
+</header>
+<main>
+  <p id="address" hidden></p>
+  <button id="send" type="button" class="action primary" disabled><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 14l11 -11"/><path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5"/></svg>Send to app</button>
+  <button id="fetch" type="button" class="action" disabled><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M21 21l-6 -6"/></svg>Send and Fetch Info</button>
+  <p id="no-code" class="notice" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11.5v4.5"/></svg><span>Pair with the app first: copy the code from Advanced, Pairing code. <button id="no-code-settings" type="button" class="link">Open settings</button></span></p>
+  <p id="page-problem" class="notice warn" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg><span><span id="page-problem-text"></span> <button id="page-problem-settings" type="button" class="link" hidden>Open settings</button></span></p>
+  <p id="open-problem" class="notice bad" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><path d="M12 16h.01"/></svg><span>The browser did not open the link. Nothing was sent.</span></p>
+  <p id="sign-problem" class="notice bad" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><path d="M12 16h.01"/></svg><span>This browser could not sign the link. Nothing was sent.</span></p>
+  <p id="handed-over" class="notice" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/><path d="M12.5 8.5l3.5 3.5l-3.5 3.5"/></svg><span>On its way. If your browser asks, allow it.</span></p>
+</main>
+<details>
+  <summary>Nothing happened?</summary>
+  <ul>
+    <li>Is the app installed? The portable and AppImage don't work with this.</li>
+    <li>Did you allow the browser to open the link?</li>
+    <li>Does the code match the app's? (Advanced, Pairing code)</li>
+  </ul>
+</details>
 <script src="lib/link.js"></script>
 <script src="popup.js"></script>
 </body>

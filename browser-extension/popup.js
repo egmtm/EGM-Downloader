@@ -20,7 +20,7 @@
     [REASON.CREDENTIALS]: "This page cannot be sent: its address carries a user name or password.",
     [REASON.NO_HOST]: "This page cannot be sent: the browser gave no usable address for it.",
     [REASON.UNREADABLE]: "This page cannot be sent: the browser gave no usable address for it.",
-    [REASON.HOLDS_CODE]: "This page cannot be sent: its address holds the pairing code, so this website may have seen it. In EGM Downloader, open Advanced, Pairing code, click New code, then paste the new code here.",
+    [REASON.HOLDS_CODE]: "This page cannot be sent: this website may have seen your pairing code. In the app, open Advanced, Pairing code, click New code, then paste it in the settings.",
   };
 
   const byId = (id) => document.getElementById(id);
@@ -51,25 +51,32 @@
 
   // Show what can be done for this code and this page. Returns true when both actions are open.
   // With no code saved, only the line about the pairing code is shown, whatever the page is.
-  function show(code, pageReason) {
+  // The page's address is shown only while it can be sent: a refused one can hold a password or
+  // the pairing code.
+  function show(code, pageReason, tab) {
     byId("no-code").hidden = code !== null;
     const line = byId("page-problem");
     const pageLine = code !== null && pageReason !== null;
     line.hidden = !pageLine;
-    line.textContent = pageLine ? (PAGE_LINES[pageReason] ?? PAGE_LINES[REASON.UNREADABLE]) : "";
+    byId("page-problem-text").textContent = pageLine ? (PAGE_LINES[pageReason] ?? PAGE_LINES[REASON.UNREADABLE]) : "";
+    byId("page-problem-settings").hidden = pageReason !== REASON.HOLDS_CODE;
     const ready = code !== null && pageReason === null;
+    byId("address").hidden = !ready;
+    byId("address").textContent = ready ? tab.url.replace(/^https:\/\/(?:www\.)?/i, "") : "";
     setButtons(ready);
     return ready;
   }
 
-  function pageReason(tab) {
+  function pageReason(tab, code) {
     const checked = checkAddress(tab ? tab.url : undefined);
-    return checked.ok ? null : checked.reason;
+    if (!checked.ok) return checked.reason;
+    // buildLink refuses this too, but only at the click: by then the address would be on show.
+    return code !== null && tab.url.toUpperCase().includes(code) ? REASON.HOLDS_CODE : null;
   }
 
   async function refresh() {
     const [code, tab] = await Promise.all([savedCode(), activeTab()]);
-    show(code, pageReason(tab));
+    show(code, pageReason(tab, code), tab);
   }
 
   // How the link for the app is opened. Both ways were tested in Firefox and in Chrome. The
@@ -98,16 +105,26 @@
     return api.tabs.update(tab.id, { url: link });
   }
 
+  // "On its way" fades away after 7 seconds. Every other line stays: those are problems to read.
+  let fade = null;
+  function showHandedOver() {
+    const line = byId("handed-over");
+    line.hidden = false;
+    fade = line.animate({ opacity: [1, 0] }, { delay: 6500, duration: 500 });
+    fade.onfinish = () => { line.hidden = true; };
+  }
+
   async function act(action) {
     // The time that goes into the link: whole seconds since 1970, at the moment of the click.
     const time = Math.floor(Date.now() / 1000);
     setButtons(false);
     byId("open-problem").hidden = true;
     byId("sign-problem").hidden = true;
+    if (fade) fade.cancel();
     byId("handed-over").hidden = true;
     // Read both again at the moment of the click, so what is sent is the page as it is now.
     const [code, tab] = await Promise.all([savedCode(), activeTab()]);
-    if (!show(code, pageReason(tab))) return;
+    if (!show(code, pageReason(tab, code), tab)) return;
     // Nothing is opened before the whole link is there, signature included. If the popup is closed
     // while the signature is being made, this stops here and nothing is sent. The two actions stay
     // disabled until then.
@@ -124,7 +141,7 @@
         setButtons(true);
         return;
       }
-      show(code, built.reason);
+      show(code, built.reason, tab);
       return;
     }
     try {
@@ -140,20 +157,21 @@
       return;
     }
     // The popup stays: the browser may show its question here, and this extension cannot see the answer.
-    byId("handed-over").hidden = false;
+    showHandedOver();
     setButtons(true);
   }
 
   buttons.send.addEventListener("click", () => act("send"));
   buttons.fetch.addEventListener("click", () => act("fetch"));
-  byId("open-settings").addEventListener("click", async () => {
+  async function openSettings() {
     try {
       await api.runtime.openOptionsPage();
     } catch (error) {
       return;
     }
     window.close();
-  });
+  }
+  for (const id of ["open-settings", "no-code-settings", "page-problem-settings"]) byId(id).addEventListener("click", openSettings);
 
   refresh();
 })();

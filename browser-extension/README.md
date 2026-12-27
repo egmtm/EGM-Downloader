@@ -58,19 +58,19 @@ toolbar.
 
 1. Open EGM Downloader, go to the **Advanced** tab and click **Pairing code**. If there is no code
    yet, click **Make code**. Copy the code.
-2. Click the extension's button, then **Open settings**.
+2. Click the extension's button, then the gear (**Open settings**).
 3. Paste the code and click **Save code**.
 
 A code is 26 characters, the letters A to Z and the digits 2 to 7. Spaces are taken out and small
 letters are made capital; anything else is refused and nothing is saved. The settings page shows
-whether a code is saved (hidden until you click **Show**) and has **Remove code**.
+whether a code is saved (hidden until you click **Show**) and has **Remove**.
 
 ## Use it
 
 Go to the page you want, click the extension's button, then **Send to app** or **Send and Fetch
 Info**. The first time, the browser asks whether this extension may open the link in the app.
 Allow it. Both browsers offer to remember that answer. The popup stays open and says that the link
-was handed to the browser; click anywhere else to close it.
+is on its way, a line that fades after a few seconds; click anywhere else to close it.
 
 Each link is signed with the pairing code. The code itself is not in the link. A link is good for
 five minutes, and the app takes it once: the same link does nothing a second time.
@@ -90,7 +90,7 @@ Nothing else: no access to sites, nothing running inside pages, nothing running 
 | `popup.html`, `popup.js` | The menu behind the toolbar button. |
 | `options.html`, `options.js` | The settings page with the pairing code. |
 | `lib/link.js` | Builds and signs the link for the app and checks a pasted code. |
-| `style.css` | One style sheet for both pages; follows a light or a dark theme. |
+| `style.css` | One style sheet for both pages, light or dark as the browser is. |
 | `icons/` | The app's own icon in the sizes the browsers need. |
 | `tests/link.test.js` | Unit tests for `lib/link.js`. |
 | `tests/popup.test.js` | Unit tests for `popup.js`, run against a stand in for the page. |
