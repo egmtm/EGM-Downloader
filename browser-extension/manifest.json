@@ -33,5 +33,8 @@
         "required": ["browsingActivity"]
       }
     }
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-src egmdownloader:"
   }
 }

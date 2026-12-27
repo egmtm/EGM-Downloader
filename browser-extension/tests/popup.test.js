@@ -426,6 +426,13 @@ test("no script of the extension prints anything", () => {
   }
 });
 
+test("the browser is told to let the two pages use their own files and the app's link, and nothing else", () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(FOLDER, "manifest.json"), "utf8"));
+  assert.deepEqual(manifest.content_security_policy, {
+    extension_pages: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-src egmdownloader:",
+  });
+});
+
 // ── What the manifest says ───────────────────────────────────────────────────
 
 test("the manifest asks for two permissions, and tells Firefox that the page's address leaves the browser", () => {
@@ -439,7 +446,8 @@ test("the manifest asks for two permissions, and tells Firefox that the page's a
 test("the manifest has these keys and no others: no script in pages, nothing in the background, nothing open to pages", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(FOLDER, "manifest.json"), "utf8"));
   assert.deepEqual(Object.keys(manifest).sort(), [
-    "action", "browser_specific_settings", "description", "icons", "manifest_version", "name", "options_ui", "permissions", "version",
+    "action", "browser_specific_settings", "content_security_policy", "description", "icons", "manifest_version", "name", "options_ui",
+    "permissions", "version",
   ]);
   // Firefox knows the extension by this. Another one would be another extension to it, without the saved code.
   assert.equal(manifest.browser_specific_settings.gecko.id, "send-to-egm-downloader@egmdownloader.app");
