@@ -91,7 +91,7 @@ Nothing else: no access to sites, nothing running inside pages, nothing running 
 | `options.html`, `options.js` | The settings page with the pairing code. |
 | `lib/link.js` | Builds and signs the link for the app and checks a pasted code. |
 | `style.css` | One style sheet for both pages, light or dark as the browser is. |
-| `icons/` | The app's own icon in the sizes the browsers need. |
+| `icons/` | The extension's icon in the sizes the browsers need, and the app's logo for the two pages. |
 | `tests/link.test.js` | Unit tests for `lib/link.js`. |
 | `tests/popup.test.js` | Unit tests for `popup.js`, run against a stand in for the page. |
 | `LICENSE` | GNU Affero General Public License v3.0, the same as the app. |
