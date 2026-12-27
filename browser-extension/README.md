@@ -16,14 +16,14 @@ Status: version 1.0.0. It is not in any store yet.
 
 ## Where it works, and where it does not
 
-It works with the **installed** EGM Downloader on Windows, on macOS, and on Linux from the .deb or
-the .rpm package.
+It works with the **installed** EGM Downloader, version 1.6 or newer, on Windows, on macOS, and on
+Linux from the .deb or the .rpm package.
 
 It does **not** work with the Linux AppImage or with the Windows portable.
 
 The extension cannot see whether the app is installed. If nothing happens after a click, check that:
 
-1. EGM Downloader is installed (not the AppImage, not the portable);
+1. EGM Downloader is installed, version 1.6 or newer (not the AppImage, not the portable);
 2. the browser was allowed to open the link (it asks the first time);
 3. the code saved in the extension is the one the app shows (Advanced tab, **Pairing code**);
 4. you answered the browser's question within five minutes of clicking. If it was later than that,

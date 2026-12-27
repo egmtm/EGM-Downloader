@@ -375,6 +375,12 @@ test("after a click the popup claims only that the link is on its way", () => {
   assert.match(POPUP_HTML, /<p id="handed-over" class="notice" hidden>.*<span>On its way\. If your browser asks, allow it\.<\/span><\/p>/);
 });
 
+test("the popup and the settings page say which version of the app takes the links", () => {
+  assert.match(POPUP_HTML, /<span>Pair with the app first \(version 1\.6 or newer\): copy the code /);
+  assert.match(POPUP_HTML, /<li>Is the app installed, version 1\.6 or newer\?/);
+  assert.match(fs.readFileSync(path.join(FOLDER, "options.html"), "utf8"), /from EGM Downloader 1\.6 or newer \(Advanced, Pairing code\):/);
+});
+
 test("nothing in the two pages comes from outside the extension", () => {
   for (const file of ["popup.html", "options.html", "style.css"]) {
     assert.doesNotMatch(fs.readFileSync(path.join(FOLDER, file), "utf8"), /https?:|url\(|@import/, file);
