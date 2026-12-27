@@ -7,7 +7,8 @@ that page's address from the browser to the EGM Downloader app, in place of copy
 - **Send and Fetch Info** does the same, then the app starts Fetch Info.
 
 The extension downloads nothing. It reads nothing from the page except its address, and only when
-you click its button. It makes no network request of any kind. The pairing code is kept in the
+you open it from the toolbar. The address leaves the browser only when you click one of the two
+actions, and only to the app on your computer. It makes no network request of any kind. The pairing code is kept in the
 browser's own storage for this extension and is not synced. The extension never sends it anywhere
 and never puts it in a link: it uses the code only to sign the link it opens for the app.
 
@@ -77,10 +78,13 @@ five minutes, and the app takes it once: the same link does nothing a second tim
 
 ## What it asks the browser for
 
-- `activeTab`: to read the address of the tab you are on, at the moment you click the button.
+- `activeTab`: to read the address of the tab you are on, when you open the extension from the toolbar.
 - `storage`: to keep the pairing code in this browser's own storage for this extension.
 
 Nothing else: no access to sites, nothing running inside pages, nothing running in the background.
+
+Firefox also shows what data an extension sends out of the browser. This one says browsing activity,
+because the address of the page you send goes to another program, the app. It goes nowhere else.
 
 ## Files
 

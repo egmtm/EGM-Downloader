@@ -402,3 +402,13 @@ test("a line about a problem never fades", async () => {
   assert.deepEqual(page.shown(), ["sign-problem"]);
   assert.deepEqual(page.fades, []);
 });
+
+// ── What the manifest says ───────────────────────────────────────────────────
+
+test("the manifest asks for two permissions, and tells Firefox that the page's address leaves the browser", () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(FOLDER, "manifest.json"), "utf8"));
+  assert.deepEqual(manifest.permissions, ["activeTab", "storage"]);
+  assert.equal(manifest.host_permissions, undefined);
+  // Mozilla counts data handed to another program on the same computer. "none" would not be true.
+  assert.deepEqual(manifest.browser_specific_settings.gecko.data_collection_permissions, { required: ["browsingActivity"] });
+});
