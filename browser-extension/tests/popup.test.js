@@ -46,6 +46,7 @@ async function openPopup(options = {}) {
     elements: new Map(),
     appended: [],       // what was added to the page: the frames that open a link
     tabUpdates: [],     // calls to tabs.update
+    queries: [],        // what tabs.query was asked
     closed: 0,          // calls to window.close
     settingsOpened: 0,  // calls to runtime.openOptionsPage
     fades: [],          // lines that were told to fade away
@@ -85,7 +86,7 @@ async function openPopup(options = {}) {
         return options.code === undefined ? {} : { pairingCode: options.code };
       } } },
       tabs: {
-        query: async () => (options.url === undefined ? [] : [{ id: 7, url: options.url }]),
+        query: async (what) => { page.queries.push(what); return options.url === undefined ? [] : [{ id: 7, url: options.url }]; },
         update: async (id, change) => { page.tabUpdates.push({ id, change }); },
       },
       runtime: { openOptionsPage: async () => { page.settingsOpened++; } },
@@ -311,6 +312,16 @@ test("what is sent is the page as it is at the click, not as it was when the pop
   assert.deepEqual(page.shown(), ["page-problem"]);
 });
 
+test("a page the person went on to before the click is the one that is sent, and no other tab is asked for", async () => {
+  const options = { code: CODE, url: "https://example.org/the-page-before" };
+  const page = await openPopup(options);
+  options.url = PAGE;
+  await page.click("send");
+  assert.deepEqual(page.appended.map((frame) => frame.src), [KNOWN_SEND]);
+  assert.ok(page.queries.length >= 2);
+  for (const what of page.queries) assert.equal(JSON.stringify(what), '{"active":true,"currentWindow":true}');
+});
+
 // ── The page's address on show ───────────────────────────────────────────────
 
 test("the address is shown while the page can be sent, without https:// and www.", async () => {
@@ -409,6 +420,12 @@ test("a line about a problem never fades", async () => {
   assert.deepEqual(page.fades, []);
 });
 
+test("no script of the extension prints anything", () => {
+  for (const file of ["popup.js", "options.js", "lib/link.js"]) {
+    assert.doesNotMatch(fs.readFileSync(path.join(FOLDER, file), "utf8"), /\bconsole\b/, file);
+  }
+});
+
 // ── What the manifest says ───────────────────────────────────────────────────
 
 test("the manifest asks for two permissions, and tells Firefox that the page's address leaves the browser", () => {
@@ -417,4 +434,13 @@ test("the manifest asks for two permissions, and tells Firefox that the page's a
   assert.equal(manifest.host_permissions, undefined);
   // Mozilla counts data handed to another program on the same computer. "none" would not be true.
   assert.deepEqual(manifest.browser_specific_settings.gecko.data_collection_permissions, { required: ["browsingActivity"] });
+});
+
+test("the manifest has these keys and no others: no script in pages, nothing in the background, nothing open to pages", () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(FOLDER, "manifest.json"), "utf8"));
+  assert.deepEqual(Object.keys(manifest).sort(), [
+    "action", "browser_specific_settings", "description", "icons", "manifest_version", "name", "options_ui", "permissions", "version",
+  ]);
+  // Firefox knows the extension by this. Another one would be another extension to it, without the saved code.
+  assert.equal(manifest.browser_specific_settings.gecko.id, "send-to-egm-downloader@egmdownloader.app");
 });

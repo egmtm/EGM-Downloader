@@ -99,6 +99,7 @@ because the address of the page you send goes to another program, the app. It go
 | `icons/` | The extension's icon in the sizes the browsers need, and the app's logo for the two pages. |
 | `tests/link.test.js` | Unit tests for `lib/link.js`. |
 | `tests/popup.test.js` | Unit tests for `popup.js`, run against a stand in for the page. |
+| `tests/options.test.js` | Unit tests for `options.js`, run the same way. |
 | `LICENSE` | GNU Affero General Public License v3.0, the same as the app. |
 
 There is no build step and there are no dependencies.
@@ -108,7 +109,7 @@ There is no build step and there are no dependencies.
 From this folder (run here with Node 22):
 
 ```
-node --test tests/link.test.js tests/popup.test.js
+node --test tests/link.test.js tests/popup.test.js tests/options.test.js
 ```
 
 ## Licence
