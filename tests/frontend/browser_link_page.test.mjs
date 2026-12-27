@@ -139,6 +139,21 @@ test("Advanced > Browser extension: Get the extension comes before Pairing code 
   assert.equal(link.nextElementSibling.id, "adv-link-btn");
 });
 
+test("the pairing code's field has the window's own style hidden and shown, and the full width for the 26 characters", async () => {
+  const t = await boot({ state: { supported: true, code: CODE } });
+  await t.click("adv-link-btn");
+  const input = t.d.getElementById("link-code-input");
+  const rule = [...t.d.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r.selectorText && /^\.modal input\[type=/.test(r.selectorText));
+  assert.equal(rule.length, 2, "the field and its focus");
+  assert.equal(input.type, "password");
+  assert.ok(input.matches(rule[0].selectorText), "hidden: not the browser's own white field");
+  await t.click("link-show-btn");
+  assert.equal(input.type, "text");
+  assert.ok(input.matches(rule[0].selectorText), "shown");
+  assert.equal(input.style.width, "100%");
+  assert.ok(![...input.parentElement.children].some((e) => e.tagName === "BUTTON"), "no button takes room next to it");
+});
+
 test("Advanced > Browser extension: no code until asked, then shown hidden, Show, Copy, New code asks first", async () => {
   const t = await boot();
   assert.equal(t.d.querySelector('[data-i18n="advanced.section.browser_extension"]').textContent, S["advanced.section.browser_extension"]);

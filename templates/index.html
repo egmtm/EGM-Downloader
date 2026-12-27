@@ -2865,13 +2865,13 @@
     </div>
     <div id="link-has-code" style="display:none">
       <p style="font-size:.8rem;color:var(--text2)" data-i18n="link.modal.has_code">Paste this code into the extension. Keep it to yourself: anyone who has it can send links to this app.</p>
-      <div style="display:flex;gap:4px;align-items:center">
-        <input id="link-code-input" type="password" readonly autocomplete="off" style="flex:1;min-width:0;font-family:monospace">
+      <input id="link-code-input" type="password" readonly autocomplete="off" style="width:100%;font-family:monospace">
+      <div class="modal-actions" style="flex-wrap:wrap;margin-top:9px">
         <button class="btn btn-ghost btn-sm" id="link-show-btn" data-i18n="link.modal.btn.show">Show</button>
         <button class="btn btn-ghost btn-sm" id="link-copy-btn" data-i18n="link.modal.btn.copy">Copy</button>
+        <button class="btn btn-ghost btn-sm" id="link-new-btn" data-i18n="link.modal.btn.new">New code</button>
       </div>
-      <div class="modal-actions"><button class="btn btn-ghost" id="link-new-btn" data-i18n="link.modal.btn.new">New code</button></div>
-      <div id="link-confirm" style="display:none">
+      <div id="link-confirm" style="display:none;margin-top:15px">
         <p style="font-size:.8rem;color:var(--text2)" data-i18n="link.modal.confirm">Make a new code? The old one stops working, so the extension needs the new one.</p>
         <div class="modal-actions">
           <button class="btn btn-ghost" id="link-confirm-cancel-btn" data-i18n="quality.btn.cancel">Cancel</button>
@@ -2879,7 +2879,7 @@
         </div>
       </div>
     </div>
-    <div class="modal-actions"><button class="btn btn-ghost" id="link-close-btn" data-i18n="update.uptodate.btn.close">Close</button></div>
+    <div class="modal-actions" style="margin-top:15px"><button class="btn btn-ghost" id="link-close-btn" data-i18n="update.uptodate.btn.close">Close</button></div>
   </div>
 </div>
 

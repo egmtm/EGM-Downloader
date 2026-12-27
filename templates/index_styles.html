@@ -627,13 +627,13 @@
     .modal h3 { font-size: .95rem; font-weight: 700; margin-bottom: 5px; color: var(--acc); }
     .modal p  { font-size: .76rem; color: var(--text2); margin-bottom: 15px; }
     .modal-input-row { display: flex; align-items: center; margin-bottom: 18px; }
-    .modal input[type=text] {
+    .modal input[type=text], .modal input[type=password] {
       flex: 1; background: var(--surf2); border: 1px solid var(--border2);
       border-radius: var(--rs); color: var(--text); font-size: .9rem;
       padding: 9px 12px; outline: none; font-family: inherit;
       transition: border-color var(--ease);
     }
-    .modal input[type=text]:focus { border-color: var(--acc); }
+    .modal input[type=text]:focus, .modal input[type=password]:focus { border-color: var(--acc); }
     .modal-ext {
       background: var(--surf3); border: 1px solid var(--border2);
       border-radius: var(--rs); padding: 9px 10px;
