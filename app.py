@@ -4027,7 +4027,11 @@ _show_window_flag = threading.Event()
 
 @app.route("/api/show-window", methods=["POST"])
 def show_window():
-    """Signal from launch.py — app already running, bring window to front."""
+    """Signal from launch.py — app already running, bring window to front.
+    It carries no token, so it takes JSON only, as launch.py sends it: any web page can send a form
+    here, but not JSON (the browser would ask this app first, and it never agrees)."""
+    if not request.is_json:
+        return jsonify({"error": "JSON only"}), 415
     _show_window_flag.set()
     return jsonify({"ok": True})
 
