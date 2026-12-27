@@ -77,6 +77,8 @@
     "advanced.section.browser_extension": "Extensão do navegador",
     "advanced.btn.browser_extension": "Código de pareamento",
     "tooltip.browser_extension": "O código que permite à extensão do navegador enviar links para este aplicativo",
+    "advanced.btn.extension_page": "Obter extensão",
+    "tooltip.extension_page": "Abre a página da extensão no seu navegador",
     "link.modal.title": "Extensão do navegador",
     "link.modal.unsupported": "Não disponível nesta edição. Links do navegador funcionam no aplicativo instalado.",
     "link.modal.read_failed": "Não foi possível ler o código de pareamento. Feche esta janela e tente novamente.",

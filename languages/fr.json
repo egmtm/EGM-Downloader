@@ -77,6 +77,8 @@
     "advanced.section.browser_extension": "Extension du navigateur",
     "advanced.btn.browser_extension": "Code d'association",
     "tooltip.browser_extension": "Le code qui permet à l'extension du navigateur d'envoyer des liens à cette application",
+    "advanced.btn.extension_page": "Obtenir l'extension",
+    "tooltip.extension_page": "Ouvre la page de l'extension dans votre navigateur",
     "link.modal.title": "Extension du navigateur",
     "link.modal.unsupported": "Non disponible dans cette édition. Les liens du navigateur fonctionnent dans l'application installée.",
     "link.modal.read_failed": "Impossible de lire le code d'association. Fermez cette fenêtre et réessayez.",

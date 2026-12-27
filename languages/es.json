@@ -77,6 +77,8 @@
     "advanced.section.browser_extension": "Extensión del navegador",
     "advanced.btn.browser_extension": "Código de vinculación",
     "tooltip.browser_extension": "El código que permite a la extensión del navegador enviar enlaces a esta aplicación",
+    "advanced.btn.extension_page": "Obtener extensión",
+    "tooltip.extension_page": "Abre la página de la extensión en tu navegador",
     "link.modal.title": "Extensión del navegador",
     "link.modal.unsupported": "No disponible en esta edición. Los enlaces desde el navegador funcionan en la aplicación instalada.",
     "link.modal.read_failed": "No se pudo leer el código de vinculación. Cierra esta ventana e intenta de nuevo.",

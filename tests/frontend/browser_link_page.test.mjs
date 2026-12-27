@@ -128,6 +128,17 @@ test("the guard knows every overlay class the main window uses", () => {
   assert.deepEqual([...used].sort(), [...guard].sort(), "a new overlay class must be added to the guard");
 });
 
+test("Advanced > Browser extension: Get the extension comes before Pairing code and opens our own page in the browser", async () => {
+  const t = await boot();
+  const link = t.d.getElementById("adv-ext-page-link");
+  // The address is in released apps from here on: the page must stay there.
+  assert.equal(link.getAttribute("href"), "https://egerena.com/apps/egm-extension.html");
+  assert.equal(link.target, "_blank", "the shell opens it in the default browser, never in the app's own window");
+  assert.equal(link.textContent.trim(), S["advanced.btn.extension_page"]);
+  assert.equal(link.title, S["tooltip.extension_page"]);
+  assert.equal(link.nextElementSibling.id, "adv-link-btn");
+});
+
 test("Advanced > Browser extension: no code until asked, then shown hidden, Show, Copy, New code asks first", async () => {
   const t = await boot();
   assert.equal(t.d.querySelector('[data-i18n="advanced.section.browser_extension"]').textContent, S["advanced.section.browser_extension"]);

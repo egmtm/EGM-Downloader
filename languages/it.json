@@ -77,6 +77,8 @@
     "advanced.section.browser_extension": "Estensione del browser",
     "advanced.btn.browser_extension": "Codice di associazione",
     "tooltip.browser_extension": "Il codice che permette all'estensione del browser di inviare link a questa app",
+    "advanced.btn.extension_page": "Ottieni estensione",
+    "tooltip.extension_page": "Apre la pagina dell'estensione nel tuo browser",
     "link.modal.title": "Estensione del browser",
     "link.modal.unsupported": "Non disponibile in questa edizione. I link dal browser funzionano nell'app installata.",
     "link.modal.read_failed": "Impossibile leggere il codice di associazione. Chiudi questa finestra e riprova.",

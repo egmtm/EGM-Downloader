@@ -77,6 +77,8 @@
     "advanced.section.browser_extension": "Расширение браузера",
     "advanced.btn.browser_extension": "Код сопряжения",
     "tooltip.browser_extension": "Код, с помощью которого расширение браузера отправляет ссылки в это приложение",
+    "advanced.btn.extension_page": "Получить расширение",
+    "tooltip.extension_page": "Открывает страницу расширения в браузере",
     "link.modal.title": "Расширение браузера",
     "link.modal.unsupported": "Недоступно в этой версии. Ссылки из браузера работают в установленном приложении.",
     "link.modal.read_failed": "Не удалось прочитать код сопряжения. Закройте это окно и попробуйте снова.",

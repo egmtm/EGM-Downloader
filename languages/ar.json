@@ -77,6 +77,8 @@
     "advanced.section.browser_extension": "إضافة المتصفح",
     "advanced.btn.browser_extension": "رمز الإقران",
     "tooltip.browser_extension": "الرمز الذي يتيح لإضافة المتصفح إرسال الروابط إلى هذا التطبيق",
+    "advanced.btn.extension_page": "الحصول على الإضافة",
+    "tooltip.extension_page": "يفتح صفحة الإضافة في متصفحك",
     "link.modal.title": "إضافة المتصفح",
     "link.modal.unsupported": "غير متاح في هذه النسخة. تعمل الروابط من المتصفح في التطبيق المثبت.",
     "link.modal.read_failed": "تعذّر قراءة رمز الإقران. أغلق هذه النافذة وحاول مرة أخرى.",

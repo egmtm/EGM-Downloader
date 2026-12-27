@@ -77,6 +77,8 @@
     "advanced.section.browser_extension": "Browserextensie",
     "advanced.btn.browser_extension": "Koppelcode",
     "tooltip.browser_extension": "De code waarmee de browserextensie links naar deze app kan sturen",
+    "advanced.btn.extension_page": "Extensie ophalen",
+    "tooltip.extension_page": "Opent de pagina van de extensie in je browser",
     "link.modal.title": "Browserextensie",
     "link.modal.unsupported": "Niet beschikbaar in deze editie. Links uit de browser werken in de geïnstalleerde app.",
     "link.modal.read_failed": "Kon de koppelcode niet lezen. Sluit dit venster en probeer het opnieuw.",

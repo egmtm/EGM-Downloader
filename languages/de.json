@@ -77,6 +77,8 @@
     "advanced.section.browser_extension": "Browsererweiterung",
     "advanced.btn.browser_extension": "Kopplungscode",
     "tooltip.browser_extension": "Der Code, mit dem die Browsererweiterung Links an diese App senden kann",
+    "advanced.btn.extension_page": "Erweiterung holen",
+    "tooltip.extension_page": "Öffnet die Seite der Erweiterung in deinem Browser",
     "link.modal.title": "Browsererweiterung",
     "link.modal.unsupported": "In dieser Ausgabe nicht verfügbar. Links aus dem Browser funktionieren in der installierten App.",
     "link.modal.read_failed": "Der Kopplungscode konnte nicht gelesen werden. Schließe dieses Fenster und versuche es erneut.",

@@ -77,6 +77,8 @@
     "advanced.section.browser_extension": "Browser extension",
     "advanced.btn.browser_extension": "Pairing code",
     "tooltip.browser_extension": "The code that lets the browser extension send links to this app",
+    "advanced.btn.extension_page": "Get the extension",
+    "tooltip.extension_page": "Opens the extension's page in your browser",
     "link.modal.title": "Browser extension",
     "link.modal.unsupported": "Not available in this edition. Links from the browser work in the installed app.",
     "link.modal.read_failed": "The pairing code could not be read. Close this window and try again.",

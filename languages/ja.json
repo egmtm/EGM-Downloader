@@ -77,6 +77,8 @@
     "advanced.section.browser_extension": "ブラウザ拡張機能",
     "advanced.btn.browser_extension": "ペアリングコード",
     "tooltip.browser_extension": "ブラウザ拡張機能がこのアプリにリンクを送るためのコード",
+    "advanced.btn.extension_page": "拡張機能を入手",
+    "tooltip.extension_page": "拡張機能のページをブラウザで開く",
     "link.modal.title": "ブラウザ拡張機能",
     "link.modal.unsupported": "このエディションでは利用できません。ブラウザからのリンクはインストール版で使えます。",
     "link.modal.read_failed": "ペアリングコードを読み込めませんでした。このウィンドウを閉じて、もう一度お試しください。",
