@@ -697,14 +697,15 @@
       position: fixed; top: 0; inset-inline-end: 0; bottom: 0; width: 340px; z-index: 950;
       background: #0e1117; color: #e6ebf2; border-inline-start: 1px solid #283142;
       display: flex; flex-direction: column; font-size: 13px;
-      transform: translateX(100%); transition: transform .22s ease;
-      box-shadow: -10px 0 28px rgba(0,0,0,.4);
+      transform: translateX(100%); transition: transform .22s ease, box-shadow .22s ease;
     }
-    [dir=rtl] #creator-panel { transform: translateX(-100%); box-shadow: 10px 0 28px rgba(0,0,0,.4); }   /* docked at the left */
+    [dir=rtl] #creator-panel { transform: translateX(-100%); }   /* docked at the left */
     /* A direction change is not an animation. i18nLoad adds html.dir-switching around it: the closed panel moves to
        the other side and its offset changes sign, so with transitions on it would sweep across the window. */
     html.dir-switching *, html.dir-switching *::before, html.dir-switching *::after { transition: none !important; }
-    body.creator-panel-open #creator-panel { transform: translateX(0); }
+    /* The shadow is the open panel's only: closed, the panel waits right outside the window and its shadow would reach in. */
+    body.creator-panel-open #creator-panel { transform: translateX(0); box-shadow: -10px 0 28px rgba(0,0,0,.4); }
+    [dir=rtl] body.creator-panel-open #creator-panel { box-shadow: 10px 0 28px rgba(0,0,0,.4); }
     body.creator-panel-open { padding-inline-end: 356px; }
     body.creator-panel-open #scroll-top, body.creator-panel-open #toasts { inset-inline-end: 362px; }
     .cvp-head { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid #232c39; background:#131922; flex:none; }
