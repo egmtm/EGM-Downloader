@@ -287,6 +287,14 @@ test("Paste & Fetch again while the first link is read: the box still has it, an
   assert.deepEqual(t.read, [LIST, OTHER, LIST]);
 });
 
+test("a third Paste & Fetch skips what both of the others are reading", async () => {
+  const t = await boot({ [LIST]: list(1), [OTHER]: list(1, "o") });
+  t.ctl.holdLists = true;
+  for (const link of [LIST, OTHER, SINGLE]) await t.pasteFetch(link);
+  assert.deepEqual(t.read, [LIST, OTHER, SINGLE]);
+  t.stop.click(); await settle();
+});
+
 test("the same for a single video, with one card, and the link that waits behind another is not read twice either", async () => {
   const t = await boot({ [LIST]: list(1) });
   t.ctl.holdLists = true;
