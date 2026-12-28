@@ -3,7 +3,10 @@
 The cache keeps the addresses of the preview pictures and the answer of /api/history, on disk until the
 next start. Each shell listens for the app's own answer to Clear History (any window can ask for it)
 and clears the cache then. The real listener is run in Node here. What is left on disk was looked at in
-the packaged Linux app."""
+the packaged Linux app.
+
+Each start makes the same call, before the page loads: the names of the hosts the window has connected
+to are in the profile too, and clearCache leaves them."""
 import json
 import subprocess
 
@@ -37,3 +40,11 @@ def test_the_cache_goes_when_the_history_was_cleared_and_only_then(rel):
 @pytest.mark.parametrize("rel", ("app.py", "mac/app.py", "linux/app.py"))
 def test_the_address_is_the_one_clear_history_uses(rel):
     assert '@app.route("/api/history/clear", methods=["POST"])' in read_source(rel)
+
+
+@pytest.mark.parametrize("rel", MAIN_JS)
+def test_each_start_forgets_the_hosts_the_window_connected_to(rel):
+    src = read_source(rel)
+    call = "try { await mainWindow.webContents.session.clearData({ dataTypes: ['cache'] }); } catch {}"
+    assert src.count(call) == 1
+    assert 0 < src.index("await waitForFlask();") < src.index(call) < src.index("mainWindow.loadURL(APP_URL);")
