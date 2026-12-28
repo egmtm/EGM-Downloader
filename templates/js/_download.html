@@ -149,10 +149,12 @@ async function fetchAll() {
   if (!typed.length) { toast(i18nGet('toast.paste_url_first') || 'Paste at least one URL', 'err'); return; }
   // Fetch only adds to the list (Clear is the way to empty it): a link that is already there is skipped.
   const have = new Set(items.map(i => i.url));
-  const urls = typed.filter(u => !have.has(u));
+  // So is one that another fetch is still reading, or has yet to read: the box keeps every link that was pasted.
+  const reading = new Set([...fetchRuns].flatMap(r => [...r.urls]));
+  const urls = typed.filter(u => !have.has(u) && !reading.has(u));
   if (!urls.length) { toast(i18nGet('toast.already_in_list') || 'Already in the list'); return; }
   if (document.getElementById('cancel-fetch-btn').style.display === 'none') stopFrom = seq;
-  const run = {};
+  const run = { urls: new Set(urls) };
   fetchRuns.add(run);
   // A link that failed last time is tried again below (or was deleted from the box): drop its old error card.
   document.querySelectorAll('#results .vcard.fetch-err').forEach(c => c.remove());
@@ -173,6 +175,7 @@ async function fetchAll() {
         await fetchSingle(url, ph, run);
       }
     } catch (e) { renderErr(ph, url, e.message, e.i18nKey); }
+    run.urls.delete(url);   // read: its card is in the list now, and one that failed can be tried again
   }
 
   if (!fetchRuns.delete(run)) return;

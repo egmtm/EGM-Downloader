@@ -15,13 +15,15 @@ const short = (urls) => urls.map((u) => u.split("/").pop());
 // Every /api/info call is held until the test answers it.
 async function boot(entries = { [LIST]: list(10) }, { nameBox = false } = {}) {
   const json = (o) => ({ ok: true, json: async () => o });
-  const asked = [], held = [], download = [], saved = [];
+  const read = [], asked = [], held = [], download = [], saved = [];
   let most = 0;
-  const ctl = { holdLists: false, lists: [], clip: "" };
+  const ctl = { holdLists: false, lists: [], clip: "", bad: "" };
   const t = await bootPage({
     onFetch: (u, o) => {
       const body = o && o.body ? JSON.parse(o.body) : {};
       if (u === "/api/playlist") {
+        read.push(body.url);
+        if (body.url === ctl.bad) return json({ error: "no luck" });
         const answer = entries[body.url] ? { is_playlist: true, entries: entries[body.url] } : { is_playlist: false };
         return ctl.holdLists ? new Promise((res) => ctl.lists.push(() => res(json(answer)))) : json(answer);
       }
@@ -46,7 +48,7 @@ async function boot(entries = { [LIST]: list(10) }, { nameBox = false } = {}) {
   if (!nameBox) w.eval("showModal = async () => 'name'");
   const stop = d.getElementById("cancel-fetch-btn");
   return {
-    ...t, asked, held, download, saved, ctl, stop,
+    ...t, read, asked, held, download, saved, ctl, stop,
     most: () => most,
     fetchLinks: async (text) => { d.getElementById("urls").value = text; d.getElementById("fetch-btn").click(); await settle(); },
     pasteFetch: async (text) => { ctl.clip = text; d.getElementById("paste-fetch-btn").click(); await settle(); },
@@ -270,6 +272,43 @@ test("Paste & Fetch while another link is read: both arrive, Fetch Info waits fo
   t.ctl.lists.splice(0).forEach((go) => go()); await settle();
   assert.deepEqual(t.names(), []);
   assert.equal(t.cards(), 0, "no placeholder is left either");
+});
+
+test("Paste & Fetch again while the first link is read: the box still has it, and it is not read twice", async () => {
+  const t = await boot({ [LIST]: list(2), [OTHER]: list(2, "o") });
+  t.ctl.holdLists = true;
+  await t.pasteFetch(LIST);
+  await t.pasteFetch(OTHER);
+  assert.equal(t.d.getElementById("urls").value, `${LIST}\n${OTHER}`);
+  assert.deepEqual(t.read, [LIST, OTHER]);
+  t.ctl.lists.splice(0).forEach((go) => go()); await settle();
+  assert.deepEqual(t.names(), ["v0", "v1", "o0", "o1"]);
+  await t.pasteFetch(LIST);   // nothing reads it now, so it can be asked for again
+  assert.deepEqual(t.read, [LIST, OTHER, LIST]);
+});
+
+test("the same for a single video, with one card, and the link that waits behind another is not read twice either", async () => {
+  const t = await boot({ [LIST]: list(1) });
+  t.ctl.holdLists = true;
+  await t.fetchLinks(`${LIST}\n${SINGLE}`);   // SINGLE waits for the list
+  await t.pasteFetch(OTHER);
+  assert.deepEqual(t.read, [LIST, OTHER]);
+  for (let i = 0; i < 3; i++) { t.ctl.lists.splice(0).forEach((go) => go()); await settle(); await t.answerAll(); }
+  assert.deepEqual(t.read, [LIST, OTHER, SINGLE]);
+  assert.deepEqual(t.names().sort(), ["other", "single", "v0"]);
+  assert.deepEqual(t.toasts(), []);
+});
+
+test("a link that failed is tried again by the next Paste & Fetch, also while its fetch still reads another", async () => {
+  const t = await boot({ [LIST]: list(1) });
+  t.ctl.holdLists = true;
+  t.ctl.bad = SINGLE;
+  await t.fetchLinks(`${SINGLE}\n${LIST}`);
+  assert.equal(t.d.querySelectorAll("#results .fetch-err").length, 1);
+  t.ctl.bad = "";
+  await t.pasteFetch(OTHER);
+  assert.deepEqual(t.read, [SINGLE, LIST, SINGLE], "its error card went, so it has to be read again");
+  t.stop.click(); await settle();
 });
 
 test("Stop counts the cards of every fetch since the button appeared, not the ones from before", async () => {
