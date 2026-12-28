@@ -149,6 +149,8 @@ Nothing else reaches out. The window downloads no spellcheck dictionary and make
 
 **Known issue (up to v1.5.8.2):** when the window shows a preview, the site that serves the picture can leave a cookie in it. The window then sends that cookie back to the same site with later previews, also after *Clear History* and a restart, so that site could tell it is the same app again. Pictures for your download history and the cookies you add under *Site Cookies* are not affected. Fixed in the next version, which also removes any cookie that was kept.
 
+**Known issue (up to v1.5.8.2):** a site that serves a preview picture can ask the window to send reports about it, with the picture's address, to an address that site picks, which can belong to someone else. The reports don't name the app. Fixed in the next version.
+
 All network activity is related to core functionality. We do not send telemetry or analytics.
 
 #### Thumbnail Fetching — Design Decision
