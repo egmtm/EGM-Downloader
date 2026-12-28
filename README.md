@@ -80,12 +80,12 @@
       <br/><sub><b>Splash Screen</b></sub>
     </td>
     <td align="center" width="33%">
-      <a href="screenshots/02-main-ui.png"><img src="screenshots/02-main-ui.png" width="260" alt="Main UI, Christmas theme"/></a>
-      <br/><sub><b>Main UI</b> (Christmas theme)</sub>
+      <a href="screenshots/02-main-ui.png"><img src="screenshots/02-main-ui.png" width="260" alt="Main UI, New Year theme"/></a>
+      <br/><sub><b>Main UI</b> (New Year theme)</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screenshots/03-advanced-panel.png"><img src="screenshots/03-advanced-panel.png" width="260" alt="Advanced Panel, Prague theme"/></a>
-      <br/><sub><b>Advanced Panel</b> (Prague theme)</sub>
+      <a href="screenshots/03-advanced-panel.png"><img src="screenshots/03-advanced-panel.png" width="260" alt="Advanced Panel, Three Kings Day theme"/></a>
+      <br/><sub><b>Advanced Panel</b> (Three Kings Day theme)</sub>
     </td>
   </tr>
 </table>
@@ -96,25 +96,12 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="screenshots/08-live-streams.png"><img src="screenshots/08-live-streams.png" width="271" alt="Live streams recording and a download running, La Perla theme"/></a>
-      <br/><sub><b>Live Streams</b> (La Perla theme)</sub>
+      <a href="screenshots/08-live-streams.png"><img src="screenshots/08-live-streams.png" width="271" alt="Live streams recording and a download running, Kwanzaa theme"/></a>
+      <br/><sub><b>Live Streams</b> (Kwanzaa theme)</sub>
     </td>
     <td align="center" width="50%">
-      <a href="screenshots/09-live-reconnecting.png"><img src="screenshots/09-live-reconnecting.png" width="371" alt="A live stream reconnecting, Three Kings Day theme"/></a>
-      <br/><sub><b>Live Stream Reconnecting</b> (Three Kings Day theme)</sub>
-    </td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <a href="screenshots/10-quit-when-done.png"><img src="screenshots/10-quit-when-done.png" width="308" alt="Quit when done countdown, New Year theme"/></a>
-      <br/><sub><b>Quit When Done</b> (New Year theme)</sub>
-    </td>
-    <td align="center" width="50%">
-      <a href="screenshots/06-advanced-plugins.png"><img src="screenshots/06-advanced-plugins.png" width="308" alt="Advanced Panel with the plugins list, SNES theme"/></a>
-      <br/><sub><b>Advanced Panel, Plugins</b> (SNES theme)</sub>
+      <a href="screenshots/09-live-reconnecting.png"><img src="screenshots/09-live-reconnecting.png" width="371" alt="A live stream reconnecting, New York theme"/></a>
+      <br/><sub><b>Live Stream Reconnecting</b> (New York theme)</sub>
     </td>
   </tr>
 </table>
@@ -122,12 +109,12 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="screenshots/04-all-themes.png"><img src="screenshots/04-all-themes.png" width="459" alt="All Themes, Bologna theme"/></a>
-      <br/><sub><b>All Themes</b> (Bologna theme)</sub>
+      <a href="screenshots/10-quit-when-done.png"><img src="screenshots/10-quit-when-done.png" width="308" alt="Quit when done countdown, First Light theme"/></a>
+      <br/><sub><b>Quit When Done</b> (First Light theme)</sub>
     </td>
     <td align="center" width="50%">
-      <a href="screenshots/11-theme-creator.png"><img src="screenshots/11-theme-creator.png" width="320" alt="Theme Creator with a custom theme, Night Mint"/></a>
-      <br/><sub><b>Theme Creator</b> (custom Night Mint theme)</sub>
+      <a href="screenshots/06-advanced-plugins.png"><img src="screenshots/06-advanced-plugins.png" width="308" alt="Advanced Panel with the plugins list, Dream Dust theme"/></a>
+      <br/><sub><b>Advanced Panel, Plugins</b> (Dream Dust theme)</sub>
     </td>
   </tr>
 </table>
@@ -135,12 +122,25 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="screenshots/05-subscriptions.png"><img src="screenshots/05-subscriptions.png" width="444" alt="Subscriptions, Buenos Aires theme"/></a>
-      <br/><sub><b>Subscriptions</b> (Buenos Aires theme)</sub>
+      <a href="screenshots/04-all-themes.png"><img src="screenshots/04-all-themes.png" width="459" alt="All Themes, Christmas theme"/></a>
+      <br/><sub><b>All Themes</b> (Christmas theme)</sub>
     </td>
     <td align="center" width="50%">
-      <a href="screenshots/07-download-history.png"><img src="screenshots/07-download-history.png" width="334" alt="Download History, Earth theme"/></a>
-      <br/><sub><b>Download History</b> (Earth theme)</sub>
+      <a href="screenshots/11-theme-creator.png"><img src="screenshots/11-theme-creator.png" width="320" alt="Theme Creator with a custom theme, Hot Cocoa"/></a>
+      <br/><sub><b>Theme Creator</b> (custom Hot Cocoa theme)</sub>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screenshots/05-subscriptions.png"><img src="screenshots/05-subscriptions.png" width="444" alt="Subscriptions, Polar Bear theme, coming in v1.6"/></a>
+      <br/><sub><b>Subscriptions</b> (Polar Bear theme, coming in v1.6)</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screenshots/07-download-history.png"><img src="screenshots/07-download-history.png" width="334" alt="Download History, Orthodox Christmas theme, coming in v1.6"/></a>
+      <br/><sub><b>Download History</b> (Orthodox Christmas theme, coming in v1.6)</sub>
     </td>
   </tr>
 </table>
