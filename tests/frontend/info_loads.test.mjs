@@ -311,6 +311,29 @@ test("a link that failed is tried again by the next Paste & Fetch, also while it
   t.stop.click(); await settle();
 });
 
+test("Clear while a link is read: nothing arrives later, and the same link can be fetched again", async () => {
+  const t = await boot({ [LIST]: list(2) });
+  t.ctl.holdLists = true;
+  for (const link of [LIST, SINGLE]) {   // a playlist, and a link the backend knows no entries for
+    t.read.length = 0;
+    await t.pasteFetch(link);
+    t.d.getElementById("clear-btn").click(); await settle();
+    const first = t.ctl.lists.splice(0);
+    assert.equal(t.d.getElementById("fetch-btn").disabled, false);
+    assert.equal(t.stop.style.display, "none");
+    await t.pasteFetch(link);
+    assert.deepEqual(t.read, [link, link], "read again, not taken for one that is already in the list");
+    first.forEach((go) => go()); await settle();
+    assert.equal(t.w.eval("items.length"), 0, "the first answer came after Clear");
+    assert.equal(t.cards(), 1, "the placeholder of the second");
+    t.ctl.lists.splice(0).forEach((go) => go()); await settle(); await t.answerAll();
+    assert.equal(t.w.eval("items.length"), t.cards());
+    assert.deepEqual(t.names(), link === LIST ? ["v0", "v1"] : ["single"]);
+    t.d.getElementById("clear-btn").click(); await settle();
+  }
+  assert.deepEqual(t.toasts(), []);
+});
+
 test("Stop counts the cards of every fetch since the button appeared, not the ones from before", async () => {
   const t = await boot({ [LIST]: list(1), [OTHER]: list(3, "o"), "https://e.com/third": list(1, "t") });
   await t.fetchLinks(LIST);
