@@ -35,6 +35,12 @@ const HOST    = '127.0.0.1';
 const EGM_TOKEN = crypto.randomBytes(32).toString('hex');
 const APP_URL = `http://${HOST}:${PORT}`;
 
+// ── No error reports for other sites ─────────────────────────
+// Any site can ask Chromium to report how requests to it went, to an address the site picks. For a
+// preview picture that report holds the picture's address. Dropping the headers that ask for it does
+// not help, Chromium reads them first. The app uses neither feature. Before the app is ready.
+app.commandLine.appendSwitch('disable-features', 'NetworkErrorLogging,Reporting');
+
 // ── Settings file (~/.local/share/egm-downloader/) ───────────────────────────
 const SETTINGS_FILE = path.join(
   os.homedir(), '.local', 'share', 'egm-downloader', 'egm_settings.json'
@@ -631,6 +637,8 @@ async function createWindow() {
     try { await mainWindow.webContents.session.clearCache(); } catch {}
     // Cookies an earlier version kept from the preview pictures' hosts.
     try { await mainWindow.webContents.session.clearStorageData({ storages: ['cookies'] }); } catch {}
+    // The names of the hosts the window has connected to, which clearCache leaves (Clear History uses this call too).
+    try { await mainWindow.webContents.session.clearData({ dataTypes: ['cache'] }); } catch {}
     mainWindow.loadURL(APP_URL);
     hardenWindow(mainWindow);
 
