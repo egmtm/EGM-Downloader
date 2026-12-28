@@ -313,6 +313,9 @@ document.getElementById('clear-btn').addEventListener('click', () => {
   }
   setDlAllVisible(false);
   items = active;
+  // A link that is still being read goes with its card, as after Stop: nothing arrives later, and it can be fetched again.
+  fetchRuns.clear();
+  document.getElementById('fetch-btn').disabled = false;
   updateQueueArrows();
   pumpInfoLoads();   // the info of the cards that went is not loaded
   if (_bulkRun) _bulkRun.refresh();   // the cards Clear took no longer count in the bar

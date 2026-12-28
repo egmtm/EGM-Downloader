@@ -47,4 +47,5 @@ def test_each_start_forgets_the_hosts_the_window_connected_to(rel):
     src = read_source(rel)
     call = "try { await mainWindow.webContents.session.clearData({ dataTypes: ['cache'] }); } catch {}"
     assert src.count(call) == 1
+    assert f"\n    {call}\n" in src, "a line of its own, not in a comment"
     assert 0 < src.index("await waitForFlask();") < src.index(call) < src.index("mainWindow.loadURL(APP_URL);")
