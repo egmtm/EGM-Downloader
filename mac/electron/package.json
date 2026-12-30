@@ -108,6 +108,12 @@
       },
       "icon": "../../static/icon.icns"
     },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    },
     "electronLanguages": [
       "en"
     ],

@@ -19,9 +19,12 @@
 //   a process argument to the binary itself.
 //
 // What this hook does:
-//   1. Renames the bundled executable from 'egm-downloader' to
+//   1. Turns off, in the bundled executable, running as plain Node,
+//      NODE_OPTIONS and the inspector, and lets it load the app only from
+//      app.asar, as in the Windows installer.
+//   2. Renames that executable from 'egm-downloader' to
 //      'egm-downloader-bin'.
-//   2. Drops a tiny POSIX-shell wrapper at 'egm-downloader' that exec's
+//   3. Drops a tiny POSIX-shell wrapper at 'egm-downloader' that exec's
 //      the real binary, with --no-sandbox prepended to argv inside an
 //      AppImage (its runtime sets APPIMAGE and APPDIR, and the wrapper is
 //      in APPDIR), and passes every option on.
@@ -48,6 +51,18 @@ exports.default = async function afterPack(context) {
   if (!fs.existsSync(wrapperPath)) {
     throw new Error(`afterPack: expected executable at ${wrapperPath} but it was not found.`);
   }
+
+  // The app uses none of these, and Electron ships with all four the other way. Set here and not with
+  // electronFuses in package.json: electron-builder sets those after this hook, in the file named
+  // executableName, which is the wrapper by then, and the build stops.
+  const { flipFuses, FuseVersion, FuseV1Options } = require('@electron/fuses');
+  await flipFuses(wrapperPath, {
+    version: FuseVersion.V1,
+    [FuseV1Options.RunAsNode]: false,
+    [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
+    [FuseV1Options.EnableNodeCliInspectArguments]: false,
+    [FuseV1Options.OnlyLoadAppFromAsar]: true,
+  });
 
   // If a previous build left a -bin behind, drop it before renaming.
   if (fs.existsSync(realBinPath)) fs.unlinkSync(realBinPath);
