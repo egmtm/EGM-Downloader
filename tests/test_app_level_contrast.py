@@ -14,6 +14,7 @@ colour outside it.
 
 Every platform ships templates/ (Linux and Mac package it from the repo root).
 """
+import math
 import re
 from pathlib import Path
 
@@ -104,6 +105,50 @@ def test_history_badges_take_their_lightness_from_a_solid_colour(tree):
     for key, v in _theme_vars(tree).items():
         assert re.fullmatch(r"#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)", v["--surf"]), (
             f"{key}: --surf is not a solid colour, so the History badge colours would be dropped")
+
+
+def _oklch_l(rgb):
+    f = lambda v: v / 255 / 12.92 if v / 255 <= .04045 else ((v / 255 + .055) / 1.055) ** 2.4
+    r, g, b = map(f, rgb)
+    return (.2104542553 * (.4122214708 * r + .5363325363 * g + .0514459929 * b) ** (1 / 3)
+            + .7936177850 * (.2119034982 * r + .6806995451 * g + .1073969566 * b) ** (1 / 3)
+            - .0040720468 * (.0883024619 * r + .2817188376 * g + .6299787005 * b) ** (1 / 3))
+
+
+def _oklch_rgb(lightness, chroma, hue):
+    a, b = chroma * math.cos(math.radians(hue)), chroma * math.sin(math.radians(hue))
+    x, y, z = ((lightness + p * a + q * b) ** 3 for p, q in
+               ((.3963377774, .2158037573), (-.1055613458, -.0638541728), (-.0894841775, -1.2914855480)))
+    lin = (4.0767416621 * x - 3.3077115913 * y + .2309699292 * z,
+           -1.2684380046 * x + 2.6097574011 * y - .3413193965 * z,
+           -.0041960863 * x - .7034186147 * y + 1.7076147010 * z)
+    return tuple(round(255 * (12.92 * v if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055))
+                 for v in (min(max(c, 0), 1) for c in lin))
+
+
+@pytest.mark.parametrize("tree", TREES)
+def test_history_badges_read_on_every_theme(tree):
+    """The badges are light on a dark theme, and one light blue or purple for all of them faded into the mid tone
+    ones (Amiga 2.9:1). A row lies on --bg, each colour of it when it is a gradient, and on --surf2 when hovered:
+    4.5:1 on the first; on the second, which only shows under the pointer, a few themes stay just under."""
+    css = (ROOT / tree / "history.html").read_text(encoding="utf-8")
+    block = next(b for c, b in _supports_blocks(css) if "oklch(from" in c)
+    rules = re.findall(r"\.fmt-(mp3|mp4|flac)[^{]*\{color:oklch\(from var\(--surf\) calc\(\.35 \+ \(max\(([\d.]+), l \+ ([\d.]+)\) - \.35\)"
+                       r" \* \(1 - clamp\(0, \(l - \.62\) \* 1000, 1\)\)\) ([\d.]+) ([\d.]+)\)\}", block)
+    assert [r[0] for r in rules] == ["mp3", "mp4", "flac"], "a History badge colour changed shape"
+    low = []
+    for key, v in _theme_vars(tree).items():
+        light = _oklch_l(_rgb(v["--surf"]))
+        for (name, floor, lift, chroma, hue), tint in zip(rules, _BADGE_TINTS):
+            on_dark = 1 - min(max((light - .62) * 1000, 0), 1)
+            text = _oklch_rgb(.35 + (max(float(floor), light + float(lift)) - .35) * on_dark, float(chroma), float(hue))
+            at_rest = [] if key in ("windows95", "windows98") else re.findall(r"#[0-9a-fA-F]{6}\b", v["--bg"])   # those two: white, below
+            for where, colours, goal in (("a row", at_rest, 4.5), ("a hovered row", [v["--surf2"]], 4.1)):
+                for c in colours:
+                    ratio = _ratio(text, tuple(round(t * .1 + b * .9) for t, b in zip(tint, _rgb(c))))
+                    if ratio < goal:
+                        low.append(f"{key} {name} on {where}: {ratio:.2f}")
+    assert not low, f"{tree}: {low}"
 
 
 @pytest.mark.parametrize("tree", TREES)

@@ -87,8 +87,8 @@ def _sec_event(event: str) -> None:
         if log_path.exists() and log_path.stat().st_size > 5 * 1024 * 1024:
             for i in range(2, 0, -1):
                 src = log_dir / f'security.log.{i}'
-                if src.exists(): src.rename(log_dir / f'security.log.{i + 1}')
-            log_path.rename(log_dir / 'security.log.1')
+                if src.exists(): os.replace(src, log_dir / f'security.log.{i + 1}')   # not rename: Windows refuses one onto a file that exists
+            os.replace(log_path, log_dir / 'security.log.1')
         with log_path.open('a', encoding='utf-8') as _f:
             _f.write(line + '\n')
     except Exception:
@@ -317,7 +317,8 @@ def _verify_upstream_checksum(local_path, checksum_url, filename):
         if not expected:
             _sec_event(f"Checksum: no entry found for {filename!r} in {checksum_url}")
             return False, f"No checksum entry found for {filename} — install aborted (try again later)"
-        actual = hashlib.sha256(local_path.read_bytes()).hexdigest().lower()
+        with open(local_path, "rb") as f:   # read in blocks: the ffmpeg archive is well over 100 MB
+            actual = hashlib.file_digest(f, "sha256").hexdigest()
         if actual != expected:
             _sec_event(f"Checksum mismatch for {filename!r}: expected {expected}, got {actual}")
             return False, (f"Checksum mismatch for {filename}. "
@@ -391,6 +392,13 @@ def _no_dns_prefetch(response):
     response.headers["X-DNS-Prefetch-Control"] = "off"
     return response
 
+@app.after_request
+def _no_framing(response):
+    """No other page, on the web or on this computer, can show the app inside a frame of its own. The
+    app's windows open each page on its own, never in a frame. Said on every response."""
+    response.headers["X-Frame-Options"] = "DENY"
+    return response
+
 # ── Paths ──────────────────────────────────────────────────────────────────────
 # The packaged build keeps this file in resources\app and its shell passes the install folder (the
 # folder of the exe) in EGM_INSTALL_DIR: everything kept beside the app (settings, history, data,
@@ -439,8 +447,8 @@ def get_data_dir() -> Path:
     return BASE_DIR
 
 # ── App version — keep in sync with index.html build stamp ───────────────────
-APP_VERSION           = "1.5.8.2"
-APP_BUILD             = 183
+APP_VERSION           = "1.5.8.3"
+APP_BUILD             = 184
 APP_UPDATE_URL        = "https://egerena.com/apps/egm-version.json"
 APP_UPDATE_ZIP_URL    = "https://egerena.com/apps/EGMd.zip"
 
@@ -745,7 +753,9 @@ def _is_internal_host(host: str) -> bool:
         except ValueError:
             return True
         if (ip.is_private or ip.is_loopback or ip.is_link_local
-                or ip.is_reserved or ip.is_multicast or ip.is_unspecified):
+                or ip.is_reserved or ip.is_multicast or ip.is_unspecified
+                or getattr(ip, "is_site_local", False)   # fec0::/10, the old private IPv6 range: is_private leaves it out
+                or (getattr(ip, "ipv4_mapped", None) or ip) in ipaddress.ip_network("100.64.0.0/10")):   # shared range some VPNs use: neither private nor global to Python
             return True
     return False
 
@@ -781,7 +791,7 @@ class _ThumbRedirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         host = urllib.parse.urlparse(newurl).hostname or ""
         if not newurl.startswith("https://") or _is_internal_host(host):
-            _sec_event(f"Thumbnail redirect rejected (not HTTPS or internal host): {host!r}")
+            _sec_event("Thumbnail redirect rejected (not HTTPS or internal host)")
             raise urllib.error.HTTPError(newurl, code, "redirect refused", headers, fp)
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -808,7 +818,7 @@ def _fetch_thumbnail(url: str, user_agent: str) -> bytes:
     # SSRF guard: never let a thumbnail URL point the backend at an internal host.
     _thumb_host = urllib.parse.urlparse(url).hostname or ""
     if _is_internal_host(_thumb_host):
-        _sec_event(f"Thumbnail URL rejected (internal/unresolvable host): {_thumb_host!r}")
+        _sec_event("Thumbnail URL rejected (internal/unresolvable host)")
         return b""
     CAP = _THUMB_CAP
     try:
@@ -818,7 +828,7 @@ def _fetch_thumbnail(url: str, user_agent: str) -> bytes:
         # 302 to an internal address (mirrors _safe_urlopen's redirect guard).
         final_host = urllib.parse.urlparse(req.url).hostname or ""
         if _is_internal_host(final_host):
-            _sec_event(f"Thumbnail redirect rejected (internal host): {final_host!r}")
+            _sec_event("Thumbnail redirect rejected (internal host)")
             req.close()
             return b""
         # Reject non-image responses before reading the body
@@ -4017,7 +4027,11 @@ _show_window_flag = threading.Event()
 
 @app.route("/api/show-window", methods=["POST"])
 def show_window():
-    """Signal from launch.py — app already running, bring window to front."""
+    """Signal from launch.py — app already running, bring window to front.
+    It carries no token, so it takes JSON only, as launch.py sends it: any web page can send a form
+    here, but not JSON (the browser would ask this app first, and it never agrees)."""
+    if not request.is_json:
+        return jsonify({"error": "JSON only"}), 415
     _show_window_flag.set()
     return jsonify({"ok": True})
 
@@ -4231,6 +4245,17 @@ def subscriptions_page(): return render_template("subscriptions.html", egm_token
 
 # ── Subscriptions API ─────────────────────────────────────────────────────────
 
+_YOUTUBE_HOST_RE = _re.compile(r"(?:[a-z0-9-]+\.)*youtube(?:kids)?\.com|youtu\.be")   # YouTube Kids has the same channels and video ids
+
+def _is_youtube_url(url):
+    """The host itself, never a part of the text: youtube.com.example.com and example.com/youtube.com are
+    other sites. A backslash is refused, since programs do not agree on which side of it the host is."""
+    try:
+        host = urllib.parse.urlparse(url).hostname or ""
+    except ValueError:
+        return False
+    return "\\" not in url and _YOUTUBE_HOST_RE.fullmatch(host) is not None
+
 @app.route("/api/subscriptions", methods=["GET"])
 def get_subscriptions():
     return jsonify({"subscriptions": _load_subscriptions()})
@@ -4241,6 +4266,10 @@ def add_subscription():
     url = _text(data.get("url")).strip()
     if not url or not url.startswith(("http://", "https://")):
         return jsonify({"error": "Valid HTTP(S) URL is required"}), 400
+    # The Subscriptions window builds each video's link as a YouTube one
+    if not _is_youtube_url(url):
+        return jsonify({"error": "Subscriptions works with YouTube channels and playlists only.",
+                        "error_key": "subscriptions.error.youtube_only"}), 400
 
     name = _text(data.get("name"))[:200].strip()
 

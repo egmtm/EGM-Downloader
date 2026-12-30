@@ -7,7 +7,10 @@ plus seasonalVisibleKeys). js/_theme.html (main picker) and themes.html (Themes
 window) both call it. Root = Linux byte parity is covered by
 test_parity.test_theme_counts_linux_parity.
 """
+import os
 import re
+
+import pytest
 from conftest import read_source
 
 
@@ -59,3 +62,12 @@ def test_both_windows_use_the_shared_table():
             assert private not in src, f"{rel} has its own seasonal table again ({private})"
     assert "{% include 'theme_data.html' %}" in read_source("templates/js/_theme.html")
     assert "{% include 'theme_data.html' %}" in read_source("templates/themes.html")
+
+
+@pytest.mark.skipif(os.environ.get("EGM_ALL_THEMES") == "1", reason="a local test build that shows every theme")
+def test_seasonal_themes_follow_their_dates():
+    """A test build can show every seasonal theme, to look at them out of season, by leaving seasonalVisibleKeys
+    early. That must never be committed for real: the function has one way out, the set it worked out from the dates."""
+    body = re.search(r"^function seasonalVisibleKeys\(now = new Date\(\)\) \{\n(.*?)^\}", _theme_data(), re.DOTALL | re.MULTILINE).group(1)
+    assert re.findall(r"^  (?:if .*)?return\b.*", body, re.MULTILINE) == ["  return visible;"], "seasonal themes do not follow their dates"
+    assert re.findall(r"visible = .*", body) == ["visible = new Set();"]

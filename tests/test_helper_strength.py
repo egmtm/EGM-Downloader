@@ -133,13 +133,20 @@ def test_safe_urlopen_lets_an_allowed_host_through(backend, monkeypatch):
 
 # ── _is_internal_host and the thumbnail download ────────────────────────────────────────────
 
-@pytest.mark.parametrize("host", ["127.0.0.1", "10.1.2.3", "192.168.1.10", "172.16.0.5", "169.254.169.254", "::1", "0.0.0.0"])
+@pytest.mark.parametrize("host", ["127.0.0.1", "10.1.2.3", "192.168.1.10", "172.16.0.5", "169.254.169.254", "::1", "0.0.0.0", "fec0::1"])
 def test_internal_addresses_are_internal(backend, host):
     assert backend._is_internal_host(host) is True
 
 
-def test_a_public_address_is_not_internal(backend):
-    assert backend._is_internal_host("8.8.8.8") is False
+@pytest.mark.parametrize("host", ["100.64.0.0", "100.64.0.1", "100.100.100.100", "100.127.255.255", "::ffff:100.64.0.1"])
+def test_the_shared_address_range_some_vpns_use_is_internal(backend, host):
+    """100.64.0.0/10: Python calls it neither private nor global. The shell's own check refuses it too."""
+    assert backend._is_internal_host(host) is True
+
+
+@pytest.mark.parametrize("host", ["8.8.8.8", "100.63.255.255", "100.128.0.0"])
+def test_a_public_address_is_not_internal(backend, host):
+    assert backend._is_internal_host(host) is False
 
 
 def test_an_empty_or_unresolvable_host_counts_as_internal(backend, monkeypatch):

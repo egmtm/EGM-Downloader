@@ -166,7 +166,7 @@ Full install steps for each system are on its platform page.
 <summary><b>Windows</b></summary>
 
 🔗 **Platform page:** [windows.egmdownloader.app](https://windows.egmdownloader.app)  
-**Latest:** v1.5.8.2  
+**Latest:** v1.5.8.3  
 **Download:** [EGMd.zip](https://egerena.com/apps/EGMd.zip) (122 MB · ~800 MB after install)  
 **SHA256:** `0e384f0b9150723876f512cc3b0630bf11f95d208cdf3016e33bdc2016a4d5f5`  
 **Install:** Extract `EGMd.zip`, run `egm-setup.exe` and follow the installer. Then paste a video URL, fetch the info, and click Download.  
@@ -179,7 +179,7 @@ Full install steps for each system are on its platform page.
 <details>
 <summary><b>Windows Portable</b></summary>
 
-**Latest:** v1.5.8.2  
+**Latest:** v1.5.8.3  
 **Download:** [EGMd-portable.zip](https://egerena.com/apps/EGMd-portable.zip) (730 KB · ~1 GB after first run)  
 **SHA256:** `bf3ce6a8c1436ed9942df96b553e6646382fb61ec02517e368448769fae14980`  
 **Install:** Extract `EGMd-portable.zip` and run `EGM Downloader.exe`. Settings and data stay in the same folder, so you can take it anywhere.  
@@ -194,7 +194,7 @@ Full install steps for each system are on its platform page.
 <summary><b>macOS</b></summary>
 
 🔗 **Platform page:** [mac.egmdownloader.app](https://mac.egmdownloader.app)  
-**Latest:** v1.5.8.2  
+**Latest:** v1.5.8.3  
 **Download:** [EGMdM.zip](https://egerena.com/apps/EGMdM.zip) (146 MB · ~300 MB after install)  
 **SHA256:** `112ed4cf9ffb3551aa91d80c46a7caea200aa0c828ba24cd931e330b9a963c44`  
 **Install:** Extract `EGMdM.zip`, open the `.dmg`, drag "EGM Downloader" to Applications, and launch it.  
@@ -208,7 +208,7 @@ Full install steps for each system are on its platform page.
 <summary><b>Linux (AppImage, .deb, .rpm)</b></summary>
 
 🔗 **Platform page:** [linux.egmdownloader.app](https://linux.egmdownloader.app)  
-**Latest:** v1.5.8.2  
+**Latest:** v1.5.8.3  
 **Download:** [EGMdL.zip](https://egerena.com/apps/EGMdL.zip) (172 MB · ~300 MB after install)  
 **SHA256:** `1f5e787936adae1fcf97a91bea431e0c11080a1ea1a1555e99352999f88fb709`  
 **Install:** Extract `EGMdL.zip`, make it executable with `chmod +x "EGM Downloader.AppImage"`, then double-click to launch (or run it from a terminal).  
@@ -363,7 +363,7 @@ If you're unsure whether your use case is legal, consult a legal professional in
 ## 🛠️ For Developers
 
 <p>
-  <img src="https://img.shields.io/badge/Electron-45.8.2-47848F?logo=electron&logoColor=white" alt="Electron"/>
+  <img src="https://img.shields.io/badge/Electron-45.8.3-47848F?logo=electron&logoColor=white" alt="Electron"/>
   <img src="https://github.com/egmtm/EGM-Downloader/workflows/Validate%20Version%20Sync/badge.svg" alt="Version Sync"/>
   <img src="https://github.com/egmtm/EGM-Downloader/workflows/Lint%20Python/badge.svg" alt="Python Lint"/>
   <img src="https://github.com/egmtm/EGM-Downloader/workflows/Lint%20JavaScript/badge.svg" alt="JavaScript Lint"/>

@@ -28,6 +28,12 @@ const HOST    = '127.0.0.1';
 const EGM_TOKEN = crypto.randomBytes(32).toString('hex');
 const APP_URL = `http://${HOST}:${PORT}`;
 
+// ── No error reports for other sites ─────────────────────────
+// Any site can ask Chromium to report how requests to it went, to an address the site picks. For a
+// preview picture that report holds the picture's address. Dropping the headers that ask for it does
+// not help, Chromium reads them first. The app uses neither feature. Before the app is ready.
+app.commandLine.appendSwitch('disable-features', 'NetworkErrorLogging,Reporting');
+
 // ── Settings file (~/.local/share/egm-downloader/) ───────────────────────────
 const SETTINGS_FILE = path.join(
   os.homedir(), '.local', 'share', 'egm-downloader', 'egm_settings.json'
@@ -394,7 +400,9 @@ async function startFlask() {
   flaskProc = spawn(python, bundled ? ['-E', '-s', appPy] : [appPy], {
     cwd: path.join(__dirname, '..'),
     env: bundled ? bundledPythonEnv(env) : env,
-    stdio: 'inherit',
+    // Not 'inherit': what the backend prints (the site of each download, for one) could end up in a
+    // system log that Clear History can't reach. The app's own debug log has it, and that is cleared.
+    stdio: 'ignore',
     detached: false,
   });
 
@@ -617,6 +625,10 @@ async function createWindow() {
     await waitForFlask();
     splashProgress(85, 6);   // backend answers
     try { await mainWindow.webContents.session.clearCache(); } catch {}
+    // Cookies an earlier version kept from the preview pictures' hosts.
+    try { await mainWindow.webContents.session.clearStorageData({ storages: ['cookies'] }); } catch {}
+    // The names of the hosts the window has connected to, which clearCache leaves (Clear History uses this call too).
+    try { await mainWindow.webContents.session.clearData({ dataTypes: ['cache'] }); } catch {}
     mainWindow.loadURL(APP_URL);
     hardenWindow(mainWindow);
 
@@ -1136,13 +1148,23 @@ app.whenReady().then(async () => {
   });
   // A finished download's picture (see History thumbnails above): the page's /api/status answers name it.
   session.defaultSession.webRequest.onCompleted(noticeThumbnail);
+  // Clear History also empties the window's cache: it keeps the addresses of the preview pictures and
+  // the list of downloads as the page last read it, on disk until the next start. This call also
+  // forgets which hosts the window has connected to (clearCache does not).
+  session.defaultSession.webRequest.onResponseStarted({ urls: [APP_URL + '/api/history/clear'] }, (details) => {
+    if (details.statusCode === 200) session.defaultSession.clearData({ dataTypes: ['cache'] }).catch(() => {});
+  });
   // Content-Security-Policy: applied to all responses from Flask
   // 'unsafe-inline' for scripts/styles required because templates use inline JS/CSS.
   // External scripts, frames, objects, plugins, non-self connections all blocked.
+  // No answer leaves a cookie. The app uses none, and one kept from a preview picture's host would go
+  // back to it with every later preview, also after a restart.
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+    const headers = { ...details.responseHeaders };
+    for (const name of Object.keys(headers)) if (name.toLowerCase() === 'set-cookie') delete headers[name];
     callback({
       responseHeaders: {
-        ...details.responseHeaders,
+        ...headers,
         'Content-Security-Policy': [
           "default-src 'self'; " +
           "script-src 'self' 'unsafe-inline'; " +

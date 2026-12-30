@@ -884,17 +884,19 @@ test("a running card removed with the red X leaves the count", async () => {
   assert.match(barText(t), /^Downloading: 0 \/ 1 done {2}\(1 active\)/);
 });
 
-test("the info of a card that arrives after its download is done does not rebuild the card", async () => {
+test("a card's info is asked for once, so nothing arrives after its download is done and rebuilds the card", async () => {
   const t = await boot();
   t.ctl.holdInfo = true;
   await t.fetchLinks(A);                         // a stub card: its own info request is held
-  t.all(); await settle();                       // the run asks for the info itself, held too
-  t.ctl.held[1](); await settle(200);            // the run's answer comes first: the download starts
+  t.all(); await settle();                       // the run waits for that same answer
+  assert.equal(t.ctl.held.length, 1, "one request for the card and the run");
+  t.ctl.held[0](); await settle(200);            // the download starts
   assert.deepEqual(t.log.download, [A]);
   t.finish("j1"); await t.tick(); await t.tick();
   const card = t.card(0);
   assert.equal(t.d.getElementById("st0").textContent.trim(), en.strings["card.status.done"]);
-  t.ctl.held[0](); await settle(200);            // now the card's own info lands, while the card still reads Done
+  await settle(200);
+  assert.equal(t.ctl.held.length, 1, "nothing more was asked");
   assert.equal(t.card(0), card);
   assert.equal(t.d.getElementById("st0").textContent.trim(), en.strings["card.status.done"], "still Done, not Ready again");
   assert.equal(t.d.getElementById("dl0").style.display, "none", "no Download button comes back on a card that is about to leave");
@@ -933,25 +935,26 @@ test("removing the only card of a run ends it quietly", async () => {
 
 // ── A card whose info arrives while its download starts keeps its Cancel and Stop and save ──
 
-// Three live links; the info of the third is still loading when Download all is clicked (the page asks
-// twice for it: the card's own load and the one the download makes). order says which answer comes first.
-async function liveStubRun(order) {
+// Three live links; the info of the third is still loading when Download all is clicked. The download waits for
+// that same answer (one request for both). rebuilt: the card is drawn again while its download runs.
+const rebuild = (t, n) => t.w.eval(`renderCard(document.getElementById('st${n}').closest('.vcard'), items.find(i => i.id === ${n}))`);
+async function liveStubRun(rebuilt) {
   const t = await boot();
   t.ctl.live = true; t.ctl.holdInfo = true;
   t.w.eval("document.getElementById('concurrency-sel').value = '10'");
   await t.fetchLinks(`${A}\n${B}\n${C}`);       // held[0..2]: the cards' own info loads
   t.ctl.held[0](); t.ctl.held[1](); await settle();   // A and B are complete cards, C is still a stub
-  t.all(); await settle();                          // A, B start; C asks for its info again: held[3]
-  assert.equal(t.ctl.held.length, 4);
-  const first = order === "download-first" ? 3 : 2;
-  t.ctl.held[first](); await settle();
-  t.ctl.held[first === 3 ? 2 : 3](); await settle();
+  t.all(); await settle();                          // A, B start; C's download waits for its info
+  assert.equal(t.ctl.held.length, 3, "C's info is not asked for a second time");
+  t.ctl.held[2](); await settle();
+  if (rebuilt) { rebuild(t, 2); await settle(); }
   return t;
 }
 
-for (const order of ["download-first", "card-first"]) {
+for (const rebuilt of [false, true]) {
+  const order = rebuilt ? "drawn again while it runs" : "one answer for both";
   test(`a live card whose info arrives as its download starts (${order}) keeps Cancel and Stop and save`, async () => {
-    const t = await liveStubRun(order);
+    const t = await liveStubRun(rebuilt);
     assert.deepEqual(t.log.download, [A, B, C], "all three are recording");
     assert.equal(t.ev("items[2].status"), "downloading");
     const vis = (id) => { const e = t.d.getElementById(id); return !!e && e.style.display !== "none"; };
@@ -963,7 +966,7 @@ for (const order of ["download-first", "card-first"]) {
   });
 
   test(`the same card, when its job fails (${order}), shows no leftover Cancel`, async () => {
-    const t = await liveStubRun(order);
+    const t = await liveStubRun(rebuilt);
     t.jobs.j3 = { status: "error", error: "x" }; await t.tick(); await t.tick();
     assert.equal(t.ev("items[2].status"), "error");
     const shown = (id) => { const e = t.d.getElementById(id); return !!e && e.style.display !== "none"; };
@@ -972,16 +975,16 @@ for (const order of ["download-first", "card-first"]) {
   });
 }
 
-test("a card started on its own whose info load lands after the download began keeps Cancel and Stop and save, and its poller follows the rebuilt card", async () => {
+test("a card started on its own while its info loads, and drawn again after the download began, keeps Cancel and Stop and save, and its poller follows the rebuilt card", async () => {
   const t = await boot();
   t.ctl.live = true; t.ctl.holdInfo = true;
   await t.fetchLinks(A);                                   // held[0]: the card's own info load
   t.w.eval("showModal = async () => 'name'");
-  t.d.getElementById("dl0").click(); await settle();       // the stub asks for its info again: held[1]
-  assert.equal(t.ctl.held.length, 2);
-  t.ctl.held[1](); await settle();                         // that answer starts the download
+  t.d.getElementById("dl0").click(); await settle();       // the download waits for that load
+  assert.equal(t.ctl.held.length, 1, "the info is not asked for a second time");
+  t.ctl.held[0](); await settle();                         // the answer starts the download
   assert.equal(t.ev("items[0].status"), "downloading");
-  t.ctl.held[0](); await settle();                         // the card's own load lands afterwards and rebuilds the card
+  rebuild(t, 0); await settle();
   const shown = (id) => { const e = t.d.getElementById(id); return !!e && e.style.display !== "none"; };
   assert.ok(shown("cancel0") && shown("stop0"), "Cancel and Stop and save are on the card");
   assert.ok(!shown("dl0"), "no Download button on a running card");

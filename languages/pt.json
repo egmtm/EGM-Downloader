@@ -276,6 +276,7 @@
     "subscriptions.btn.download_selected": "Baixar selecionados",
     "subscriptions.btn.load_more": "Carregar mais ({0} de {1})",
     "subscriptions.error.fetch_failed": "Falha ao obter",
+    "subscriptions.error.youtube_only": "As inscrições funcionam apenas com canais e playlists do YouTube.",
     "subscriptions.btn.add": "+ Adicionar",
     "subscriptions.btn.fetch_all": "Obter tudo",
     "subscriptions.btn.starting": "Iniciando...",
