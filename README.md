@@ -71,7 +71,7 @@
 
 ## 🖼️ Screenshots
 
-> 📸 *Screenshots of v1.5.8.2, WAVES. The UI is identical across Windows, macOS, and Linux.*
+> 📸 *Screenshots of v1.5.8.3, INERTIA. The UI is identical across Windows, macOS, and Linux.*
 
 <table>
   <tr>
@@ -84,8 +84,8 @@
       <br/><sub><b>Main UI</b> (New Year theme)</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screenshots/03-advanced-panel.png"><img src="screenshots/03-advanced-panel.png" width="260" alt="Advanced Panel, Three Kings Day theme"/></a>
-      <br/><sub><b>Advanced Panel</b> (Three Kings Day theme)</sub>
+      <a href="screenshots/03-advanced-panel.png"><img src="screenshots/03-advanced-panel.png" width="260" alt="Advanced Panel, Montmartre theme"/></a>
+      <br/><sub><b>Advanced Panel</b> (Montmartre theme)</sub>
     </td>
   </tr>
 </table>
@@ -96,12 +96,12 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="screenshots/08-live-streams.png"><img src="screenshots/08-live-streams.png" width="271" alt="Live streams recording and a download running, Kwanzaa theme"/></a>
-      <br/><sub><b>Live Streams</b> (Kwanzaa theme)</sub>
+      <a href="screenshots/08-live-streams.png"><img src="screenshots/08-live-streams.png" width="271" alt="Live streams recording and a download running, Las Letras de Ponce theme"/></a>
+      <br/><sub><b>Live Streams</b> (Las Letras de Ponce theme)</sub>
     </td>
     <td align="center" width="50%">
-      <a href="screenshots/09-live-reconnecting.png"><img src="screenshots/09-live-reconnecting.png" width="371" alt="A live stream reconnecting, New York theme"/></a>
-      <br/><sub><b>Live Stream Reconnecting</b> (New York theme)</sub>
+      <a href="screenshots/09-live-reconnecting.png"><img src="screenshots/09-live-reconnecting.png" width="371" alt="A live stream reconnecting, Kwanzaa theme"/></a>
+      <br/><sub><b>Live Stream Reconnecting</b> (Kwanzaa theme)</sub>
     </td>
   </tr>
 </table>
@@ -113,8 +113,8 @@
       <br/><sub><b>Quit When Done</b> (First Light theme)</sub>
     </td>
     <td align="center" width="50%">
-      <a href="screenshots/06-advanced-plugins.png"><img src="screenshots/06-advanced-plugins.png" width="308" alt="Advanced Panel with the plugins list, Dream Dust theme"/></a>
-      <br/><sub><b>Advanced Panel, Plugins</b> (Dream Dust theme)</sub>
+      <a href="screenshots/06-advanced-plugins.png"><img src="screenshots/06-advanced-plugins.png" width="308" alt="Advanced Panel with the plugins list, Prism theme"/></a>
+      <br/><sub><b>Advanced Panel, Plugins</b> (Prism theme)</sub>
     </td>
   </tr>
 </table>
@@ -122,12 +122,12 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="screenshots/04-all-themes.png"><img src="screenshots/04-all-themes.png" width="459" alt="All Themes, Christmas theme"/></a>
-      <br/><sub><b>All Themes</b> (Christmas theme)</sub>
+      <a href="screenshots/04-all-themes.png"><img src="screenshots/04-all-themes.png" width="459" alt="All Themes, Three Kings Day theme"/></a>
+      <br/><sub><b>All Themes</b> (Three Kings Day theme)</sub>
     </td>
     <td align="center" width="50%">
-      <a href="screenshots/11-theme-creator.png"><img src="screenshots/11-theme-creator.png" width="320" alt="Theme Creator with a custom theme, Hot Cocoa"/></a>
-      <br/><sub><b>Theme Creator</b> (custom Hot Cocoa theme)</sub>
+      <a href="screenshots/11-theme-creator.png"><img src="screenshots/11-theme-creator.png" width="320" alt="Theme Creator with a custom theme, Midnight Toast"/></a>
+      <br/><sub><b>Theme Creator</b> (custom Midnight Toast theme)</sub>
     </td>
   </tr>
 </table>
@@ -135,12 +135,12 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="screenshots/05-subscriptions.png"><img src="screenshots/05-subscriptions.png" width="444" alt="Subscriptions, Polar Bear theme, coming in v1.6"/></a>
-      <br/><sub><b>Subscriptions</b> (Polar Bear theme, coming in v1.6)</sub>
+      <a href="screenshots/05-subscriptions.png"><img src="screenshots/05-subscriptions.png" width="444" alt="Subscriptions, Toronto theme"/></a>
+      <br/><sub><b>Subscriptions</b> (Toronto theme)</sub>
     </td>
     <td align="center" width="50%">
-      <a href="screenshots/07-download-history.png"><img src="screenshots/07-download-history.png" width="334" alt="Download History, Orthodox Christmas theme, coming in v1.6"/></a>
-      <br/><sub><b>Download History</b> (Orthodox Christmas theme, coming in v1.6)</sub>
+      <a href="screenshots/07-download-history.png"><img src="screenshots/07-download-history.png" width="334" alt="Download History, Christmas theme"/></a>
+      <br/><sub><b>Download History</b> (Christmas theme)</sub>
     </td>
   </tr>
 </table>
@@ -154,8 +154,8 @@
 | Platform | File | Size | Requirements | Platform page |
 |---|---|---|---|---|
 | Windows | [EGMd.zip](https://egerena.com/apps/EGMd.zip) | 122 MB | Windows 10/11 (64-bit) | [windows.egmdownloader.app](https://windows.egmdownloader.app) |
-| Windows Portable | [EGMd-portable.zip](https://egerena.com/apps/EGMd-portable.zip) | 730 KB | Windows 10/11 (64-bit), Python 3.10+ | [windows.egmdownloader.app](https://windows.egmdownloader.app) |
-| macOS | [EGMdM.zip](https://egerena.com/apps/EGMdM.zip) | 146 MB | macOS 13 (Ventura) or later, Apple Silicon | [mac.egmdownloader.app](https://mac.egmdownloader.app) |
+| Windows Portable | [EGMd-portable.zip](https://egerena.com/apps/EGMd-portable.zip) | 734 KB | Windows 10/11 (64-bit), Python 3.10+ | [windows.egmdownloader.app](https://windows.egmdownloader.app) |
+| macOS | [EGMdM.zip](https://egerena.com/apps/EGMdM.zip) | 145 MB | macOS 13 (Ventura) or later, Apple Silicon | [mac.egmdownloader.app](https://mac.egmdownloader.app) |
 | Linux AppImage | [EGMdL.zip](https://egerena.com/apps/EGMdL.zip) | 172 MB | 64-bit Linux, FUSE | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
 | Linux .deb | [EGMdL.deb](https://egerena.com/apps/EGMdL.deb) | 138 MB | 64-bit Debian, Ubuntu and distributions built on them | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
 | Linux .rpm | [EGMdL.rpm](https://egerena.com/apps/EGMdL.rpm) | 123 MB | 64-bit Fedora, openSUSE | [linux.egmdownloader.app](https://linux.egmdownloader.app) |
@@ -168,7 +168,7 @@ Full install steps for each system are on its platform page.
 🔗 **Platform page:** [windows.egmdownloader.app](https://windows.egmdownloader.app)  
 **Latest:** v1.5.8.3  
 **Download:** [EGMd.zip](https://egerena.com/apps/EGMd.zip) (122 MB · ~800 MB after install)  
-**SHA256:** `0e384f0b9150723876f512cc3b0630bf11f95d208cdf3016e33bdc2016a4d5f5`  
+**SHA256:** `1a63b67439de9a77fc10063cf83b4b40f692f72f591ea928a5d9a8f4f130d4f9`  
 **Install:** Extract `EGMd.zip`, run `egm-setup.exe` and follow the installer. Then paste a video URL, fetch the info, and click Download.  
 **Requirements:** Windows 10/11 (64-bit), on an Intel or AMD processor. Windows 11 on ARM also works through Windows' own x64 emulation, but it is not officially supported. Nothing else: Electron and Python come with the installer · Internet on first launch  
 **Code Signed:** Installer is signed with an IV code signing certificate. SmartScreen may show a warning on first run until the certificate builds reputation.  
@@ -180,8 +180,8 @@ Full install steps for each system are on its platform page.
 <summary><b>Windows Portable</b></summary>
 
 **Latest:** v1.5.8.3  
-**Download:** [EGMd-portable.zip](https://egerena.com/apps/EGMd-portable.zip) (730 KB · ~1 GB after first run)  
-**SHA256:** `bf3ce6a8c1436ed9942df96b553e6646382fb61ec02517e368448769fae14980`  
+**Download:** [EGMd-portable.zip](https://egerena.com/apps/EGMd-portable.zip) (734 KB · ~1 GB after first run)  
+**SHA256:** `4e9c71bd40816621b8f2ab458e0d759bb9acca4469b7eb86ae25116929498bc1`  
 **Install:** Extract `EGMd-portable.zip` and run `EGM Downloader.exe`. Settings and data stay in the same folder, so you can take it anywhere.  
 **Requirements:** Windows 10/11 (64-bit) · Internet on first launch · **Python 3.10+** — install from [python.org](https://www.python.org/downloads/) and tick “Add Python to PATH”  
 **No installer, no registry** — runs from any folder or USB drive (system Python 3.10+ is used only to bootstrap; the app then downloads a private Python and runs on that. Node, Electron, ffmpeg & Deno are fetched on first run, and a newer Electron after an app update that needs one)  
@@ -195,8 +195,8 @@ Full install steps for each system are on its platform page.
 
 🔗 **Platform page:** [mac.egmdownloader.app](https://mac.egmdownloader.app)  
 **Latest:** v1.5.8.3  
-**Download:** [EGMdM.zip](https://egerena.com/apps/EGMdM.zip) (146 MB · ~300 MB after install)  
-**SHA256:** `112ed4cf9ffb3551aa91d80c46a7caea200aa0c828ba24cd931e330b9a963c44`  
+**Download:** [EGMdM.zip](https://egerena.com/apps/EGMdM.zip) (145 MB · ~300 MB after install)  
+**SHA256:** `7098fa881be28b31042cc54401e3a62a4ab45753d5d7c87684c334a63004690e`  
 **Install:** Extract `EGMdM.zip`, open the `.dmg`, drag "EGM Downloader" to Applications, and launch it.  
 **Requirements:** macOS 13.0 (Ventura) or later · Apple Silicon (M1–M5) only · Internet on first launch (ffmpeg and Deno download)  
 **Signed & Notarized:** This build is Apple notarized — runs without Gatekeeper warnings  
@@ -210,13 +210,13 @@ Full install steps for each system are on its platform page.
 🔗 **Platform page:** [linux.egmdownloader.app](https://linux.egmdownloader.app)  
 **Latest:** v1.5.8.3  
 **Download:** [EGMdL.zip](https://egerena.com/apps/EGMdL.zip) (172 MB · ~300 MB after install)  
-**SHA256:** `1f5e787936adae1fcf97a91bea431e0c11080a1ea1a1555e99352999f88fb709`  
+**SHA256:** `1b9da44b5481c3d2c42ed67b0ba210de48592e79c2d4b658586e4cca53a12c22`  
 **Install:** Extract `EGMdL.zip`, make it executable with `chmod +x "EGM Downloader.AppImage"`, then double-click to launch (or run it from a terminal).  
 **Download (.deb):** [EGMdL.deb](https://egerena.com/apps/EGMdL.deb) (138 MB)  
-**SHA256 (.deb):** `44012bc737c58b4c85a65b851d993036c2a85b83bb0f6b41f763054ab3d77255`  
+**SHA256 (.deb):** `ff12f2fe0f64e55eae46f5a146d804365bd756ea4b32c312cc08818424e9cd91`  
 **Install (.deb):** `sudo apt install ./EGMdL.deb`, then open "EGM Downloader" from the applications menu.  
 **Download (.rpm):** [EGMdL.rpm](https://egerena.com/apps/EGMdL.rpm) (123 MB)  
-**SHA256 (.rpm):** `586f5739c1735c7ef5ee614a08039d3ec4fcf2d553582cea3dc139ef3b8b2100`  
+**SHA256 (.rpm):** `318b5387ff1bb745f58bac380f2ac1f31a59e147b79d06f00e0ecfa4a4e7fca1`  
 **Install (.rpm):** `sudo dnf install ./EGMdL.rpm` on Fedora or `sudo zypper install --allow-unsigned-rpm ./EGMdL.rpm` on openSUSE, then open "EGM Downloader" from the applications menu.  
 **Format:** AppImage (Universal), .deb (Debian, Ubuntu and distributions built on them) and .rpm (tested on Fedora 45, openSUSE Tumbleweed and openSUSE Leap 16.1)  
 **Not signed:** The .deb and .rpm are not signed, so your system may warn that the package comes from a third party. Check the file against its SHA256 before installing.  
@@ -310,7 +310,7 @@ ReClip is the starting point, and it is intentionally small. Here is what this p
 
 </details>
 
-ReClip stays deliberately small: a [single Python file backend](https://github.com/averygan/reclip#features), [two dependencies](https://github.com/averygan/reclip#stack) and an [MIT license](https://github.com/averygan/reclip/blob/main/LICENSE). EGM Downloader trades that simplicity for more features and a bigger download (146 MB on macOS, 172 MB on Linux).
+ReClip stays deliberately small: a [single Python file backend](https://github.com/averygan/reclip#features), [two dependencies](https://github.com/averygan/reclip#stack) and an [MIT license](https://github.com/averygan/reclip/blob/main/LICENSE). EGM Downloader trades that simplicity for more features and a bigger download (145 MB on macOS, 172 MB on Linux).
 
 Big thanks to [@averygan](https://github.com/averygan) for ReClip, you sparked the idea that became this project. 🙏 This is my first major project, and I'm excited to keep learning and building tools that make technology accessible to everyone. 🚀
 
