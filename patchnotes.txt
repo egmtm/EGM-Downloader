@@ -3,6 +3,35 @@ vTBD - TBD (TBD)
 
   • [ALL] Updated to Electron version 46.
 
+v1.5.8.3 - INERTIA (12/30/2026)
+-----------------------------------------
+
+  • [ALL] Fixed: The app no longer stops answering while a big playlist loads. Videos now load three at a time, and the one whose Download you press goes next.
+  • [ALL] Changed: Stop Fetching now stays until the whole playlist has loaded, and keeps the videos that are ready.
+  • [ALL] Changed: Clear now also stops links that are still being read, so nothing shows up in the empty list later.
+  • [ALL] Fixed: Downloads in Subscriptions now follow your Settings for video format, fragments, metadata and subtitles.
+  • [ALL] Changed: Subscriptions now takes YouTube channels and playlists only, and tells you so. Downloads from other sites could fail there or fetch the wrong video.
+  • [ALL] Security: The app's backup way of loading history pictures now refuses two more ranges of private network addresses.
+  • [ALL] Security: Other web pages can no longer show the app inside them.
+  • [ALL] Fixed: Preview pictures no longer leave cookies. Any that were kept are removed the next time the app starts.
+  • [ALL] Fixed: The site a preview picture comes from can no longer make the app send a report about it to another site.
+  • [ALL] Fixed: After a restart, the app's window no longer remembers which sites preview pictures came from.
+  • [ALL] Fixed: Clear History now also empties the window's cache, which could keep the addresses of preview pictures until the next start.
+  • [ALL] Fixed: The security log no longer names a preview picture's site.
+  • [ALL] Fixed: Pressing Download on two videos that are still loading now asks for both names, one after the other. Before, the first one was lost.
+  • [ALL] Fixed: Using Paste & Fetch again while a link is being read no longer reads that link twice.
+  • [ALL] Fixed: Audio picked on a video that is still loading stays picked.
+  • [ALL] Fixed: Videos stopped with Cancel all while they were loading no longer read Ready.
+  • [ALL] Fixed: The format labels in History, like MP4 and FLAC, are easier to read on dark themes with a lighter background, such as Amiga.
+  • [ALL] Fixed: On the Amiga theme, error messages, Clear All in History and the green labels, like Done, are now easy to read.
+  • [ALL] Fixed: The main window no longer has a dark band along its right edge (the left edge in Arabic), easy to see in light themes.
+  • [ALL] Changed: Checking the ffmpeg and Deno downloads now needs much less memory.
+  • [MAC] Fixed: The names of the sites you download from no longer go to the app's output, where a system log could keep them.
+  • [LINUX] Fixed: The names of the sites you download from no longer go to the app's output, where a system log could keep them.
+  • [WINDOWS] Fixed: A web page can no longer bring the app's window to the front.
+  • [WINDOWS] Fixed: The security log keeps recording after it has filled up several times.
+  • [ALL] Updated to Electron version 45.8.3.
+
 v1.5.8.2 - WAVES (12/18/2026)
 -----------------------------------------
 
