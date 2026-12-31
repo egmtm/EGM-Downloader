@@ -319,6 +319,57 @@ test("a link that failed is tried again by the next Paste & Fetch, also while it
   t.stop.click(); await settle();
 });
 
+test("Paste & Fetch takes the new link only: a stopped playlist and a downloaded video do not come back", async () => {
+  const t = await boot({ [LIST]: list(8), [OTHER]: list(1, "o") });
+  await t.pasteFetch(LIST);
+  await t.answer("v0");
+  t.stop.click(); await settle();
+  await t.pasteFetch(OTHER); await t.answerAll();
+  assert.deepEqual(t.names(), ["v0", "o0"], "the playlist stays stopped");
+  t.w.eval("items = []; document.getElementById('results').innerHTML = ''");   // both were downloaded, their cards are gone
+  await t.pasteFetch(SINGLE); await t.answerAll();
+  assert.deepEqual(t.names(), ["single"]);
+  assert.deepEqual(t.read, [LIST, OTHER, SINGLE], "each link is read once");
+  await t.pasteFetch(LIST);
+  assert.equal(t.read.at(-1), LIST, "pasted again, it is asked for again");
+  t.stop.click(); await settle();
+  t.read.length = 0;
+  t.d.getElementById("fetch-btn").click(); await settle();
+  assert.deepEqual(t.read, [LIST, OTHER], "Fetch Info reads what is in the box and not in the list, as before");
+});
+
+test("Paste & Fetch still takes a link that was typed into the box or failed, and leaves another link's error card", async () => {
+  const t = await boot({ [LIST]: list(2), [OTHER]: list(1, "o") });
+  t.ctl.bad = SINGLE;
+  await t.fetchLinks(`${LIST}\n${SINGLE}`);
+  await t.answer("v1", { error: "Private video" }); await t.answerAll();
+  assert.equal(t.d.querySelectorAll("#results .fetch-err").length, 2);
+  const box = t.d.getElementById("urls"); box.value += "\nhttps://e.com/typed";
+  t.ctl.bad = "";
+  t.read.length = 0;
+  await t.pasteFetch(OTHER); await t.answerAll();
+  assert.deepEqual(t.read, [SINGLE, "https://e.com/typed", OTHER]);
+  assert.equal(t.d.querySelectorAll("#results .fetch-err").length, 1, "the playlist was not read again, so its video's error stays");
+  await t.pasteFetch(LIST); await t.answerAll();
+  assert.equal(t.d.querySelectorAll("#results .fetch-err").length, 0, "read again: the old error card goes");
+  t.d.getElementById("clear-btn").click(); await settle();
+  t.read.length = 0;
+  box.value = SINGLE;
+  await t.pasteFetch(OTHER); await t.answerAll();
+  assert.deepEqual(t.read, [SINGLE, OTHER], "Clear starts over");
+});
+
+test("a failed link that was deleted from the box: the next Paste & Fetch takes its error card away", async () => {
+  const t = await boot();
+  t.ctl.bad = SINGLE;
+  await t.pasteFetch(SINGLE);
+  assert.equal(t.d.querySelectorAll("#results .fetch-err").length, 1);
+  t.d.getElementById("urls").value = "";
+  await t.pasteFetch(OTHER); await t.answerAll();
+  assert.equal(t.d.querySelectorAll("#results .fetch-err").length, 0);
+  assert.deepEqual(t.read, [SINGLE, OTHER]);
+});
+
 test("Clear while a link is read: nothing arrives later, and the same link can be fetched again", async () => {
   const t = await boot({ [LIST]: list(2) });
   t.ctl.holdLists = true;
