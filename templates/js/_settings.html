@@ -158,8 +158,8 @@ try {
 // ── Links from the browser extension ──────────────────────────────────────────
 // The shell (main.js, Browser extension links) has already checked each link: one http(s) address,
 // signed with the pairing code, in time, never seen before. Here it only goes into the box, and
-// "fetch" presses Fetch Info as a person would, unless a window is open over the page. A link
-// never downloads.
+// "fetch" starts Fetch Info for it as Paste & Fetch would for a pasted link, unless a window is open
+// over the page. A link never downloads.
 const LINK_BOX_MAX = 100;
 // Every kind of overlay the main window opens over the page (a test fails when the page gains another).
 const LINK_OVERLAY_CLASSES = ['modal-backdrop', 'upd-backdrop', 'egm-dialog-overlay'];
@@ -185,7 +185,7 @@ const _takeExtensionLink = (link) => {
     toast(i18nGet('toast.link.fetch_busy') || 'Added. A fetch is already running.');
     return;
   }
-  fetchBtn.click();
+  fetchAll([link.url]);
 };
 const LINK_NOTICES = {
   ignored:          ['toast.link.ignored', 'A link from the browser was ignored. To use the browser extension, open Advanced, Pairing code, and paste the code into the extension.'],

@@ -106,6 +106,30 @@ test("fetch: the address goes in and Fetch Info is pressed; while a fetch runs i
   assert.ok(t.toasts().includes(S["toast.link.fetch_busy"]));
 });
 
+test("fetch: only the new link is read, not again the ones a fetch has taken from the box before", async () => {
+  const read = [];
+  let arrived;
+  const t = await bootPage({
+    settings: { last_seen_version: CURRENT_APP_VERSION },
+    onFetch: (u, o) => {
+      if (u === "/api/playlist") { read.push(JSON.parse(o.body).url); return { ok: true, json: async () => ({ is_playlist: true, entries: [{ url: "https://e.com/v0", title: "v0" }, { url: "https://e.com/v1", title: "v1" }] }) }; }
+      if (u === "/api/info") return new Promise(() => {});
+    },
+    prep(w) {
+      w.focus = () => {};
+      w.electronAPI = { platform: "win", onReceiveUrl() {}, onThemeChanged() {}, onLinkArrived: (cb) => { arrived = cb; }, onLinkNotice() {},
+        linkCodeGet: async () => ({ supported: true, code: null }), linkCodeNew: async () => ({ error: "unused" }) };
+    },
+  });
+  windows.push(t.w);
+  arrived({ url: "https://e.com/list", fetch: true }); await settle(80);
+  t.d.getElementById("cancel-fetch-btn").click(); await settle();   // the playlist is stopped
+  arrived({ url: "https://e.com/sent", fetch: false });             // sent without fetch: nothing has read it yet
+  arrived({ url: "https://e.com/other", fetch: true }); await settle(80);
+  assert.deepEqual(read, ["https://e.com/list", "https://e.com/sent", "https://e.com/other"]);
+  assert.equal(t.d.getElementById("urls").value.split("\n").length, 3, "the box keeps them all");
+});
+
 test("the box takes at most 100 lines from links", async () => {
   const t = await boot();
   t.d.getElementById("urls").value = Array.from({ length: 100 }, (_, i) => "https://e.com/" + i).join("\n");
