@@ -396,7 +396,7 @@ See [CREDITS.md](CREDITS.md) for complete acknowledgments and licenses.
 
 This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** — see the [LICENSE](LICENSE) file for details.
 
-Copyright (c) 2024-2026 EGM
+Copyright (c) 2003-2027 EGM
 
 This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
