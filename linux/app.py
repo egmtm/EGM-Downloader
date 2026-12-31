@@ -3460,10 +3460,9 @@ def check_updates():
         cy, cf = _get_ytdlp_version(), _get_ffmpeg_version()
         cm     = _get_mutagen_version()
         ly, lf = _f_ly.result(), _f_lf.result()
-    # Mutagen on Linux is informational-only — the plugins panel does not offer
-    # to update it (the bundled Python does have pip). latest=None / up_to_date=None tells the UI
-    # to render the "—" badge instead of green/red, and prevents the slow
-    # endpoint from clobbering the fast endpoint's correct version with
+    # Mutagen on Linux is informational-only — the plugins panel shows its version and
+    # does not offer to update it (the bundled Python does have pip). Sending it here too
+    # prevents the slow endpoint from clobbering the fast endpoint's correct version with
     # undefined → "checking…" placeholder.
     ytdlp_ch  = _load_settings().get("yt_dlp_channel", "stable")
     ffmpeg_ch = _load_settings().get("ffmpeg_channel", "stable")

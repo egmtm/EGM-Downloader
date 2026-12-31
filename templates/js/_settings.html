@@ -570,18 +570,21 @@ function renderUpdGrid(data) {
   const muBadge = muD.up_to_date === null || muD.up_to_date === undefined
     ? `<span class="vbadge vb-upd" style="opacity:.5">—</span>`
     : `<span class="vbadge ${muD.up_to_date?'vb-ok':'vb-upd'}">${muD.up_to_date?i18nAttr('plugins.badge.up_to_date','✓ Up to date'):i18nAttr('plugins.badge.update_available','↑ Update available')}</span>`;
+  // The Mac and Linux apps never update mutagen (it comes with the app), so there its card shows only the version.
+  const muVersionOnly = ['mac', 'linux'].includes(window.electronAPI?.platform);
+  const muSwitch = muVersionOnly ? '' : `
+      <label class="sw-wrap" style="margin:0">
+        <input type="checkbox" class="sw" id="sw-mutagen" ${muD.up_to_date===false?'checked':''}>
+      </label>`;
   const muEl = document.createElement('div');
   muEl.className = 'upd-item';
   muEl.innerHTML = `
     <div class="upd-row">
-      <span class="upd-name">🏷 mutagen</span>
-      <label class="sw-wrap" style="margin:0">
-        <input type="checkbox" class="sw" id="sw-mutagen" ${muD.up_to_date===false?'checked':''}>
-      </label>
+      <span class="upd-name">🏷 mutagen</span>${muSwitch}
     </div>
     <div class="upd-row">
       <span class="upd-ver" dir="auto">${esc(muD.current || '') || i18nAttr('plugins.version.checking','checking…')}${muD.latest && !muD.up_to_date ? ` → ${esc(muD.latest)}` : ''}</span>
-      ${muBadge}
+      ${muVersionOnly ? '' : muBadge}
     </div>`;
   grid.appendChild(muEl);
   const ffD = data.ffmpeg;
