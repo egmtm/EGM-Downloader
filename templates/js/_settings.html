@@ -361,7 +361,7 @@ async function doPaste() {
     const c  = ta.value.trim();
     ta.value = c ? c + '\n' + t.trim() : t.trim();
     ta.dispatchEvent(new Event('input'));
-    return true;
+    return t.split('\n').map(u => u.trim()).filter(Boolean);   // the links that were pasted
   } catch { toast(i18nGet('toast.settings.use_ctrl_v') || 'Use Ctrl+V in the text box', 'err'); return false; }
 }
 
@@ -370,7 +370,8 @@ document.getElementById('paste-btn').addEventListener('click', async () => {
 });
 
 document.getElementById('paste-fetch-btn').addEventListener('click', async () => {
-  if (await doPaste()) fetchAll();
+  const pasted = await doPaste();
+  if (pasted) fetchAll(pasted);
 });
 
 // ── URL textarea: auto-grow + drag-drop + keyboard shortcuts ────────────────

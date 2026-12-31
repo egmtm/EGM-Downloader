@@ -93,12 +93,13 @@ async function fetchSingle(url, ph, run) {
 }
 
 // Enqueue all playlist entries as stub cards; their full info loads in the background
-function fetchPlaylistEntries(entries) {
+function fetchPlaylistEntries(entries, link) {
   let added = 0;
   for (const e of entries) {
     if (items.some(i => i.url === e.url || (e.vkey && i.vkey === e.vkey))) continue;   // already in the list (same link, or same site and video id): skipped, never a second card
     added++;
     const el    = makeCardEl();
+    el._link = link;
     document.getElementById('results').appendChild(el);
     const pItem = addItem(e.url, {
       title: e.title, thumbnail: e.thumbnail || '',
@@ -143,7 +144,12 @@ function fetchPlaylistEntries(entries) {
   if (!added && entries.length) toast(i18nGet('toast.already_in_list') || 'Already in the list');
 }
 
-async function fetchAll() {
+// The links in the box that a fetch has taken already. The box keeps them, and Fetch Info reads all of it again. Paste &
+// Fetch gives the links it pasted (asked): of the others in the box it takes only what no fetch has taken yet, or what
+// failed. Otherwise a new link would bring back a playlist that was stopped and the videos that are downloaded.
+const fetchTaken = new Set();
+
+async function fetchAll(asked) {
   const raw   = document.getElementById('urls').value;
   const typed = [...new Set(raw.split('\n').map(u => u.trim()).filter(Boolean))];
   if (!typed.length) { toast(i18nGet('toast.paste_url_first') || 'Paste at least one URL', 'err'); return; }
@@ -151,30 +157,33 @@ async function fetchAll() {
   const have = new Set(items.map(i => i.url));
   // So is one that another fetch is still reading, or has yet to read: the box keeps every link that was pasted.
   const reading = new Set([...fetchRuns].flatMap(r => [...r.urls]));
-  const urls = typed.filter(u => !have.has(u) && !reading.has(u));
+  const only = Array.isArray(asked) ? asked : null;   // a click on Fetch Info passes its event
+  const urls = typed.filter(u => !have.has(u) && !reading.has(u) && (!only || only.includes(u) || !fetchTaken.has(u)));
   if (!urls.length) { toast(i18nGet('toast.already_in_list') || 'Already in the list'); return; }
   if (document.getElementById('cancel-fetch-btn').style.display === 'none') stopFrom = seq;
   const run = { urls: new Set(urls) };
   fetchRuns.add(run);
+  urls.forEach(u => fetchTaken.add(u));
   // A link that failed last time is tried again below (or was deleted from the box): drop its old error card.
-  document.querySelectorAll('#results .vcard.fetch-err').forEach(c => c.remove());
+  document.querySelectorAll('#results .vcard.fetch-err').forEach(c => { if (!only || urls.includes(c._link)) c.remove(); });
   document.getElementById('fetch-btn').disabled = true;
   syncStopBtn();
 
   for (const url of urls) {
     if (!fetchRuns.has(run)) return;   // stopped (stopFetch has tidied up)
     const ph = makePh(url);
+    ph._link = url;
     try {
       const pl = await post('/api/playlist', { url });
       if (!fetchRuns.has(run)) { ph.remove(); return; }
       if (pl.error) throw new Error(pl.error);
       if (pl.is_playlist && pl.entries?.length) {
         ph.remove();
-        fetchPlaylistEntries(pl.entries);
+        fetchPlaylistEntries(pl.entries, url);
       } else {
         await fetchSingle(url, ph, run);
       }
-    } catch (e) { renderErr(ph, url, e.message, e.i18nKey); }
+    } catch (e) { renderErr(ph, url, e.message, e.i18nKey); fetchTaken.delete(url); }
     run.urls.delete(url);   // read: its card is in the list now, and one that failed can be tried again
   }
 
