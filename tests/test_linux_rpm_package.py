@@ -16,6 +16,7 @@ BUILD_SH = ROOT / "linux" / "BUILD.sh"
 
 LICENSE_IN_DEB = "../../LICENSE=/usr/share/doc/egm-downloader/copyright"
 LICENSE_IN_RPM = "../../LICENSE=/usr/share/licenses/egm-downloader/LICENSE"
+LINK_ENTRY = "build/egm-downloader-link.desktop=/usr/share/applications/egm-downloader-link.desktop"
 DESCRIPTION = ("Free, open source video and audio downloader for 1000+ sites.\n"
                "Multi-platform native desktop apps, built on yt-dlp.\n"
                "No terminal, no account, zero telemetry.")
@@ -169,13 +170,13 @@ def test_the_rpm_fpm_list_is_exactly_the_decided_lines():
         "--rpm-auto-add-exclude-directories=/usr/share/icons/hicolor/512x512/apps",
         "--rpm-auto-add-exclude-directories=/usr/share/licenses",
         LICENSE_IN_RPM,
+        LINK_ENTRY,
     ]
 
 
 def test_the_rpm_keeps_electron_builders_dependency_list_and_install_script():
     rpm = _pkg()["build"]["rpm"]
-    assert set(rpm) == {"artifactName", "packageCategory", "synopsis", "description", "fpm", "afterRemove",
-                        "mimeTypes", "executableArgs"}
+    assert set(rpm) == {"artifactName", "packageCategory", "synopsis", "description", "fpm", "afterRemove"}
 
 
 # ── the remove script ────────────────────────────────────────────────────────
@@ -267,15 +268,21 @@ def test_the_deb_remove_script_is_electron_builders_own_plus_the_desktop_list_re
 
 
 def test_the_deb_and_rpm_open_egmdownloader_links_and_the_appimage_does_not():
-    """The browser extension's links: the .deb and .rpm menu entry names the link type and passes the
-    link after "--", so it is never read as a switch. The AppImage registers nothing (main.js ignores
-    a link that reaches it), and there is no top level "protocols"."""
+    """The browser extension's links have a menu entry of their own in the .deb and the .rpm, not shown in
+    the menu. Its command has no space: xdg-open cuts the command at the first one on desktops it does not
+    know, and "/opt/EGM Downloader" has one, so on i3, sway and openbox nothing started. The link comes
+    after "--", so it is never read as a switch. The AppImage registers nothing (main.js ignores a link
+    that reaches it), and there is no top level "protocols"."""
+    entry = (PKG.parent / "build/egm-downloader-link.desktop").read_text(encoding="utf-8")
+    keys = [l for l in entry.splitlines() if not l.startswith("#")]
+    assert keys == ["[Desktop Entry]", "Name=EGM Downloader", "Exec=/usr/bin/egm-downloader -- %U", "Terminal=false",
+                    "Type=Application", "NoDisplay=true", "Icon=egm-downloader", "MimeType=x-scheme-handler/egmdownloader;"]
     build = _pkg()["build"]
     for target in ("deb", "rpm"):
-        assert build[target]["mimeTypes"] == ["x-scheme-handler/egmdownloader"], target
-        assert build[target]["executableArgs"] == ["--", "%U"], target
-    assert "mimeTypes" not in build["linux"] and "executableArgs" not in build["linux"]
-    assert "protocols" not in build and "protocols" not in build["linux"]
+        assert LINK_ENTRY in build[target]["fpm"], target
+    for target in ("deb", "rpm", "linux", "appImage"):   # one entry names the link type, never two
+        assert not {"mimeTypes", "executableArgs", "protocols"} & set(build.get(target, {})), target
+    assert "protocols" not in build
 
 
 # ── the AppImage and the .deb settings are as they were ──────────────────────
@@ -287,9 +294,7 @@ def test_the_deb_settings_are_the_decided_ones():
         "packageCategory": "net",
         "synopsis": "Download videos from 1000+ sites",
         "description": DESCRIPTION,
-        "fpm": [f"--version={_app_version()}", LICENSE_IN_DEB],
-        "mimeTypes": ["x-scheme-handler/egmdownloader"],
-        "executableArgs": ["--", "%U"],
+        "fpm": [f"--version={_app_version()}", LICENSE_IN_DEB, LINK_ENTRY],
         "afterRemove": "build/deb-after-remove.tpl",
     }
 

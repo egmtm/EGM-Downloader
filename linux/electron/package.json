@@ -107,14 +107,8 @@
       "description": "Free, open source video and audio downloader for 1000+ sites.\nMulti-platform native desktop apps, built on yt-dlp.\nNo terminal, no account, zero telemetry.",
       "fpm": [
         "--version=1.5.8.3",
-        "../../LICENSE=/usr/share/doc/egm-downloader/copyright"
-      ],
-      "mimeTypes": [
-        "x-scheme-handler/egmdownloader"
-      ],
-      "executableArgs": [
-        "--",
-        "%U"
+        "../../LICENSE=/usr/share/doc/egm-downloader/copyright",
+        "build/egm-downloader-link.desktop=/usr/share/applications/egm-downloader-link.desktop"
       ],
       "afterRemove": "build/deb-after-remove.tpl"
     },
@@ -133,14 +127,8 @@
         "--rpm-auto-add-exclude-directories=/usr/share/icons/hicolor/512x512",
         "--rpm-auto-add-exclude-directories=/usr/share/icons/hicolor/512x512/apps",
         "--rpm-auto-add-exclude-directories=/usr/share/licenses",
-        "../../LICENSE=/usr/share/licenses/egm-downloader/LICENSE"
-      ],
-      "mimeTypes": [
-        "x-scheme-handler/egmdownloader"
-      ],
-      "executableArgs": [
-        "--",
-        "%U"
+        "../../LICENSE=/usr/share/licenses/egm-downloader/LICENSE",
+        "build/egm-downloader-link.desktop=/usr/share/applications/egm-downloader-link.desktop"
       ],
       "afterRemove": "build/rpm-after-remove.tpl"
     },

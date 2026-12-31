@@ -1,0 +1,11 @@
+[Desktop Entry]
+# Opens the browser extension's links, and is not shown in the menu. The app's own entry has a space in
+# its path ("/opt/EGM Downloader"), and on desktops xdg-open does not know (i3, sway, openbox) it cuts the
+# command there, so nothing started. This one names the launcher link both packages create.
+Name=EGM Downloader
+Exec=/usr/bin/egm-downloader -- %U
+Terminal=false
+Type=Application
+NoDisplay=true
+Icon=egm-downloader
+MimeType=x-scheme-handler/egmdownloader;
