@@ -313,6 +313,4 @@ We strive to properly credit all contributions to this project.
 
 ---
 
-**Last Updated:** April 28, 2026
-
 **Thank you to everyone who makes open source possible!** ❤️
