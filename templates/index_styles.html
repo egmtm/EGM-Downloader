@@ -408,7 +408,7 @@
     .opt-label { font-size: .68rem; color: var(--text2); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; margin-bottom: 6px; display: block; }
     .path-row { display: flex; gap: 7px; align-items: center; }
     .path-row input {
-      flex: 1; background: var(--surf2); border: 1px solid var(--border);
+      flex: 1; min-width: 0; background: var(--surf2); border: 1px solid var(--border);
       border-radius: var(--rs); color: var(--text); font-size: .85rem;
       padding: 6px 11px; outline: none; transition: border-color var(--ease); font-family: inherit;
     }
@@ -762,6 +762,12 @@
       #creator-panel { width: 100%; }
       body.creator-panel-open { padding-inline-end: 16px; }
       body.creator-panel-open #scroll-top, body.creator-panel-open #toasts { inset-inline-end: 22px; }
+    }
+    /* Beside the open panel the Settings boxes have no room next to each other: one under the other. */
+    @media (min-width: 761px) and (max-width: 1100px) {
+      body.creator-panel-open .set-grid { grid-template-columns: minmax(0,1fr); }
+      body.creator-panel-open .set-format-row { flex-wrap: wrap; }
+      body.creator-panel-open select#output-format-sel { min-width: 100px; }
     }
 
 
