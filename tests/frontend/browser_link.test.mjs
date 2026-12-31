@@ -524,12 +524,12 @@ test("never logged: the code, the signature, the time, or any part of the addres
 
 // ── Delivery, carried over ──
 
-test("send goes to the box and brings the main window forward; fetch asks for Fetch Info at most every 10 s", () => {
+test("send goes to the box and brings the main window forward; fetch asks for Fetch Info at most every 2 s", () => {
   const s = load();
   s.ready();
   s.ctx.takeLink(link(s, "send", "https://a.example/1"));
   s.ctx.takeLink(link(s, "fetch", "https://a.example/2"));
-  s.clock.now += 9999;
+  s.clock.now += 1999;
   s.ctx.takeLink(link(s, "fetch", "https://a.example/3"));
   s.clock.now += 1;
   s.ctx.takeLink(link(s, "fetch", "https://a.example/4"));
