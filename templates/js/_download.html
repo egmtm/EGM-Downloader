@@ -165,7 +165,7 @@ async function fetchAll(asked) {
   fetchRuns.add(run);
   urls.forEach(u => fetchTaken.add(u));
   // A link that failed last time is tried again below (or was deleted from the box): drop its old error card.
-  document.querySelectorAll('#results .vcard.fetch-err').forEach(c => { if (!only || urls.includes(c._link)) c.remove(); });
+  document.querySelectorAll('#results .vcard.fetch-err').forEach(c => { if (!only || urls.includes(c._link) || !typed.includes(c._link)) c.remove(); });
   document.getElementById('fetch-btn').disabled = true;
   syncStopBtn();
 

@@ -359,6 +359,17 @@ test("Paste & Fetch still takes a link that was typed into the box or failed, an
   assert.deepEqual(t.read, [SINGLE, OTHER], "Clear starts over");
 });
 
+test("a failed link that was deleted from the box: the next Paste & Fetch takes its error card away", async () => {
+  const t = await boot();
+  t.ctl.bad = SINGLE;
+  await t.pasteFetch(SINGLE);
+  assert.equal(t.d.querySelectorAll("#results .fetch-err").length, 1);
+  t.d.getElementById("urls").value = "";
+  await t.pasteFetch(OTHER); await t.answerAll();
+  assert.equal(t.d.querySelectorAll("#results .fetch-err").length, 0);
+  assert.deepEqual(t.read, [SINGLE, OTHER]);
+});
+
 test("Clear while a link is read: nothing arrives later, and the same link can be fetched again", async () => {
   const t = await boot({ [LIST]: list(2) });
   t.ctl.holdLists = true;
