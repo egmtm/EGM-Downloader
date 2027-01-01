@@ -3,7 +3,10 @@
 Beside the open panel the page is 356 px narrower. At the window's default 920 px the Open button lay over
 the Site Cookies box, the format menu shrank to its arrow and "Upscale video" was cut off; in German the Open
 button also stuck out at 700 px with the panel closed. Measured in Chromium in all ten languages, from 700 to
-1300 px, panel open and closed: nothing leaves its box. Here: the rules."""
+1300 px, panel open and closed: nothing leaves its box. Here: the rules.
+
+The links card above them had the same fault: Fragments stuck out of it, and with Stop Fetching in the row also
+at 920 px. Measured the same way, with and without that button."""
 import re
 
 from conftest import read_source
@@ -18,6 +21,7 @@ def test_beside_the_open_panel_the_boxes_are_one_under_the_other():
         "body.creator-panel-open .set-grid": "grid-template-columns: minmax(0,1fr);",
         "body.creator-panel-open .set-format-row": "flex-wrap: wrap;",
         "body.creator-panel-open select#output-format-sel": "min-width: 100px;",
+        "body.creator-panel-open #urls-card .row": "flex-wrap: wrap !important;",
     }
 
 
