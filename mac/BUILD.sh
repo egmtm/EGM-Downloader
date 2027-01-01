@@ -390,7 +390,7 @@ full terms: https://github.com/egmtm/EGM-Downloader/blob/main/LICENSE
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-© 2027 EGM - www.egerena.com
+© 2003-2027 EGM - www.egerena.com
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 EOF
