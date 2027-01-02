@@ -1,20 +1,23 @@
-"""The v2 stylesheet changes nothing while its class is absent, and brings no colour or request of its own.
+"""The stylesheet of a Face changes nothing while its class is absent, and brings no colour or request of its own.
 
-templates/face_v2_styles.html is loaded on every start of the main window, in both Faces. Three
-things keep that safe, and nothing else in the repo checks them:
+templates/face_v2_styles.html and templates/face_circles_styles.html are loaded on every start of the
+main window, in every Face. Three things keep that safe, and nothing else in the repo checks them:
 
-- every selector starts with body.face-v2, so with Classic chosen no rule applies. One rule without
-  it restyles Classic for everyone;
+- every selector starts with the class of its Face on body, so in another Face no rule applies. One
+  rule without it restyles the others for everyone;
 - no colour is written out: every colour comes from a theme variable, so every theme, a custom one
-  too, keeps its own look in v2;
+  too, keeps its own look in every Face;
 - no url() and no @import: a stylesheet can fetch what it names, and the page's policy lets images
   come from any https address.
 """
 import re
 
+import pytest
+
 from conftest import read_source
 
 FACE = "body.face-v2"
+SHEETS = {"templates/face_v2_styles.html": FACE, "templates/face_circles_styles.html": "body.face-circles"}
 
 
 def _rules(css):
@@ -23,10 +26,10 @@ def _rules(css):
     return re.findall(r"([^{}]+)\{([^{}]*)\}", css)
 
 
-def _problems(css):
+def _problems(css, face=FACE):
     rules = _rules(css)
-    out = [f"selector without {FACE}: {s.strip()}" for selectors, _ in rules for s in selectors.split(",")
-           if not re.match(re.escape(FACE) + r"(?![\w-])", s.strip())]
+    out = [f"selector without {face}: {s.strip()}" for selectors, _ in rules for s in selectors.split(",")
+           if not re.match(re.escape(face) + r"(?![\w-])", s.strip())]
     for selectors, body in rules:
         values = re.sub(r"content\s*:\s*'[^']*'", "", body)   # the prompt glyph is text, not a colour
         out += [f"colour written out in {selectors.strip()}: {m}" for m in re.findall(r"#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(", values)]
@@ -34,10 +37,11 @@ def _problems(css):
     return out
 
 
-def test_the_v2_stylesheet_is_scoped_takes_its_colours_from_the_theme_and_fetches_nothing():
-    css = read_source("templates/face_v2_styles.html")
-    assert len(_rules(css)) > 50, "the v2 stylesheet was not read"
-    assert not _problems(css), "\n".join(_problems(css))
+@pytest.mark.parametrize("sheet, face", SHEETS.items())
+def test_the_stylesheet_is_scoped_takes_its_colours_from_the_theme_and_fetches_nothing(sheet, face):
+    css = read_source(sheet)
+    assert len(_rules(css)) > 50, f"{sheet} was not read"
+    assert not _problems(css, face), "\n".join(_problems(css, face))
 
 
 def test_the_check_sees_each_kind_of_problem():

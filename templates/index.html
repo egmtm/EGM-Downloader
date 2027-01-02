@@ -8,6 +8,8 @@
 {% include 'index_styles.html' %}  </style>
   <style>
 {% include 'face_v2_styles.html' %}  </style>
+  <style>
+{% include 'face_circles_styles.html' %}  </style>
 </head>
 <body>
 <script>
@@ -84,22 +86,19 @@
       </div>
       <!-- Themes tab -->
       <div class="hpanel-content" id="hpanel-themes" style="display:none">
-        <div style="padding:6px 6px 0">
-          <label class="adv-port-wrap">
-            <span class="adv-port-label" data-i18n="face.label">Face</span>
-            <select id="face-select" style="background:var(--surf2);border:1px solid var(--border);color:var(--text);font-size:.72rem;border-radius:4px;padding:1px 4px;margin-inline-start:auto;outline:none;cursor:pointer">
-              <option value="v2" data-i18n="face.option.v2">v2</option>
-              <option value="classic" data-i18n="face.option.classic">Classic</option>
-            </select>
-          </label>
-        </div>
-        <div style="padding:6px 6px 0">
-          <button id="theme-create-btn" style="width:100%;padding:7px 0;border-radius:7px;border:1px solid var(--acc);background:var(--acc-dim);cursor:pointer;font-size:11px;font-weight:600;color:var(--acc);display:flex;align-items:center;justify-content:center;gap:5px;font-family:inherit">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span data-i18n="panel.themes.create">Create theme</span>
-          </button>
-        </div>
-        <div class="theme-section-label" data-i18n="panel.section.recent">Recent</div>
-        <div style="padding:0 6px">
+        <div class="tm">
+          <div class="tm-face"><span class="tm-lab" id="face-label" data-i18n="face.label">Face</span><div class="tm-seg" id="face-seg" role="group" aria-labelledby="face-label">
+            <button type="button" data-face="v2" data-i18n="face.option.v2">v2</button>
+            <button type="button" data-face="circles" data-i18n="face.option.circles">Circles</button>
+            <button type="button" data-face="classic" data-i18n="face.option.classic">Classic</button>
+          </div></div>
+          <div class="tm-acts">
+            <button type="button" id="theme-create-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span data-i18n="panel.themes.create">Create theme</span></button>
+            <button type="button" id="theme-all-btn" onclick="openThemesWindow()"><span data-i18n="panel.themes.view_all">View all themes</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+            <button type="button" id="theme-import-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 9l5-5 5 5"/><path d="M12 4v12"/></svg><span data-i18n="panel.themes.btn.import">Import</span></button>
+            <button type="button" id="theme-export-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg><span data-i18n="creator.btn.export">Export</span></button>
+          </div>
+          <div class="theme-section-label" data-i18n="panel.section.recent">Recent</div>
           <div class="theme-list" id="theme-list"><!-- populated by JS --></div>
           <div style="display:none" id="theme-list-static">
             <div class="theme-row active" data-theme="void">
@@ -2481,22 +2480,6 @@
 
           </div><!-- end theme-list-static -->
         </div>
-        <div style="border-top:0.5px solid var(--border);margin:6px 0 0;padding:5px 6px 7px;display:flex;flex-direction:column;gap:4px">
-          <button class="theme-btn-view-all" onclick="openThemesWindow()">
-            <span data-i18n="panel.themes.view_all">View all themes</span>
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
-          </button>
-          <div style="display:flex;gap:4px">
-            <button id="theme-import-btn" class="theme-btn-io">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 9l5-5 5 5"/><path d="M12 4v12"/></svg>
-              <span data-i18n="panel.themes.btn.import">Import</span>
-            </button>
-            <button id="theme-export-btn" class="theme-btn-io">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M7 11l5 5 5-5"/><path d="M12 4v12"/></svg>
-              <span data-i18n="creator.btn.export">Export</span>
-            
-          </button></div>
-        </div>
       </div>
       <!-- Advanced tab -->
       <div class="hpanel-content" id="hpanel-advanced" style="display:none">
@@ -3017,10 +3000,11 @@
       <h3 style="margin:0" data-i18n="face.prompt.title">Choose your Face</h3>
       <button class="btn btn-ghost" id="face-prompt-close-btn" data-i18n-attr="title:creator.btn.close,aria-label:creator.btn.close" title="Close" aria-label="Close" style="padding:2px 8px;font-size:14px;line-height:1">✕</button>
     </div>
-    <p style="font-size:.8rem;color:var(--text2)" data-i18n="face.prompt.body">The main window has a new layout, v2. Keep it, or go back to Classic. You can change this anytime in Themes.</p>
+    <p style="font-size:.8rem;color:var(--text2)" data-i18n="face.prompt.body">This is how the main window looks. Pick the one you like. You can change this anytime in Themes.</p>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="face-prompt-classic-btn" data-i18n="face.option.classic">Classic</button>
-      <button class="btn btn-primary" id="face-prompt-v2-btn" data-i18n="face.option.v2">v2</button>
+      <button class="btn btn-ghost" id="face-prompt-v2-btn" data-i18n="face.option.v2">v2</button>
+      <button class="btn btn-primary" id="face-prompt-circles-btn" data-i18n="face.option.circles">Circles</button>
     </div>
   </div>
 </div>

@@ -541,7 +541,7 @@ test("History window: an imported thumbnail, format and size are shown as text, 
 test("a stored theme name that is not a theme key does not stop the main window or the History window", async () => {
   const { w, d } = await bootPage({ prep(w) { w.localStorage.setItem("egm-theme", "bad theme"); } });
   assert.equal(typeof w.openThemeCreator, "function", "the scripts after the theme module still ran");
-  assert.ok(d.querySelectorAll("#theme-list .theme-row").length > 0, "the theme picker was drawn");
+  assert.ok(d.querySelectorAll("#theme-list .theme-chip").length > 0, "the theme picker was drawn");
   let asked = false;
   w.confirm = () => { asked = true; return false; };
   d.getElementById("adv-reset-btn").click();

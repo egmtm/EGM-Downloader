@@ -111,44 +111,40 @@
     .hfooter-clear { font-size: 10px; padding: 3px 9px; border-radius: 5px; border: 0.5px solid rgba(239,68,68,.4); background: transparent; color: var(--red); cursor: pointer; font-family: inherit; }
     .hfooter-clear:hover { background: rgba(239,68,68,.08); }
 
-    /* ── Theme picker (inside Themes tab) ── */
-    .theme-list { padding: 0; }
-    .theme-row {
-      display: flex; align-items: center; gap: 7px;
-      padding: 5px 7px; border-radius: 6px; cursor: pointer;
-      margin-bottom: 2px; border: 0.5px solid transparent;
-    }
-    .theme-row:hover { background: var(--surf2); }
-    .theme-row.active { background: var(--acc-dim); border-color: var(--acc); }
-    .theme-swatches { display: flex; gap: 2px; flex-shrink: 0; }
-    .theme-sw { width: 10px; height: 10px; border-radius: 3px; border: 0.5px solid rgba(0,0,0,.15); }
-    .theme-name { font-size: 11px; font-weight: 500; color: var(--text); flex: 1; }
-    .theme-check { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
-                   display: flex; align-items: center; justify-content: center;
-                   border: 0.5px solid var(--border2); }
-    .theme-check.checked { background: var(--acc); border-color: var(--acc); }
-    .theme-check.checked::after { content:''; display:block; width:4px; height:4px;
-      border-right: 1.5px solid #fff; border-bottom: 1.5px solid #fff;
-      transform: rotate(45deg) translate(-1px,-1px); }
+    /* ── Themes tab: Face, the actions, and the recent themes as paint chips ── */
     .theme-section-label {
       font-size: 9px; font-weight: 600; letter-spacing: .07em;
       text-transform: uppercase; color: var(--text2); padding: 8px 8px 3px;
     }
-    .theme-btn-view-all {
-      display: flex; align-items: center; justify-content: space-between;
-      width: 100%; padding: 6px 8px; border-radius: 6px;
-      border: 0.5px solid var(--border2); background: transparent;
-      color: var(--text2); font-size: 11px; cursor: pointer; font-family: inherit;
-    }
-    .theme-btn-view-all:hover { color: var(--text); border-color: var(--border3, var(--border2)); }
-    [dir=rtl] .theme-btn-view-all svg { transform: scaleX(-1); }   /* the "next" arrow */
-    .theme-btn-io {
-      flex: 1; padding: 5px 0; border-radius: 6px;
-      border: 0.5px solid var(--border2); background: transparent;
-      color: var(--text2); font-size: 10px; cursor: pointer; font-family: inherit;
-      display: flex; align-items: center; justify-content: center; gap: 4px;
-    }
-    .theme-btn-io:hover { color: var(--text); }
+    .tm { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
+    .tm button { font-family: inherit; cursor: pointer; }
+    .tm button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+    .tm-face { display: flex; align-items: center; gap: 10px; }
+    .tm-lab { font-size: .68rem; font-weight: 600; color: var(--text2); white-space: nowrap; }
+    .tm-seg { display: flex; flex: 1; gap: 2px; padding: 3px; background: var(--surf2); border: 1px solid var(--border); border-radius: 10px; }
+    .tm-seg button { flex: 1; min-width: 0; padding: 5px 6px; border: 0; border-radius: 7px; background: none; color: var(--text2); font-size: .72rem; font-weight: 600; white-space: nowrap; }
+    .tm-seg button:hover { color: var(--text); }
+    .tm-seg button[aria-pressed=true] { background: var(--acc); color: var(--btn-primary-text); }
+    .tm .theme-section-label { padding: 0; margin-bottom: -6px; }
+    .tm-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    [dir=rtl] #theme-all-btn svg { transform: scaleX(-1); }   /* the "next" arrow */
+    .tm-acts button { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; height: 32px; padding: 0 9px; border: 1px solid var(--border2); border-radius: 9px; background: none; color: var(--text2); font-size: .7rem; font-weight: 600; white-space: nowrap; }
+    .tm-acts button:hover { color: var(--text); border-color: var(--acc); }
+    .tm-acts #theme-create-btn { border-color: var(--acc); background: var(--acc-dim); color: var(--acc); }
+    /* one band per theme, in its own colours: background with the name, surface, accent. Pointing at a band widens its accent. */
+    .theme-list { border: 1px solid var(--border2); border-radius: 13px; overflow: hidden; }
+    .theme-chip { position: relative; display: flex; align-items: center; width: 100%; height: 34px; padding: 0 14px; border: 0; background: var(--tb); color: var(--on); text-align: start; }
+    .theme-chip::before, .theme-chip::after { content: ''; position: absolute; inset-block: 0; transition: width .16s ease; }
+    .theme-chip::before { inset-inline-end: 0; width: 38%; background: var(--ts); }
+    .theme-chip::after { inset-inline-end: 0; width: 16%; background: var(--ta); }
+    .theme-chip:hover::after { width: 24%; }
+    .theme-chip + .theme-chip { box-shadow: inset 0 1px color-mix(in srgb, var(--on) 12%, transparent); }
+    .theme-chip.active { height: 58px; }
+    .theme-chip .theme-name { flex: 0 0 58%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .76rem; font-weight: 600; color: inherit; }
+    .theme-chip.active .theme-name { font-size: 1rem; font-weight: 700; line-height: 1.2; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .tm .theme-chip:focus-visible { outline: 2px solid var(--on); outline-offset: -3px; }
+    .theme-chip svg { position: absolute; z-index: 1; inset-inline-end: 8%; top: 50%; width: 16px; height: 16px; margin-block-start: -8px; margin-inline-end: -8px; color: var(--btn-primary-text); }
+    @media (prefers-reduced-motion: reduce) { .theme-chip::before, .theme-chip::after { transition: none; } }
 
     /* ── Advanced panel (hamburger tab) ── */
     .adv-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); }
@@ -725,6 +721,15 @@
        (measured: 1000 named cards freeze the window for seconds). The rest of the queue fades with the page. */
     html.face-switching *, html.face-switching *::before, html.face-switching *::after { transition: none !important; }
     html.face-switching :is(.logo, .header-text, .nav-btn, #hamburger-panel, #urls-card, #settings-panel-wrap, #bulk-bar, .vcard:nth-child(-n+8), footer) { view-transition-name: match-element; }
+    /* Circles: pace of the move. Short, because the browser takes no clicks while it runs */
+    html:has(> .face-circles)::view-transition-group(*) { animation-duration: .32s; animation-timing-function: cubic-bezier(.3,.7,.2,1); }
+    html:has(> .face-circles)::view-transition-old(*), html:has(> .face-circles)::view-transition-new(*) { animation-duration: .16s; }
+    /* The queue of Circles fills or empties: every line and button of the top moves by itself, so none is drawn twice. The queue moves as
+       one piece: a card replaced during the move (Fetching gives way to the video) would end it */
+    html.queue-moving body :is(.header-text, .nav-btn, .vcard:nth-child(n)) { view-transition-name: none; }
+    html.queue-moving body :is(.header-text > *, #urls-card .card-title, .url-wrap, #urls-card .row > div, #urls-card button:not(#cancel-fetch-btn), #bulk-actions, #results) { view-transition-name: match-element; }
+    html.queue-moving #urls-card { view-transition-class: box; }
+    ::view-transition-old(*.box), ::view-transition-new(*.box) { height: 100%; }
     /* The shadow is the open panel's only: closed, the panel waits right outside the window and its shadow would reach in. */
     body.creator-panel-open #creator-panel { transform: translateX(0); box-shadow: -10px 0 28px rgba(0,0,0,.4); }
     [dir=rtl] body.creator-panel-open #creator-panel { box-shadow: 10px 0 28px rgba(0,0,0,.4); }
@@ -766,10 +771,10 @@
     }
     /* Classic: beside the open panel the Settings boxes have no room next to each other: one under the other. */
     @media (min-width: 761px) and (max-width: 1100px) {
-      body.creator-panel-open:not(.face-v2) .set-grid { grid-template-columns: minmax(0,1fr); }
-      body.creator-panel-open:not(.face-v2) .set-format-row { flex-wrap: wrap; }
-      body.creator-panel-open:not(.face-v2) select#output-format-sel { min-width: 100px; }
-      body.creator-panel-open:not(.face-v2) #urls-card .row { flex-wrap: wrap !important; }   /* the row says nowrap itself */
+      body.creator-panel-open:not(.face-v2):not(.face-circles) .set-grid { grid-template-columns: minmax(0,1fr); }
+      body.creator-panel-open:not(.face-v2):not(.face-circles) .set-format-row { flex-wrap: wrap; }
+      body.creator-panel-open:not(.face-v2):not(.face-circles) select#output-format-sel { min-width: 100px; }
+      body.creator-panel-open:not(.face-v2):not(.face-circles) #urls-card .row { flex-wrap: wrap !important; }   /* the row says nowrap itself */
     }
 
 

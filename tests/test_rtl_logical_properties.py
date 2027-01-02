@@ -22,8 +22,6 @@ import pytest
 from conftest import ROOT
 
 ALLOWED = {
-    ("templates/index_styles.html", "border-right: 1.5px solid #fff; border-bottom: 1.5px solid #fff;"):
-        "the theme check mark is two borders turned 45 degrees; a check mark is not mirrored",
     ("templates/index_styles.html", ".vtitle { font-size: .9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 4px; }"):
         "the title is dir=\"auto\", so padding-inline-end would follow the title; the gap follows the page instead",
     ("templates/index_styles.html", "[dir=rtl] .vtitle { padding-right: 0; padding-left: 4px; }   /* the gap follows the page; the title itself is dir=\"auto\" */"):
@@ -39,7 +37,7 @@ ALLOWED = {
 }
 
 # Files that are plain CSS, included inside a <style> element.
-CSS_FILES = {"index_styles.html", "theme_styles.html", "face_v2_styles.html"}
+CSS_FILES = {"index_styles.html", "theme_styles.html", "face_v2_styles.html", "face_circles_styles.html"}
 
 # CSS is case-insensitive, so every pattern is too.
 PHYSICAL = re.compile(

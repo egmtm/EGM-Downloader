@@ -169,15 +169,17 @@ document.getElementById('footer-version-pill').addEventListener('click', () => {
   if (currentVersion) showWhatsNewModal(currentVersion);
 });
 
-// ── The Face question: v2 or Classic, asked once, right after What's New closes ──
-// FACE_PROMPT_KEY remembers that it was shown, so closing it without a choice does not bring it
-// back: the page stays as it is, which is v2 on a first launch. Reset settings clears that key with
-// the other egm_ keys, so after a reset it is asked again. Without storage it is never asked,
-// because it could not be remembered.
+// ── The Face question: Classic, v2 or Circles, asked once, right after What's New closes ──
+// FACE_PROMPT_KEY remembers that it was shown. 1.6 asked it without Circles, so who was asked there is
+// asked once more. The Face on the page is stored as the question opens: closing it without a choice
+// keeps that Face for good, whatever the default is. Reset settings clears both keys with the other
+// egm_ keys, so after a reset it is asked again. Without storage it is never asked, because it could
+// not be remembered.
 function showFacePrompt() {
   try {
-    if (localStorage.getItem(FACE_PROMPT_KEY)) return;
-    localStorage.setItem(FACE_PROMPT_KEY, '1');
+    if (localStorage.getItem(FACE_PROMPT_KEY) === FACE_PROMPT_NOW) return;
+    localStorage.setItem(FACE_KEY, faceNow());
+    localStorage.setItem(FACE_PROMPT_KEY, FACE_PROMPT_NOW);
   } catch { return; }
   document.getElementById('face-prompt-modal').style.display = 'flex';
 }
@@ -188,6 +190,7 @@ function closeFacePrompt(face) {
 // The question opens on the click on "Got it", so the second click of a double click there lands on whatever button of
 // the question is now in that place: a click that is the second (or later) of a series answers nothing
 const facePromptClick = face => e => { if (e.detail > 1) return; closeFacePrompt(face); };
+document.getElementById('face-prompt-circles-btn').addEventListener('click', facePromptClick('circles'));
 document.getElementById('face-prompt-v2-btn').addEventListener('click', facePromptClick('v2'));
 document.getElementById('face-prompt-classic-btn').addEventListener('click', facePromptClick('classic'));
 document.getElementById('face-prompt-close-btn').addEventListener('click', facePromptClick());
@@ -225,7 +228,7 @@ document.getElementById('face-prompt-close-btn').addEventListener('click', faceP
       // Force body to default theme IMMEDIATELY (no waiting for reload to take effect)
       try {
         document.body.className = '';  // strip ALL theme classes (incl. 'custom')
-        faceBoot();   // that took the Face class off too; the Face key is gone with the rest, so this shows the default Face, v2
+        faceBoot();   // that took the Face class off too; the Face key is gone with the rest, so this shows the default Face, Circles
         const customStyle = document.getElementById('custom-theme-style');
         if (customStyle) customStyle.remove();
       } catch {}
@@ -401,7 +404,7 @@ document.getElementById('face-prompt-close-btn').addEventListener('click', faceP
       // The default card order is stored as no key, so the file always says which order the page has
       // now: an import then puts a default order back instead of leaving the other machine's swapped one
       try { lsKeys[CARD_ORDER_KEY] = JSON.stringify(cardOrderNow()); } catch {}
-      // The same for the Face: v2 can be stored as no key, so the file always says which Face the page shows now
+      // The same for the Face: the default is stored as no key until the question is asked, so the file always says which Face the page shows now
       try { lsKeys[FACE_KEY] = faceNow(); } catch {}
       const histItems = (h && Array.isArray(h.items)) ? h.items : [];
 

@@ -1,26 +1,36 @@
 // ── Face: which layout the main window shows ─────────────────────────────────
-// Two Faces: v2, the default, and Classic. v2 is the class FACE_CLASS on body, styled by
-// face_v2_styles.html; Classic is that class absent. index.html runs this inline as the first
-// thing in body, so the class is there before anything is drawn. FACE_KEY holds 'v2' or
-// 'classic'; no key means v2. The value can come from an imported file, so it is only ever
-// compared with 'classic': anything else is v2, and it never reaches the page as a class.
+// Three Faces: Circles, the default for new users, v2 and Classic. FACE_CLASSES names the class each puts on
+// body, styled by face_circles_styles.html and face_v2_styles.html; Classic is no class. index.html
+// runs this inline as the first thing in body, so the class is there before anything is drawn.
+// FACE_KEY holds one of the names. The value can come from an imported file, so it only counts when
+// it is one of the names here: anything else counts as no choice, and it never reaches the page as a class.
 var FACE_KEY = 'egm_face';
-var FACE_CLASS = 'face-v2';
+var FACE_CLASSES = { v2: 'face-v2', circles: 'face-circles', classic: '' };   // name: class on body
 var FACE_PROMPT_KEY = 'egm_face_prompt';   // set once the question after What's New has been shown (_quality.html)
+var FACE_PROMPT_NOW = '2';   // what it is set to for the question with Circles in it; 1.6 asked with two Faces and set '1'
 
-// 'classic' only for exactly that stored value; 'v2' for no key, any other value or no storage
+function faceName(name) {
+  return typeof name === 'string' && Object.hasOwn(FACE_CLASSES, name) ? name : null;
+}
+
+// The stored Face. Without one it is Circles, but 1.6 showed v2 without storing it: who was asked
+// there (the '1') and chose nothing stays on v2. showFacePrompt then stores it.
 function faceStored() {
-  try { return localStorage.getItem(FACE_KEY) === 'classic' ? 'classic' : 'v2'; } catch { return 'v2'; }
+  try { return faceName(localStorage.getItem(FACE_KEY)) || (localStorage.getItem(FACE_PROMPT_KEY) === '1' ? 'v2' : 'circles'); } catch { return 'circles'; }
 }
 
 // The Face the page shows now
 function faceNow() {
-  return document.body.classList.contains(FACE_CLASS) ? 'v2' : 'classic';
+  return Object.keys(FACE_CLASSES).find(f => FACE_CLASSES[f] && document.body.classList.contains(FACE_CLASSES[f])) || 'classic';
+}
+
+function faceClass(name) {
+  for (const f in FACE_CLASSES) if (FACE_CLASSES[f]) document.body.classList.toggle(FACE_CLASSES[f], f === name);
 }
 
 // Shows the stored Face. Nothing is written.
 function faceBoot() {
-  document.body.classList.toggle(FACE_CLASS, faceStored() === 'v2');
+  faceClass(faceStored());
 }
 faceBoot();
 
@@ -33,27 +43,54 @@ faceBoot();
 var faceWanted = null;   // the last Face asked for: a switch that has not been drawn yet shows this one
 var faceSwitch = null;   // the view transition that is running, if any
 function applyFace(name) {
-  const face = name === 'classic' ? 'classic' : 'v2';
+  const face = faceName(name) || 'circles';
   try { localStorage.setItem(FACE_KEY, face); } catch {}
-  const sel = document.getElementById('face-select');
-  if (sel) sel.value = face;
+  faceMark(face);
   faceWanted = face;
   if (face === faceNow()) return;
-  const root = document.documentElement;
-  const swap = () => {
-    document.body.classList.toggle(FACE_CLASS, faceWanted === 'v2');
+  faceMove(() => {
+    faceClass(faceWanted);
     document.dispatchEvent(new CustomEvent('face:changed'));   // what was sized for the other Face sizes itself again (the link box, _settings.html)
-  };
+  });
+}
+
+// The pressed button in the Themes tab
+function faceMark(name) {
+  document.querySelectorAll('#face-seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.face === name));
+}
+
+// Draws a change of layout as a view transition: a switch of Face, or (queue) Circles changing size
+// because the queue filled or emptied. html.queue-moving names other parts for that one.
+function faceMove(swap, queue = false) {
+  const root = document.documentElement;
+  root.classList.toggle('queue-moving', queue);
   root.classList.add('face-switching');
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     faceSwitch = null;
     swap();
     void root.offsetWidth;   // lay the new Face out now, with transitions off
-    root.classList.remove('face-switching');
+    root.classList.remove('face-switching', 'queue-moving');
     return;
   }
   const mine = faceSwitch = document.startViewTransition(swap);
-  const done = () => { if (faceSwitch === mine) { faceSwitch = null; root.classList.remove('face-switching'); } };   // a newer switch keeps the class
+  const done = () => { if (faceSwitch === mine) { faceSwitch = null; root.classList.remove('face-switching', 'queue-moving'); } };   // a newer switch keeps the class
   mine.ready.catch(() => {});   // skipped (a newer switch, a hidden window): the class has changed all the same
   mine.finished.then(done, done);
 }
+
+// Circles is large while the queue is empty and small with videos in it: body.has-queue, which only
+// its stylesheet reads. Watching #results covers every way a card comes or goes.
+document.addEventListener('DOMContentLoaded', () => {
+  const results = document.getElementById('results');
+  const has = () => !!results.querySelector('.vcard');
+  const swap = () => {
+    document.body.classList.toggle('has-queue', has());
+    document.dispatchEvent(new CustomEvent('face:changed'));   // the link box has other type in each size
+  };
+  let last = false;
+  new MutationObserver(() => {
+    if (has() === last) return;
+    last = !last;
+    if (faceNow() === 'circles') faceMove(swap, true); else swap();
+  }).observe(results, { childList: true });
+});

@@ -48,6 +48,7 @@ COMMON = {
     "cookies.browser.chrome",
     "cookies.browser.firefox",
     "face.label",
+    "face.option.circles",
     "face.option.v2",
     "fetch.error.prefix",
     "footer.link.github",
@@ -270,9 +271,9 @@ READ_IN_TEMPLATES = {"audio.option.128.desc": 1, "audio.option.192.desc": 1, "au
                      "themes.filter.imported": 1, "themes.filter.seasonal": 1,
                      # The Footer switch and its confirm box (new texts, listed so a lost hook is seen too).
                      "footer.toggle.label": 1, "footer.modal.hide.title": 1, "footer.modal.hide.body": 1,
-                     # The Face dropdown in the Themes tab and the question after What's New (the two Face
-                     # names are read twice: as the dropdown's options and as the question's buttons).
-                     "face.label": 1, "face.option.v2": 2, "face.option.classic": 2,
+                     # The Face buttons in the Themes tab and the question after What's New (the three
+                     # names are read twice: in the tab and as the question's buttons).
+                     "face.label": 1, "face.option.v2": 2, "face.option.circles": 2, "face.option.classic": 2,
                      "face.prompt.title": 1, "face.prompt.body": 1}
 
 
@@ -358,13 +359,13 @@ def test_the_h265_notice_is_the_h264_notice_with_only_the_codec_changed():
     assert not wrong, f"the H.265 notice is not the H.264 notice with the codec changed: {wrong}"
 
 
-def test_face_and_v2_are_not_translated_in_any_language():
-    """Face, the name of the setting, and v2, the name of the new layout, read the same in every
+def test_face_v2_and_circles_are_not_translated_in_any_language():
+    """Face, the name of the setting, and v2 and Circles, the names of two layouts, read the same in every
     language. COMMON only fails once every language has changed a key, so one language translating
-    either of them would pass it; this does not."""
+    one of them would pass it; this does not."""
     wrong = {f"{code}.json: {key}": strings[key] for code, strings in OTHERS.items()
-             for key in ("face.label", "face.option.v2") if strings[key] != EN[key]}
-    assert not wrong, f"Face and v2 stay as they are in every language: {wrong}"
+             for key in ("face.label", "face.option.v2", "face.option.circles") if strings[key] != EN[key]}
+    assert not wrong, f"Face, v2 and Circles stay as they are in every language: {wrong}"
 
 
 def _script(ch):
@@ -387,16 +388,14 @@ def _stands_alone(word, text):
     return False
 
 
-def test_the_face_question_names_face_v2_and_the_classic_button_as_written():
-    """The question after What's New repeats the names of the dropdown: its title says Face and its
-    text says v2, as written in every language, and the text names Classic with the same word as the
-    Classic button. The test above guards only the two labels, so a translated Face in the title or
-    another word for Classic in the text would pass it; this does not."""
+def test_the_face_question_says_face_in_its_title_and_names_no_layout_in_its_text():
+    """The question after What's New says Face in its title, as written in every language. Its text
+    names none of the layouts: the buttons do, so the text stays right when a layout is added."""
     wrong = {}
     for code, strings in LOCALES.items():
         if not _stands_alone(EN["face.label"], strings["face.prompt.title"]):   # Faceta or Faces is not Face
             wrong[f"{code}.json: face.prompt.title"] = strings["face.prompt.title"]
         body = strings["face.prompt.body"]
-        if EN["face.option.v2"] not in body or not _stands_alone(strings["face.option.classic"], body):
+        if any(_stands_alone(strings[f"face.option.{name}"], body) for name in ("v2", "circles", "classic")):
             wrong[f"{code}.json: face.prompt.body"] = body
-    assert not wrong, f"the Face question names Face, v2 and the Classic button as written: {wrong}"
+    assert not wrong, f"the Face question says Face in its title and names no layout in its text: {wrong}"

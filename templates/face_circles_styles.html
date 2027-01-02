@@ -1,0 +1,152 @@
+/* Circles, a Face of the main window. One centred column: the logo in a soft glow, the links box as one large rounded
+   field with its buttons inside, Settings as a small pill that opens into a panel, and the menu as a dock floating at
+   the bottom of the window. With videos in the queue the top folds down to one line and leaves the room to them.
+   Every rule is scoped under body.face-circles. Colours come only from theme variables, and every text and background pair
+   exists in Classic (text or text2 on surf or surf2, primary button text on acc); color-mix() is used for borders and
+   for the glow behind the logo, never behind text. Logical properties throughout. */
+
+body.face-circles{--col:700px;--roll:.32s cubic-bezier(.3,.7,.2,1);padding-bottom:104px}
+
+/* ---------- top: logo, wordmark ---------- */
+body.face-circles header{max-width:var(--col);display:flex;flex-direction:column;align-items:center;gap:6px;padding:clamp(10px,2.6vh,30px) 0 14px}
+body.face-circles .logo{position:relative;margin:0;width:92px;height:92px;justify-self:auto}
+body.face-circles .logo svg{position:relative;width:92px;height:92px}
+body.face-circles .logo::before{content:'';position:absolute;inset:-20px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 34%,transparent),color-mix(in srgb,var(--acc) 12%,transparent) 55%,transparent)}
+body.face-circles .header-text{min-width:0;max-width:100%}
+body.face-circles .header-tagline{font-size:.6rem;letter-spacing:1.6px;line-height:1.5;margin-top:2px}
+/* videos in the queue: one slim line */
+body.face-circles.has-queue header{flex-direction:row;justify-content:center;gap:12px;padding:10px 0 10px}
+body.face-circles.has-queue .logo,body.face-circles.has-queue .logo svg{width:48px;height:48px}
+body.face-circles.has-queue .logo::before{inset:-12px}
+body.face-circles.has-queue .header-text{text-align:start}
+body.face-circles.has-queue .header-tagline{font-size:.56rem;letter-spacing:1.1px;margin-top:2px}
+
+/* the links box gives its height to the queue too; its text scrolls */
+body.face-circles.has-queue textarea#urls{min-height:0;max-height:70px}
+
+/* ---------- the dock ---------- */
+body.face-circles .header-nav{position:fixed!important;bottom:18px;inset-inline:16px;margin:0 auto;width:fit-content;max-width:calc(100% - 32px);z-index:20;view-transition-name:circles-dock}
+body.face-circles #nav-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;padding:6px;background:var(--surf);border:1px solid var(--border2);border-radius:22px;box-shadow:var(--shadow)}
+body.face-circles .nav-btn{flex-direction:column;gap:3px;min-width:84px;padding:7px 12px 6px;border:0;border-radius:16px;background:var(--surf);font-size:.7rem;font-weight:500;color:var(--text2);justify-content:center}
+body.face-circles .nav-btn:hover,body.face-circles .nav-btn.active,body.face-circles #subs-btn:hover{background:var(--surf2);color:var(--text)}
+body.face-circles .nav-btn .nav-icon{width:20px;height:20px}
+/* the menu opens upwards from the dock, centred over it */
+body.face-circles #hamburger-panel{top:auto;bottom:calc(100% + 10px);inset-inline-end:auto;inset-inline-start:calc(50% - 190px);border-radius:18px;max-height:calc(100vh - 110px);overflow-y:auto}
+body.face-circles #toasts{bottom:96px}
+body.face-circles #scroll-top{bottom:26px}
+
+/* ---------- links: one field, the buttons inside it ---------- */
+body.face-circles #urls-card{max-width:var(--col);display:flex;flex-wrap:wrap;align-items:center;gap:7px 8px;padding:11px 14px 12px;margin-bottom:12px;border-radius:22px;border-color:var(--border2)}
+body.face-circles #urls-card:focus-within{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 14%,transparent),var(--shadow)}
+body.face-circles #urls-card .card-header,body.face-circles #urls-card .card-body,body.face-circles #urls-card .row{display:contents}
+body.face-circles #urls-card .card-title{order:1;padding-inline-start:6px;font-size:.68rem;font-weight:700;letter-spacing:.1em}
+body.face-circles #urls-card .row>div{order:2}
+body.face-circles .url-wrap{order:3;flex:0 0 100%}
+body.face-circles #urls-card .card-header>div{order:4}
+body.face-circles #clear-btn{order:5}
+body.face-circles #cancel-fetch-btn{order:6}
+body.face-circles #fetch-btn{order:7;margin-inline-start:auto}
+body.face-circles #bulk-actions{order:8;flex:0 0 100%}
+body.face-circles textarea#urls{display:block;border:0;background:none;border-radius:12px;padding:4px 6px;font-size:.88rem;line-height:1.5;min-height:76px}
+body.face-circles textarea#urls.drag-over{box-shadow:0 0 0 2px var(--acc)}
+body.face-circles #paste-btn,body.face-circles #paste-fetch-btn,body.face-circles #clear-btn,body.face-circles #cancel-fetch-btn{height:30px;padding:0 13px;border-radius:999px;font-size:.74rem}
+body.face-circles #fetch-btn{height:33px;padding:0 20px;border-radius:999px;font-size:.8rem;background:var(--acc);color:var(--btn-primary-text)}
+body.face-circles #fetch-btn:hover{background:var(--acc-h)}
+body.face-circles #bulk-actions{margin:2px 0 0;padding-top:9px;border-top:1px solid var(--border);flex-wrap:wrap}
+body.face-circles #bulk-actions .btn{flex:1 0 auto;justify-content:center;border-radius:999px;padding:8px 18px}
+
+/* ---------- Settings: a pill, and a panel once open ---------- */
+body.face-circles .unified-panel{max-width:var(--col);border-radius:22px;box-shadow:none;margin-bottom:12px}
+body.face-circles .unified-panel:has(#settings-body.collapsed){max-width:fit-content}
+body.face-circles .sec-hdr{padding:6px 18px;gap:10px}
+body.face-circles .sec-title{font-size:.7rem;letter-spacing:.1em}
+body.face-circles .sec-body{background:var(--surf);padding:18px 20px}
+/* the folder and the formats take the room, the cookies only what they need; under each other when narrow */
+body.face-circles .set-grid{display:flex;flex-wrap:wrap;gap:20px 28px;margin:0}
+body.face-circles .set-box{flex:999 1 20rem;background:none;border:0;padding:0;align-items:stretch}
+body.face-circles .set-box .set-divider{background:none;margin:8px 0}
+body.face-circles .set-cookie-box .set-divider{display:none}
+body.face-circles .path-row{flex-wrap:wrap}
+body.face-circles .path-row input{flex:1 0 100%;border-radius:10px;padding:8px 12px}
+body.face-circles .path-row .btn{flex:1 0 auto;justify-content:center;border-radius:999px}
+body.face-circles .set-format-row{flex-wrap:wrap}
+body.face-circles .set-vsep{display:none}
+body.face-circles .set-fmt-pair{display:flex;align-items:center;gap:8px;flex:1 1 auto}
+body.face-circles select#output-format-sel,body.face-circles select#default-audio-fmt-sel{min-width:112px}
+body.face-circles .set-cookie-box{flex:1 1 10.5rem;flex-direction:row;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:8px}
+body.face-circles .set-cookie-box .opt-label{flex:0 0 100%;margin:0}
+body.face-circles .set-cookie-line{width:auto;margin:0;justify-content:flex-start}
+body.face-circles .set-cookie-status{order:1}
+body.face-circles .set-cookie-btns{order:2;flex:0 0 100%}
+body.face-circles .set-cookie-chromium,body.face-circles .set-cookie-firefox{order:3;flex:0 0 100%}
+body.face-circles .set-cookie-actions-loaded{justify-content:flex-start;flex-wrap:wrap}
+body.face-circles .set-toggles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17.5rem),1fr));gap:4px 28px;margin:18px 0 0;padding:14px 0 0}
+body.face-circles #sponsorblock-row{background:none;border:0;border-top:1px solid var(--border);border-radius:0;margin:18px 0 0;padding:14px 0 0}
+body.face-circles .set-toggles .sw-wrap{flex-direction:row-reverse;justify-content:space-between;padding:6px 0;gap:12px}
+body.face-circles .set-toggles .sw-wrap span{white-space:normal}
+
+/* opening and closing: the pill widens into the panel and its content unrolls. The content keeps its final width on
+   the way, so nothing in it rewraps. */
+@media (prefers-reduced-motion:no-preference){
+body.face-circles .unified-panel{interpolate-size:allow-keywords;transition:max-width var(--roll)}
+body.face-circles .sec-body{--w:min(698px,100vw - 42px);contain:inline-size;overflow:clip;transition:height var(--roll),padding var(--roll),opacity var(--roll),width .32s step-end,margin .32s step-end,display .32s allow-discrete}
+body.face-circles .sec-body.collapsed{height:0;padding-block:0;opacity:0;width:var(--w);margin-inline-end:calc(-1*var(--w));transition-timing-function:cubic-bezier(.3,.7,.2,1),cubic-bezier(.3,.7,.2,1),cubic-bezier(.3,.7,.2,1),step-start,step-start,ease}
+@starting-style{
+body.face-circles .sec-body:not(.collapsed){height:0;padding-block:0;opacity:0;width:var(--w);margin-inline-end:calc(-1*var(--w))}
+}
+}
+
+/* nothing in the queue and a window tall enough: the top and the links box at full size. The first video brings the
+   tight sizes above and below back; an empty queue returns to these. */
+@media (min-height:680px){
+body.face-circles:not(.has-queue) header{gap:10px;padding:clamp(20px,7vh,72px) 0 26px}
+body.face-circles:not(.has-queue) .logo,body.face-circles:not(.has-queue) .logo svg{width:128px;height:128px}
+body.face-circles:not(.has-queue) .logo::before{inset:-30px}
+body.face-circles:not(.has-queue) .header-tagline{font-size:.65rem;letter-spacing:1.8px;line-height:1.6;margin-top:4px}
+body.face-circles:not(.has-queue) #urls-card{gap:10px 8px;padding:16px;margin-bottom:16px;border-radius:26px}
+body.face-circles:not(.has-queue) textarea#urls{padding:6px;font-size:.95rem;line-height:1.6;min-height:104px}
+body.face-circles:not(.has-queue) #paste-btn,body.face-circles:not(.has-queue) #paste-fetch-btn,body.face-circles:not(.has-queue) #clear-btn,body.face-circles:not(.has-queue) #cancel-fetch-btn{height:34px;padding:0 14px;font-size:.76rem}
+body.face-circles:not(.has-queue) #fetch-btn{height:38px;padding:0 22px;font-size:.84rem}
+body.face-circles:not(.has-queue) .sec-hdr{padding:9px 20px}
+}
+
+/* ---------- queue: the picture melts into the card ---------- */
+body.face-circles #bulk-bar{max-width:var(--col);border-radius:999px;padding:8px 10px;padding-inline-start:20px;box-shadow:none}
+body.face-circles #results{max-width:var(--col);gap:14px;container-type:inline-size}
+body.face-circles .vcard{border-radius:22px;box-shadow:none;min-height:132px}
+body.face-circles .vcard:has(.b-dl){border-color:var(--acc)}
+body.face-circles .vcard .thumb{width:226px;aspect-ratio:auto;align-self:stretch;background:none}
+body.face-circles .vcard .thumb.portrait{width:112px}
+body.face-circles .vcard .thumb img{position:absolute;inset:0;background:none;opacity:1;mask-image:linear-gradient(to right,black 30%,color-mix(in srgb,black 82%,transparent) 52%,color-mix(in srgb,black 38%,transparent) 76%,transparent)}
+body.face-circles:dir(rtl) .vcard .thumb img{mask-image:linear-gradient(to left,black 30%,color-mix(in srgb,black 82%,transparent) 52%,color-mix(in srgb,black 38%,transparent) 76%,transparent)}
+body.face-circles .vcard .dur{inset-inline-end:auto;inset-inline-start:12px;bottom:12px;border-radius:999px;padding:2px 8px}
+body.face-circles .vbody{padding-block:16px;padding-inline:4px 18px;gap:7px 12px;flex-direction:row;flex-wrap:wrap;align-items:center;align-content:center}
+body.face-circles .vtitle{flex:0 0 100%;font-size:.98rem;line-height:1.35;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;padding-inline-end:20px}
+body.face-circles .vmeta{flex:0 0 100%;font-size:.75rem;margin-bottom:3px}
+body.face-circles .vcard-remove{top:10px;inset-inline-end:12px}
+body.face-circles .qual-panel{background:none;border:0;padding:0;gap:8px;align-items:center}
+body.face-circles .qual-label{display:none}
+body.face-circles .pills label{white-space:nowrap}
+body.face-circles select.qsel{border-radius:999px;padding-inline:12px}
+body.face-circles .vcontrols{flex:1 1 auto;margin:0;justify-content:flex-end}
+body.face-circles .vcontrols .btn{border-radius:999px}
+body.face-circles .prog{flex:0 0 100%;height:6px;margin-top:4px}
+@container (max-width:560px){
+body.face-circles .vcard .thumb{width:130px}
+body.face-circles .vcard .thumb.portrait{width:84px}
+body.face-circles .vcontrols{justify-content:flex-start}
+}
+
+/* ---------- footer: one quiet centred block ---------- */
+body.face-circles footer{max-width:var(--col);margin-top:10px;padding-bottom:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 6px}
+body.face-circles footer .footer-links{flex:0 1 auto}
+body.face-circles footer .footer-support{margin:0}
+body.face-circles footer #lang-row{margin:0;flex:0 0 100%;order:3}
+
+/* beside the open Theme Creator the dock stays inside the page that is left */
+@media (min-width:761px){
+body.face-circles.creator-panel-open .header-nav{inset-inline-end:356px}
+body.face-circles.creator-panel-open .nav-btn{min-width:0}
+body.face-circles.creator-panel-open .sec-body{--w:min(698px,100vw - 382px)}
+body.face-circles.creator-panel-open #hamburger-panel{width:min(380px,calc(100vw - 388px));inset-inline-start:calc(50% - min(190px,(100vw - 388px)/2))}
+}

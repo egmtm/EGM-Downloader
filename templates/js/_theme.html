@@ -27,26 +27,34 @@
     if (seasonalNow.has(row.dataset.theme)) row.style.display = '';
   });
 
-  // ── Recent themes (up to 9, persisted in localStorage) ──────────────────────
+  // ── Recent themes (up to 5, persisted in localStorage) ──────────────────────
   let recentThemes = [];
   try { recentThemes = JSON.parse(localStorage.getItem('egm-recent-themes') || '[]'); } catch {}
 
   function saveRecents(theme) {
-    recentThemes = [theme, ...recentThemes.filter(t => t !== theme)].slice(0, 9);
+    recentThemes = [theme, ...recentThemes.filter(t => t !== theme)].slice(0, 5);
     localStorage.setItem('egm-recent-themes', JSON.stringify(recentThemes));
   }
 
-  // ── Render picker — current theme + up to 9 recents ─────────────────────────
+  // Black or white, whichever reads better on a theme's background (the first colour of a gradient)
+  function chipText(bg) {
+    const h = (/#([0-9a-f]{6})/i.exec(bg) || [])[1];
+    if (!h) return '#fff';
+    const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+    return .2126 * r + .7152 * g + .0722 * b > .179 ? '#000' : '#fff';
+  }
+
+  // ── Render picker — current theme + up to 5 recents ─────────────────────────
   function renderPicker(current) {
     const list = document.getElementById('theme-list');
     if (!list) return;
-    // current pinned first + recents, then pad from THEMES array to always reach 10
+    // current pinned first + recents, then pad from THEMES array to always reach 6
     const base = [current, ...recentThemes.filter(t => t !== current)];
-    const padded = base.length >= 10 ? base.slice(0, 10)
-      : [...base, ...THEMES.filter(k => !base.includes(k) && k !== 'custom')].slice(0, 10);
+    const padded = base.length >= 6 ? base.slice(0, 6)
+      : [...base, ...THEMES.filter(k => !base.includes(k) && k !== 'custom')].slice(0, 6);
     const show = padded;
     list.innerHTML = show.map(key => {
-      let label, bg, surf, acc;
+      let label, bg, surf, acc, own = '';
       if (key === 'custom') {
         // The active custom theme is a saved/imported theme — show its real name and
         // colors (validated + HTML-escaped), not the generic "Custom" placeholder.
@@ -56,24 +64,17 @@
         const dd = THEME_DATA['custom'] || {};
         const pick = (k, fb) => (validateThemeVar(k, cv[k]) ? cv[k] : fb);
         label = (c && typeof c.name === 'string' && c.name.trim()) ? esc(c.name) : 'Custom';
-        bg = pick('--bg', dd.bg); surf = pick('--surf', dd.surf); acc = pick('--acc', dd.acc);
+        bg = pick('--bg', dd.bg); surf = pick('--surf', dd.surf); acc = pick('--acc', dd.acc); own = pick('--text', '');
       } else {
         const d = THEME_DATA[key]; if (!d) return '';
         label = d.cat === 'seasonal' ? `${d.label} <span style="font-size:.55rem;opacity:.5">✦</span>` : d.label;
         bg = d.bg; surf = d.surf; acc = d.acc;
       }
-      return `<div class="theme-row${key === current ? ' active' : ''}" data-theme="${key}">
-        <div class="theme-swatches">
-          <div class="theme-sw" style="background:${bg}"></div>
-          <div class="theme-sw" style="background:${surf}"></div>
-          <div class="theme-sw" style="background:${acc}"></div>
-        </div>
-        <span class="theme-name" dir="auto">${label}</span>
-        <div class="theme-check${key === current ? ' checked' : ''}"></div>
-      </div>`;
+      const on = own || chipText(bg);
+      return `<button type="button" class="theme-chip${key === current ? ' active' : ''}" data-theme="${key}"${key === current ? ' aria-current="true"' : ''} style="--tb:${bg};--ts:${surf};--ta:${acc};--on:${on}"><span class="theme-name" dir="auto">${label}</span>${key === current ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>` : ''}</button>`;;
     }).join('');
     // Re-attach click handlers
-    list.querySelectorAll('.theme-row').forEach(r => r.addEventListener('click', () => {
+    list.querySelectorAll('.theme-chip').forEach(r => r.addEventListener('click', () => {
       applyTheme(r.dataset.theme);
       document.getElementById('hamburger-panel').classList.remove('open');
       document.querySelectorAll('.nav-btn.active').forEach(b => b.classList.remove('active'));
@@ -141,12 +142,12 @@
 
 })(); // ── End theme picker IIFE ───────────────────────────────────────────────
 
-// ── Face dropdown, at the top of the Themes tab. The switch itself is applyFace (_face.html). ──
-(function() {
-  const sel = document.getElementById('face-select');
-  sel.value = faceNow();
-  sel.addEventListener('change', () => applyFace(sel.value));
-})();
+// ── Face buttons, at the top of the Themes tab. The switch itself is applyFace (_face.html). ──
+faceMark(faceNow());
+document.getElementById('face-seg').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) applyFace(b.dataset.face);
+});
 
 // ── Subscriptions button ─────────────────────────────────────────────────────
 document.getElementById('subs-btn').addEventListener('click', (e) => {
