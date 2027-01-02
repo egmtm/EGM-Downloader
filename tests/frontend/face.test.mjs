@@ -295,10 +295,10 @@ test("the Face buttons are the first controls of the Themes tab, above Create th
   assert.ok(tab.contains(seg));
   assert.ok(seg.compareDocumentPosition(d.getElementById("theme-create-btn")) & w.Node.DOCUMENT_POSITION_FOLLOWING, "above Create theme");
   assert.equal(tab.querySelector("select, button, input"), buttons[0], "the first control in the tab");
-  assert.deepEqual(buttons.map((b) => b.dataset.face), ["v2", "circles", "classic"]);
+  assert.deepEqual(buttons.map((b) => b.dataset.face), ["circles", "v2", "classic"]);
   assert.deepEqual(buttons.map((b) => b.type), ["button", "button", "button"]);
   assert.equal(pressed(d), "v2");
-  for (const b of [buttons[2], buttons[1], buttons[0]]) {
+  for (const b of [buttons[2], buttons[0], buttons[1]]) {
     b.click();
     assert.equal(w.faceNow(), b.dataset.face);
     assert.equal(w.localStorage.getItem(KEY), b.dataset.face);
@@ -722,8 +722,8 @@ test("the Face buttons and the question read their texts from the language file"
   });
   assert.equal(d.getElementById("face-label").textContent, "[face.label]");
   const buttons = [...d.querySelectorAll("#face-seg button")];
-  assert.deepEqual(buttons.map((b) => b.textContent), ["[face.option.v2]", "[face.option.circles]", "[face.option.classic]"]);
-  assert.deepEqual(buttons.map((b) => b.dataset.face), ["v2", "circles", "classic"], "the values stay the stored words in every language");
+  assert.deepEqual(buttons.map((b) => b.textContent), ["[face.option.circles]", "[face.option.v2]", "[face.option.classic]"]);
+  assert.deepEqual(buttons.map((b) => b.dataset.face), ["circles", "v2", "classic"], "the values stay the stored words in every language");
   const modal = d.getElementById("face-prompt-modal");
   assert.equal(modal.querySelector("h3").textContent, "[face.prompt.title]");
   assert.equal(modal.querySelector("p").textContent, "[face.prompt.body]");
