@@ -721,6 +721,8 @@
        (measured: 1000 named cards freeze the window for seconds). The rest of the queue fades with the page. */
     html.face-switching *, html.face-switching *::before, html.face-switching *::after { transition: none !important; }
     html.face-switching :is(.logo, .header-text, .nav-btn, #hamburger-panel, #urls-card, #settings-panel-wrap, #bulk-bar, .vcard:nth-child(-n+8), footer) { view-transition-name: match-element; }
+    /* Circles: what the Tab key reaches scrolls clear of the dock at the bottom (64 px high, 18 px from the edge) */
+    html:has(> .face-circles) { scroll-padding-bottom: 96px; }
     /* Circles: pace of the move. Short, because the browser takes no clicks while it runs */
     html:has(> .face-circles)::view-transition-group(*) { animation-duration: .32s; animation-timing-function: cubic-bezier(.3,.7,.2,1); }
     html:has(> .face-circles)::view-transition-old(*), html:has(> .face-circles)::view-transition-new(*) { animation-duration: .16s; }
