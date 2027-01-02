@@ -271,19 +271,6 @@ Every download comes from egerena.com. The GitHub release pages carry the notes 
 
 ---
 
-## 🗺️ Roadmap
-
-### Next: v1.6 · [redacted]
-
-- 🔒 [redacted]
-- 🎨 100 new themes
-- ⚡ Electron 46
-- More to be announced
-
-*Plans can change. This list is updated as things are locked in.*
-
----
-
 ## 📖 The Origin Story
 
 EGM Downloader started with [ReClip](https://github.com/averygan/reclip) by [@averygan](https://github.com/averygan), which showed what's possible with yt-dlp and a clean web interface. ReClip is a web app you host yourself, which suits developers, but I wanted something friends and family could use without a terminal. Setting up Python, yt-dlp, ffmpeg and Flask isn't everyone's cup of tea.
