@@ -477,7 +477,7 @@ test("the question shows once, right after What's New closes, and not before", a
   w.close();
 });
 
-test("the question has three choices, Classic, v2 and Circles, a close button, and looks like the app's other questions", async () => {
+test("the question has three choices, Circles, v2 and Classic, a close button, and looks like the app's other questions", async () => {
   const { w, d } = await boot(undefined);
   const modal = d.getElementById(PROMPT);
   assert.ok(modal.classList.contains("modal-backdrop"));
@@ -485,8 +485,8 @@ test("the question has three choices, Classic, v2 and Circles, a close button, a
   assert.equal(modal.children.length, 1);
   assert.ok(modal.firstElementChild.classList.contains("modal"));
   const choices = [...modal.querySelectorAll(".modal-actions button")];
-  assert.deepEqual(choices.map((b) => b.id), ["face-prompt-classic-btn", "face-prompt-v2-btn", "face-prompt-circles-btn"]);
-  assert.deepEqual(choices.map((b) => b.classList.contains("btn-primary")), [false, false, true], "Circles, the default, is the main button");
+  assert.deepEqual(choices.map((b) => b.id), ["face-prompt-circles-btn", "face-prompt-v2-btn", "face-prompt-classic-btn"]);
+  assert.deepEqual(choices.map((b) => b.classList.contains("btn-primary")), [true, false, false], "Circles, the default, is the main button");
   assert.deepEqual([...modal.querySelectorAll("button")].map((b) => b.id).sort(), ["face-prompt-circles-btn", "face-prompt-classic-btn", "face-prompt-close-btn", "face-prompt-v2-btn"]);
   assert.equal(modal.querySelectorAll("h3").length, 1);
   assert.equal(modal.querySelectorAll("p").length, 1);
