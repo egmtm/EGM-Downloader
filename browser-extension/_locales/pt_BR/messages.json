@@ -1,0 +1,104 @@
+{
+  "htmlLang": {
+    "message": "pt-BR"
+  },
+  "extDescription": {
+    "message": "Envia o endereço da página em que você está para o aplicativo EGM Downloader, em vez de copiar e colar."
+  },
+  "sendToApp": {
+    "message": "Enviar para o aplicativo"
+  },
+  "sendAndFetch": {
+    "message": "Enviar e obter info"
+  },
+  "openSettings": {
+    "message": "Abrir configurações"
+  },
+  "pairFirst": {
+    "message": "Primeiro, pareie a extensão com o aplicativo (versão 1.6 ou mais recente): copie o código em “Avançado”, “Código de pareamento”."
+  },
+  "notOpened": {
+    "message": "O navegador não abriu o link. Nada foi enviado."
+  },
+  "notSigned": {
+    "message": "Este navegador não conseguiu assinar o link. Nada foi enviado."
+  },
+  "onItsWay": {
+    "message": "A caminho. Se o navegador perguntar, permita."
+  },
+  "nothingHappened": {
+    "message": "Nada aconteceu?"
+  },
+  "helpInstalled": {
+    "message": "O aplicativo está instalado, versão 1.6 ou mais recente? A versão portátil e o AppImage não funcionam com isso."
+  },
+  "helpAllowed": {
+    "message": "Você permitiu que o navegador abrisse o link?"
+  },
+  "helpCode": {
+    "message": "O código é igual ao do aplicativo? (“Avançado”, “Código de pareamento”)"
+  },
+  "pageNotWeb": {
+    "message": "Não é possível enviar esta página: só páginas da web (endereços que começam com http ou https) podem ser enviadas."
+  },
+  "pageTooLong": {
+    "message": "Não é possível enviar esta página: o endereço dela é longo demais."
+  },
+  "pagePassword": {
+    "message": "Não é possível enviar esta página: o endereço dela contém um nome de usuário ou uma senha."
+  },
+  "pageNoAddress": {
+    "message": "Não é possível enviar esta página: o navegador não forneceu um endereço utilizável."
+  },
+  "pageHoldsCode": {
+    "message": "Não é possível enviar esta página: este site pode ter visto seu código de pareamento. No aplicativo, abra “Avançado”, “Código de pareamento”, clique em “Novo código” e depois cole o código nas configurações da extensão."
+  },
+  "settingsTitle": {
+    "message": "Send to EGM Downloader: configurações"
+  },
+  "pairingCode": {
+    "message": "Código de pareamento"
+  },
+  "checking": {
+    "message": "Verificando…"
+  },
+  "noCodeSaved": {
+    "message": "Nenhum código salvo."
+  },
+  "codeIsSaved": {
+    "message": "Há um código salvo."
+  },
+  "show": {
+    "message": "Mostrar"
+  },
+  "hide": {
+    "message": "Ocultar"
+  },
+  "remove": {
+    "message": "Remover"
+  },
+  "pasteCode": {
+    "message": "Cole o código do EGM Downloader 1.6 ou mais recente (“Avançado”, “Código de pareamento”):"
+  },
+  "saveCode": {
+    "message": "Salvar código"
+  },
+  "codeStays": {
+    "message": "O código fica neste navegador. Ele nunca é sincronizado nem enviado, apenas assina o link para o aplicativo."
+  },
+  "codeNotValid": {
+    "message": "Esse código não é válido. Um código tem 26 caracteres: as letras de A a Z e os dígitos de 2 a 7. Nada foi salvo."
+  },
+  "codeNotSaved": {
+    "message": "O navegador não conseguiu salvar o código. Nada foi salvo."
+  },
+  "codeSaved": {
+    "message": "Código salvo."
+  },
+  "codeNotRemoved": {
+    "message": "O navegador não conseguiu remover o código."
+  },
+  "codeRemoved": {
+    "message": "Código removido."
+  }
+}

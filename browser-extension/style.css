@@ -156,6 +156,10 @@ button.link {
   margin-top: .1em;
   color: var(--info);
 }
+/* The arrow of "On its way" points the way the text runs. */
+[dir="rtl"] #handed-over svg {
+  transform: scaleX(-1);
+}
 .notice.warn {
   background: var(--warn-bg);
   border-color: var(--warn-border);

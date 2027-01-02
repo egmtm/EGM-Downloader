@@ -16,6 +16,7 @@ const EgmLink = require("../lib/link.js");
 const FOLDER = path.join(__dirname, "..");
 const POPUP_JS = fs.readFileSync(path.join(FOLDER, "popup.js"), "utf8");
 const POPUP_HTML = fs.readFileSync(path.join(FOLDER, "popup.html"), "utf8");
+const ENGLISH = JSON.parse(fs.readFileSync(path.join(FOLDER, "_locales/en/messages.json"), "utf8"));
 
 const CODE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const PAGE = "https://example.com/watch?v=abc&t=1";
@@ -81,6 +82,7 @@ async function openPopup(options = {}) {
     },
     window: { close: () => { page.closed++; } },
     browser: {
+      i18n: { getMessage: (key) => ENGLISH[key]?.message ?? "" },
       storage: { local: { get: async () => {
         if (options.beforeAnswer) await options.beforeAnswer(page);
         return options.code === undefined ? {} : { pairingCode: options.code };
@@ -243,7 +245,7 @@ test("signing that fails: nothing is opened and one line says so", async () => {
       });
     }
   }
-  assert.match(POPUP_HTML, /<p id="sign-problem" class="notice bad" hidden><svg [^\n]*<\/svg><span>This browser could not sign the link\. Nothing was sent\.<\/span><\/p>/);
+  assert.match(POPUP_HTML, /<p id="sign-problem" class="notice bad" hidden><svg [^\n]*<\/svg><span data-i18n="notSigned">This browser could not sign the link\. Nothing was sent\.<\/span><\/p>/);
 });
 
 test("after a failed signing, a click that works takes the line away again", async () => {
@@ -383,12 +385,12 @@ test("the three ways to the settings open them and close the popup", async () =>
 });
 
 test("after a click the popup claims only that the link is on its way", () => {
-  assert.match(POPUP_HTML, /<p id="handed-over" class="notice" hidden>.*<span>On its way\. If your browser asks, allow it\.<\/span><\/p>/);
+  assert.match(POPUP_HTML, /<p id="handed-over" class="notice" hidden>.*<span data-i18n="onItsWay">On its way\. If your browser asks, allow it\.<\/span><\/p>/);
 });
 
 test("the popup and the settings page say which version of the app takes the links", () => {
-  assert.match(POPUP_HTML, /<span>Pair with the app first \(version 1\.6 or newer\): copy the code /);
-  assert.match(POPUP_HTML, /<li>Is the app installed, version 1\.6 or newer\?/);
+  assert.match(POPUP_HTML, /<span data-i18n="pairFirst">Pair with the app first \(version 1\.6 or newer\): copy the code /);
+  assert.match(POPUP_HTML, /<li data-i18n="helpInstalled">Is the app installed, version 1\.6 or newer\?/);
   assert.match(fs.readFileSync(path.join(FOLDER, "options.html"), "utf8"), /from EGM Downloader 1\.6 or newer \(Advanced, Pairing code\):/);
 });
 
@@ -446,7 +448,7 @@ test("the manifest asks for two permissions, and tells Firefox that the page's a
 test("the manifest has these keys and no others: no script in pages, nothing in the background, nothing open to pages", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(FOLDER, "manifest.json"), "utf8"));
   assert.deepEqual(Object.keys(manifest).sort(), [
-    "action", "browser_specific_settings", "content_security_policy", "description", "icons", "manifest_version", "name", "options_ui",
+    "action", "browser_specific_settings", "content_security_policy", "default_locale", "description", "icons", "manifest_version", "name", "options_ui",
     "permissions", "version",
   ]);
   // Firefox knows the extension by this. Another one would be another extension to it, without the saved code.

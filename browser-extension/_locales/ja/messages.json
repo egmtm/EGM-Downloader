@@ -1,0 +1,104 @@
+{
+  "htmlLang": {
+    "message": "ja"
+  },
+  "extDescription": {
+    "message": "今見ているページのアドレスを、コピーと貼り付けの代わりに、EGM Downloaderアプリに送ります。"
+  },
+  "sendToApp": {
+    "message": "アプリに送信"
+  },
+  "sendAndFetch": {
+    "message": "送信して情報を取得"
+  },
+  "openSettings": {
+    "message": "設定を開く"
+  },
+  "pairFirst": {
+    "message": "まず、拡張機能をアプリ（バージョン1.6以降）とペアリングしてください。「詳細」の「ペアリングコード」からコードをコピーします。"
+  },
+  "notOpened": {
+    "message": "ブラウザがリンクを開きませんでした。何も送信されていません。"
+  },
+  "notSigned": {
+    "message": "このブラウザではリンクに署名できませんでした。何も送信されていません。"
+  },
+  "onItsWay": {
+    "message": "送信中です。ブラウザに確認されたら、許可してください。"
+  },
+  "nothingHappened": {
+    "message": "何も起こりませんか？"
+  },
+  "helpInstalled": {
+    "message": "アプリはインストール版で、バージョン1.6以降ですか？ポータブル版とAppImageでは使えません。"
+  },
+  "helpAllowed": {
+    "message": "ブラウザがリンクを開くことを許可しましたか？"
+  },
+  "helpCode": {
+    "message": "コードはアプリのものと一致していますか？（「詳細」の「ペアリングコード」）"
+  },
+  "pageNotWeb": {
+    "message": "このページは送信できません。送信できるのはウェブページ（httpまたはhttpsで始まるアドレス）だけです。"
+  },
+  "pageTooLong": {
+    "message": "このページは送信できません。アドレスが長すぎます。"
+  },
+  "pagePassword": {
+    "message": "このページは送信できません。アドレスにユーザー名またはパスワードが含まれています。"
+  },
+  "pageNoAddress": {
+    "message": "このページは送信できません。ブラウザから使用できるアドレスを取得できませんでした。"
+  },
+  "pageHoldsCode": {
+    "message": "このページは送信できません。このウェブサイトにペアリングコードを見られた可能性があります。アプリで「詳細」の「ペアリングコード」を開き、「新しいコード」をクリックして、そのコードを拡張機能の設定に貼り付けてください。"
+  },
+  "settingsTitle": {
+    "message": "Send to EGM Downloader: 設定"
+  },
+  "pairingCode": {
+    "message": "ペアリングコード"
+  },
+  "checking": {
+    "message": "確認中…"
+  },
+  "noCodeSaved": {
+    "message": "コードは保存されていません。"
+  },
+  "codeIsSaved": {
+    "message": "コードが保存されています。"
+  },
+  "show": {
+    "message": "表示"
+  },
+  "hide": {
+    "message": "非表示"
+  },
+  "remove": {
+    "message": "削除"
+  },
+  "pasteCode": {
+    "message": "EGM Downloader 1.6以降のコードを貼り付けてください（「詳細」の「ペアリングコード」）:"
+  },
+  "saveCode": {
+    "message": "コードを保存"
+  },
+  "codeStays": {
+    "message": "コードはこのブラウザの中に残ります。同期も送信も一切されず、アプリ用リンクへの署名だけに使われます。"
+  },
+  "codeNotValid": {
+    "message": "有効なコードではありません。コードは26文字で、AからZの英字と2から7の数字を使います。何も保存されていません。"
+  },
+  "codeNotSaved": {
+    "message": "ブラウザがコードを保存できませんでした。何も保存されていません。"
+  },
+  "codeSaved": {
+    "message": "コードを保存しました。"
+  },
+  "codeNotRemoved": {
+    "message": "ブラウザがコードを削除できませんでした。"
+  },
+  "codeRemoved": {
+    "message": "コードを削除しました。"
+  }
+}

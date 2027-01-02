@@ -1,0 +1,104 @@
+{
+  "htmlLang": {
+    "message": "it"
+  },
+  "extDescription": {
+    "message": "Invia l'indirizzo della pagina in cui ti trovi all'app EGM Downloader, invece di copiare e incollare."
+  },
+  "sendToApp": {
+    "message": "Invia all'app"
+  },
+  "sendAndFetch": {
+    "message": "Invia e carica info"
+  },
+  "openSettings": {
+    "message": "Apri impostazioni"
+  },
+  "pairFirst": {
+    "message": "Prima associa l'estensione all'app (versione 1.6 o successiva): copia il codice in «Avanzate», «Codice di associazione»."
+  },
+  "notOpened": {
+    "message": "Il browser non ha aperto il link. Non è stato inviato nulla."
+  },
+  "notSigned": {
+    "message": "Questo browser non è riuscito a firmare il link. Non è stato inviato nulla."
+  },
+  "onItsWay": {
+    "message": "Invio in corso. Se il browser lo chiede, consentilo."
+  },
+  "nothingHappened": {
+    "message": "Non è successo nulla?"
+  },
+  "helpInstalled": {
+    "message": "L'app è installata, versione 1.6 o successiva? La versione portatile e l'AppImage non funzionano con l'estensione."
+  },
+  "helpAllowed": {
+    "message": "Hai consentito al browser di aprire il link?"
+  },
+  "helpCode": {
+    "message": "Il codice corrisponde a quello dell'app? («Avanzate», «Codice di associazione»)"
+  },
+  "pageNotWeb": {
+    "message": "Impossibile inviare questa pagina: si possono inviare solo pagine web (indirizzi che iniziano con http o https)."
+  },
+  "pageTooLong": {
+    "message": "Impossibile inviare questa pagina: il suo indirizzo è troppo lungo."
+  },
+  "pagePassword": {
+    "message": "Impossibile inviare questa pagina: il suo indirizzo contiene un nome utente o una password."
+  },
+  "pageNoAddress": {
+    "message": "Impossibile inviare questa pagina: il browser non ha fornito un indirizzo utilizzabile."
+  },
+  "pageHoldsCode": {
+    "message": "Impossibile inviare questa pagina: questo sito web potrebbe aver visto il tuo codice di associazione. Nell'app, apri «Avanzate», «Codice di associazione», fai clic su «Nuovo codice», poi incollalo nelle impostazioni dell'estensione."
+  },
+  "settingsTitle": {
+    "message": "Send to EGM Downloader: impostazioni"
+  },
+  "pairingCode": {
+    "message": "Codice di associazione"
+  },
+  "checking": {
+    "message": "Controllo in corso…"
+  },
+  "noCodeSaved": {
+    "message": "Nessun codice salvato."
+  },
+  "codeIsSaved": {
+    "message": "C'è un codice salvato."
+  },
+  "show": {
+    "message": "Mostra"
+  },
+  "hide": {
+    "message": "Nascondi"
+  },
+  "remove": {
+    "message": "Rimuovi"
+  },
+  "pasteCode": {
+    "message": "Incolla il codice di EGM Downloader 1.6 o versione successiva («Avanzate», «Codice di associazione»):"
+  },
+  "saveCode": {
+    "message": "Salva codice"
+  },
+  "codeStays": {
+    "message": "Il codice resta in questo browser. Non viene mai sincronizzato né inviato, firma soltanto il link per l'app."
+  },
+  "codeNotValid": {
+    "message": "Questo codice non è valido. Un codice ha 26 caratteri: le lettere dalla A alla Z e le cifre da 2 a 7. Non è stato salvato nulla."
+  },
+  "codeNotSaved": {
+    "message": "Il browser non è riuscito a salvare il codice. Non è stato salvato nulla."
+  },
+  "codeSaved": {
+    "message": "Codice salvato."
+  },
+  "codeNotRemoved": {
+    "message": "Il browser non è riuscito a rimuovere il codice."
+  },
+  "codeRemoved": {
+    "message": "Codice rimosso."
+  }
+}

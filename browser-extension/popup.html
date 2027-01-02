@@ -9,26 +9,27 @@
 <header>
   <img src="icons/logo-64.png" alt="" width="28" height="28">
   <h1>Send to EGM Downloader</h1>
-  <button id="open-settings" type="button" class="gear" title="Open settings" aria-label="Open settings"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06 .06a2 2 0 1 1 -2.83 2.83l-.06 -.06a1.65 1.65 0 0 0 -2.8 1.17v.18a2 2 0 1 1 -4 0v-.09a1.65 1.65 0 0 0 -2.9 -1.26l-.06 .06a2 2 0 1 1 -2.83 -2.83l.06 -.06a1.65 1.65 0 0 0 -1.17 -2.8h-.18a2 2 0 1 1 0 -4h.09a1.65 1.65 0 0 0 1.26 -2.9l-.06 -.06a2 2 0 1 1 2.83 -2.83l.06 .06a1.65 1.65 0 0 0 2.8 -1.17v-.18a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.9 1.26l.06 -.06a2 2 0 1 1 2.83 2.83l-.06 .06a1.65 1.65 0 0 0 1.17 2.8h.18a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0 -1.51 1z"/></svg></button>
+  <button id="open-settings" type="button" class="gear" title="Open settings" aria-label="Open settings" data-i18n-label="openSettings"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06 .06a2 2 0 1 1 -2.83 2.83l-.06 -.06a1.65 1.65 0 0 0 -2.8 1.17v.18a2 2 0 1 1 -4 0v-.09a1.65 1.65 0 0 0 -2.9 -1.26l-.06 .06a2 2 0 1 1 -2.83 -2.83l.06 -.06a1.65 1.65 0 0 0 -1.17 -2.8h-.18a2 2 0 1 1 0 -4h.09a1.65 1.65 0 0 0 1.26 -2.9l-.06 -.06a2 2 0 1 1 2.83 -2.83l.06 .06a1.65 1.65 0 0 0 2.8 -1.17v-.18a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.9 1.26l.06 -.06a2 2 0 1 1 2.83 2.83l-.06 .06a1.65 1.65 0 0 0 1.17 2.8h.18a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0 -1.51 1z"/></svg></button>
 </header>
 <main>
-  <p id="address" hidden></p>
-  <button id="send" type="button" class="action primary" disabled><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 14l11 -11"/><path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5"/></svg>Send to app</button>
-  <button id="fetch" type="button" class="action" disabled><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M21 21l-6 -6"/></svg>Send and Fetch Info</button>
-  <p id="no-code" class="notice" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11.5v4.5"/></svg><span>Pair with the app first (version 1.6 or newer): copy the code from Advanced, Pairing code. <button id="no-code-settings" type="button" class="link">Open settings</button></span></p>
-  <p id="page-problem" class="notice warn" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg><span><span id="page-problem-text"></span> <button id="page-problem-settings" type="button" class="link" hidden>Open settings</button></span></p>
-  <p id="open-problem" class="notice bad" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><path d="M12 16h.01"/></svg><span>The browser did not open the link. Nothing was sent.</span></p>
-  <p id="sign-problem" class="notice bad" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><path d="M12 16h.01"/></svg><span>This browser could not sign the link. Nothing was sent.</span></p>
-  <p id="handed-over" class="notice" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/><path d="M12.5 8.5l3.5 3.5l-3.5 3.5"/></svg><span>On its way. If your browser asks, allow it.</span></p>
+  <p id="address" dir="ltr" hidden></p>
+  <button id="send" type="button" class="action primary" disabled><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 14l11 -11"/><path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5"/></svg><span data-i18n="sendToApp">Send to app</span></button>
+  <button id="fetch" type="button" class="action" disabled><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M21 21l-6 -6"/></svg><span data-i18n="sendAndFetch">Send and Fetch Info</span></button>
+  <p id="no-code" class="notice" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M12 11.5v4.5"/></svg><span><span data-i18n="pairFirst">Pair with the app first (version 1.6 or newer): copy the code from Advanced, Pairing code.</span> <button id="no-code-settings" type="button" class="link" data-i18n="openSettings">Open settings</button></span></p>
+  <p id="page-problem" class="notice warn" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg><span><span id="page-problem-text"></span> <button id="page-problem-settings" type="button" class="link" data-i18n="openSettings" hidden>Open settings</button></span></p>
+  <p id="open-problem" class="notice bad" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><path d="M12 16h.01"/></svg><span data-i18n="notOpened">The browser did not open the link. Nothing was sent.</span></p>
+  <p id="sign-problem" class="notice bad" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><path d="M12 16h.01"/></svg><span data-i18n="notSigned">This browser could not sign the link. Nothing was sent.</span></p>
+  <p id="handed-over" class="notice" hidden><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/><path d="M12.5 8.5l3.5 3.5l-3.5 3.5"/></svg><span data-i18n="onItsWay">On its way. If your browser asks, allow it.</span></p>
 </main>
 <details>
-  <summary>Nothing happened?</summary>
+  <summary data-i18n="nothingHappened">Nothing happened?</summary>
   <ul>
-    <li>Is the app installed, version 1.6 or newer? The portable and AppImage don't work with this.</li>
-    <li>Did you allow the browser to open the link?</li>
-    <li>Does the code match the app's? (Advanced, Pairing code)</li>
+    <li data-i18n="helpInstalled">Is the app installed, version 1.6 or newer? The portable and AppImage don't work with this.</li>
+    <li data-i18n="helpAllowed">Did you allow the browser to open the link?</li>
+    <li data-i18n="helpCode">Does the code match the app's? (Advanced, Pairing code)</li>
   </ul>
 </details>
+<script src="lib/i18n.js"></script>
 <script src="lib/link.js"></script>
 <script src="popup.js"></script>
 </body>

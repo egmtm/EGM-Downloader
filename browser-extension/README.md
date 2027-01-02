@@ -36,6 +36,12 @@ pairing code itself. The popup says why.
 
 Browsers keep extensions out of private windows unless the person allows it for that extension.
 
+## Languages
+
+The app's ten: Arabic, Dutch, English, French, German, Italian, Japanese, Portuguese, Russian and
+Spanish. The extension follows the language of the browser, not the one chosen in the app, and is in
+English when the browser's language is not one of these.
+
 ## Load it by hand in Firefox (for testing)
 
 Needs Firefox 140 or newer.
@@ -94,12 +100,15 @@ because the address of the page you send goes to another program, the app. It go
 | `manifest.json` | Name, version, the two permissions, the popup and the settings page. |
 | `popup.html`, `popup.js` | The menu behind the toolbar button. |
 | `options.html`, `options.js` | The settings page with the pairing code. |
+| `_locales/` | The texts, one folder for each language. |
+| `lib/i18n.js` | Puts the texts of the two pages in the browser's language. |
 | `lib/link.js` | Builds and signs the link for the app and checks a pasted code. |
 | `style.css` | One style sheet for both pages, light or dark as the browser is. |
 | `icons/` | The extension's icon in the sizes the browsers need, and the app's logo for the two pages. |
 | `tests/link.test.js` | Unit tests for `lib/link.js`. |
 | `tests/popup.test.js` | Unit tests for `popup.js`, run against a stand in for the page. |
 | `tests/options.test.js` | Unit tests for `options.js`, run the same way. |
+| `tests/i18n.test.js` | Unit tests for the texts and `lib/i18n.js`. |
 | `LICENSE` | GNU Affero General Public License v3.0, the same as the app. |
 
 There is no build step and there are no dependencies.
@@ -109,7 +118,7 @@ There is no build step and there are no dependencies.
 From this folder (run here with Node 22):
 
 ```
-node --test tests/link.test.js tests/popup.test.js tests/options.test.js
+node --test tests/link.test.js tests/popup.test.js tests/options.test.js tests/i18n.test.js
 ```
 
 ## Licence

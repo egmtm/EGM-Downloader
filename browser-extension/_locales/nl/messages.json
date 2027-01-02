@@ -1,0 +1,104 @@
+{
+  "htmlLang": {
+    "message": "nl"
+  },
+  "extDescription": {
+    "message": "Stuurt het adres van de pagina waarop je bent naar de app EGM Downloader, in plaats van kopiëren en plakken."
+  },
+  "sendToApp": {
+    "message": "Naar app sturen"
+  },
+  "sendAndFetch": {
+    "message": "Sturen en info ophalen"
+  },
+  "openSettings": {
+    "message": "Instellingen openen"
+  },
+  "pairFirst": {
+    "message": "Koppel de extensie eerst met de app (versie 1.6 of nieuwer): kopieer de code bij ‘Geavanceerd’, ‘Koppelcode’."
+  },
+  "notOpened": {
+    "message": "De browser heeft de link niet geopend. Er is niets verstuurd."
+  },
+  "notSigned": {
+    "message": "Deze browser kon de link niet ondertekenen. Er is niets verstuurd."
+  },
+  "onItsWay": {
+    "message": "Onderweg. Als je browser erom vraagt, sta het toe."
+  },
+  "nothingHappened": {
+    "message": "Gebeurde er niets?"
+  },
+  "helpInstalled": {
+    "message": "Is de app geïnstalleerd, versie 1.6 of nieuwer? De draagbare versie en de AppImage werken hier niet mee."
+  },
+  "helpAllowed": {
+    "message": "Heb je de browser toegestaan de link te openen?"
+  },
+  "helpCode": {
+    "message": "Is de code gelijk aan die van de app? (‘Geavanceerd’, ‘Koppelcode’)"
+  },
+  "pageNotWeb": {
+    "message": "Deze pagina kan niet worden verstuurd: alleen webpagina's (adressen die met http of https beginnen) kunnen worden verstuurd."
+  },
+  "pageTooLong": {
+    "message": "Deze pagina kan niet worden verstuurd: het adres is te lang."
+  },
+  "pagePassword": {
+    "message": "Deze pagina kan niet worden verstuurd: het adres bevat een gebruikersnaam of wachtwoord."
+  },
+  "pageNoAddress": {
+    "message": "Deze pagina kan niet worden verstuurd: de browser gaf er geen bruikbaar adres voor."
+  },
+  "pageHoldsCode": {
+    "message": "Deze pagina kan niet worden verstuurd: deze website heeft je koppelcode mogelijk gezien. Open in de app ‘Geavanceerd’, ‘Koppelcode’, klik op ‘Nieuwe code’ en plak die daarna in de instellingen van de extensie."
+  },
+  "settingsTitle": {
+    "message": "Send to EGM Downloader: instellingen"
+  },
+  "pairingCode": {
+    "message": "Koppelcode"
+  },
+  "checking": {
+    "message": "Controleren…"
+  },
+  "noCodeSaved": {
+    "message": "Er is geen code opgeslagen."
+  },
+  "codeIsSaved": {
+    "message": "Er is een code opgeslagen."
+  },
+  "show": {
+    "message": "Tonen"
+  },
+  "hide": {
+    "message": "Verbergen"
+  },
+  "remove": {
+    "message": "Verwijderen"
+  },
+  "pasteCode": {
+    "message": "Plak de code uit EGM Downloader 1.6 of nieuwer (‘Geavanceerd’, ‘Koppelcode’):"
+  },
+  "saveCode": {
+    "message": "Code opslaan"
+  },
+  "codeStays": {
+    "message": "De code blijft in deze browser. Hij wordt nooit gesynchroniseerd of verstuurd, hij ondertekent alleen de link voor de app."
+  },
+  "codeNotValid": {
+    "message": "Dat is geen geldige code. Een code heeft 26 tekens: de letters A tot en met Z en de cijfers 2 tot en met 7. Er is niets opgeslagen."
+  },
+  "codeNotSaved": {
+    "message": "De browser kon de code niet opslaan. Er is niets opgeslagen."
+  },
+  "codeSaved": {
+    "message": "Code opgeslagen."
+  },
+  "codeNotRemoved": {
+    "message": "De browser kon de code niet verwijderen."
+  },
+  "codeRemoved": {
+    "message": "Code verwijderd."
+  }
+}

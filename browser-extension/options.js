@@ -9,6 +9,7 @@
   const api = globalThis.browser ?? globalThis.chrome;
   const { isValidCode, normalizeCode } = globalThis.EgmLink;
   const STORAGE_KEY = "pairingCode";
+  const text = (key) => api.i18n.getMessage(key);   // from _locales, in the browser's language
   const HIDDEN_CODE = "•".repeat(26);
 
   const byId = (id) => document.getElementById(id);
@@ -16,15 +17,15 @@
   let shown = false;     // whether the saved code is shown in full
 
   function render() {
-    byId("status").textContent = saved === null ? "No code is saved." : "A code is saved.";
+    byId("status").textContent = text(saved === null ? "noCodeSaved" : "codeIsSaved");
     byId("status").className = saved === null ? "" : "saved";
     byId("saved-row").hidden = saved === null;
     byId("saved-code").textContent = saved === null ? "" : (shown ? saved : HIDDEN_CODE);
-    byId("toggle-show").textContent = shown ? "Hide" : "Show";
+    byId("toggle-show").textContent = text(shown ? "hide" : "show");
   }
 
-  function say(text, bad = false) {
-    byId("message").textContent = text;
+  function say(key, bad = false) {
+    byId("message").textContent = text(key);
     byId("message").className = bad ? "bad" : "";
   }
 
@@ -45,18 +46,18 @@
     const code = normalizeCode(input.value);
     input.setAttribute("aria-invalid", String(code === null));
     if (code === null) {
-      say("That is not a valid code. A code is 26 characters: the letters A to Z and the digits 2 to 7. Nothing was saved.", true);
+      say("codeNotValid", true);
       return;
     }
     try {
       await api.storage.local.set({ [STORAGE_KEY]: code });
     } catch (error) {
-      say("The browser could not save the code. Nothing was saved.", true);
+      say("codeNotSaved", true);
       return;
     }
     input.value = "";
     await load();
-    say("Code saved.");
+    say("codeSaved");
   });
 
   byId("toggle-show").addEventListener("click", () => {
@@ -68,11 +69,11 @@
     try {
       await api.storage.local.remove(STORAGE_KEY);
     } catch (error) {
-      say("The browser could not remove the code.", true);
+      say("codeNotRemoved", true);
       return;
     }
     await load();
-    say("Code removed.");
+    say("codeRemoved");
   });
 
   load();

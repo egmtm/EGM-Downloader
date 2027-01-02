@@ -1,0 +1,104 @@
+{
+  "htmlLang": {
+    "message": "fr"
+  },
+  "extDescription": {
+    "message": "Envoie l'adresse de la page où vous êtes à l'application EGM Downloader, au lieu de copier et coller."
+  },
+  "sendToApp": {
+    "message": "Envoyer à l'application"
+  },
+  "sendAndFetch": {
+    "message": "Envoyer et récupérer les infos"
+  },
+  "openSettings": {
+    "message": "Ouvrir les paramètres"
+  },
+  "pairFirst": {
+    "message": "Associez d'abord l'extension à l'application (version 1.6 ou ultérieure) : copiez le code dans « Avancé », « Code d'association »."
+  },
+  "notOpened": {
+    "message": "Le navigateur n'a pas ouvert le lien. Rien n'a été envoyé."
+  },
+  "notSigned": {
+    "message": "Ce navigateur n'a pas pu signer le lien. Rien n'a été envoyé."
+  },
+  "onItsWay": {
+    "message": "C'est en route. Si votre navigateur le demande, acceptez."
+  },
+  "nothingHappened": {
+    "message": "Rien ne s'est passé ?"
+  },
+  "helpInstalled": {
+    "message": "L'application est installée, en version 1.6 ou ultérieure ? La version portable et l'AppImage ne fonctionnent pas avec l'extension."
+  },
+  "helpAllowed": {
+    "message": "Vous avez autorisé le navigateur à ouvrir le lien ?"
+  },
+  "helpCode": {
+    "message": "Le code est le même que celui de l'application ? (« Avancé », « Code d'association »)"
+  },
+  "pageNotWeb": {
+    "message": "Impossible d'envoyer cette page : seules les pages web (adresses qui commencent par http ou https) peuvent être envoyées."
+  },
+  "pageTooLong": {
+    "message": "Impossible d'envoyer cette page : son adresse est trop longue."
+  },
+  "pagePassword": {
+    "message": "Impossible d'envoyer cette page : son adresse contient un nom d'utilisateur ou un mot de passe."
+  },
+  "pageNoAddress": {
+    "message": "Impossible d'envoyer cette page : le navigateur n'a pas fourni d'adresse utilisable."
+  },
+  "pageHoldsCode": {
+    "message": "Impossible d'envoyer cette page : ce site web a peut-être vu votre code d'association. Dans l'application, ouvrez « Avancé », « Code d'association », cliquez sur « Nouveau code », puis collez ce code dans les paramètres de l'extension."
+  },
+  "settingsTitle": {
+    "message": "Send to EGM Downloader : paramètres"
+  },
+  "pairingCode": {
+    "message": "Code d'association"
+  },
+  "checking": {
+    "message": "Vérification…"
+  },
+  "noCodeSaved": {
+    "message": "Aucun code n'est enregistré."
+  },
+  "codeIsSaved": {
+    "message": "Un code est enregistré."
+  },
+  "show": {
+    "message": "Afficher"
+  },
+  "hide": {
+    "message": "Masquer"
+  },
+  "remove": {
+    "message": "Supprimer"
+  },
+  "pasteCode": {
+    "message": "Collez le code d'EGM Downloader 1.6 ou version ultérieure (« Avancé », « Code d'association ») :"
+  },
+  "saveCode": {
+    "message": "Enregistrer le code"
+  },
+  "codeStays": {
+    "message": "Le code reste dans ce navigateur. Il n'est jamais synchronisé ni envoyé, il sert seulement à signer le lien pour l'application."
+  },
+  "codeNotValid": {
+    "message": "Ce code n'est pas valide. Un code comporte 26 caractères : les lettres de A à Z et les chiffres de 2 à 7. Rien n'a été enregistré."
+  },
+  "codeNotSaved": {
+    "message": "Le navigateur n'a pas pu enregistrer le code. Rien n'a été enregistré."
+  },
+  "codeSaved": {
+    "message": "Code enregistré."
+  },
+  "codeNotRemoved": {
+    "message": "Le navigateur n'a pas pu supprimer le code."
+  },
+  "codeRemoved": {
+    "message": "Code supprimé."
+  }
+}

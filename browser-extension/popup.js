@@ -11,16 +11,17 @@
   const api = globalThis.browser ?? globalThis.chrome;
   const { REASON, isValidCode, checkAddress, buildLink } = globalThis.EgmLink;
   const STORAGE_KEY = "pairingCode";
+  const text = (key) => api.i18n.getMessage(key);   // from _locales, in the browser's language
 
   // One plain line for each reason a page cannot be sent.
   const PAGE_LINES = {
-    [REASON.NOT_WEB]: "This page cannot be sent: only web pages (addresses that start with http or https) can be sent.",
-    [REASON.ADDRESS_TOO_LONG]: "This page cannot be sent: its address is too long.",
-    [REASON.LINK_TOO_LONG]: "This page cannot be sent: its address is too long.",
-    [REASON.CREDENTIALS]: "This page cannot be sent: its address carries a user name or password.",
-    [REASON.NO_HOST]: "This page cannot be sent: the browser gave no usable address for it.",
-    [REASON.UNREADABLE]: "This page cannot be sent: the browser gave no usable address for it.",
-    [REASON.HOLDS_CODE]: "This page cannot be sent: this website may have seen your pairing code. In the app, open Advanced, Pairing code, click New code, then paste it in the settings.",
+    [REASON.NOT_WEB]: "pageNotWeb",
+    [REASON.ADDRESS_TOO_LONG]: "pageTooLong",
+    [REASON.LINK_TOO_LONG]: "pageTooLong",
+    [REASON.CREDENTIALS]: "pagePassword",
+    [REASON.NO_HOST]: "pageNoAddress",
+    [REASON.UNREADABLE]: "pageNoAddress",
+    [REASON.HOLDS_CODE]: "pageHoldsCode",
   };
 
   const byId = (id) => document.getElementById(id);
@@ -58,7 +59,7 @@
     const line = byId("page-problem");
     const pageLine = code !== null && pageReason !== null;
     line.hidden = !pageLine;
-    byId("page-problem-text").textContent = pageLine ? (PAGE_LINES[pageReason] ?? PAGE_LINES[REASON.UNREADABLE]) : "";
+    byId("page-problem-text").textContent = pageLine ? text(PAGE_LINES[pageReason] ?? PAGE_LINES[REASON.UNREADABLE]) : "";
     byId("page-problem-settings").hidden = pageReason !== REASON.HOLDS_CODE;
     const ready = code !== null && pageReason === null;
     byId("address").hidden = !ready;

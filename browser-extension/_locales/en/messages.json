@@ -1,0 +1,138 @@
+{
+  "htmlLang": {
+    "message": "en",
+    "description": "The language of this file, for the pages. Not a text, not translated."
+  },
+  "extDescription": {
+    "message": "Sends the address of the page you are on to the EGM Downloader app, in place of copy and paste.",
+    "description": "manifest.json: The short description in the store and in the browser's list of extensions."
+  },
+  "sendToApp": {
+    "message": "Send to app",
+    "description": "popup.html: First button."
+  },
+  "sendAndFetch": {
+    "message": "Send and Fetch Info",
+    "description": "popup.html: Second button. Holds the app's button name Fetch Info."
+  },
+  "openSettings": {
+    "message": "Open settings",
+    "description": "popup.html: Tooltip of the gear, its name for screen readers, and a small link right after two of the messages below."
+  },
+  "pairFirst": {
+    "message": "Pair with the app first (version 1.6 or newer): copy the code from Advanced, Pairing code.",
+    "description": "popup.html: Shown when no code is saved. The link Open settings follows it."
+  },
+  "notOpened": {
+    "message": "The browser did not open the link. Nothing was sent.",
+    "description": "popup.html: Error."
+  },
+  "notSigned": {
+    "message": "This browser could not sign the link. Nothing was sent.",
+    "description": "popup.html: Error."
+  },
+  "onItsWay": {
+    "message": "On its way. If your browser asks, allow it.",
+    "description": "popup.html: After a click. The browser asks if the link may be opened in the app. Fades away after 7 seconds."
+  },
+  "nothingHappened": {
+    "message": "Nothing happened?",
+    "description": "popup.html: Title of the folded help."
+  },
+  "helpInstalled": {
+    "message": "Is the app installed, version 1.6 or newer? The portable and AppImage don't work with this.",
+    "description": "popup.html: Help, line 1."
+  },
+  "helpAllowed": {
+    "message": "Did you allow the browser to open the link?",
+    "description": "popup.html: Help, line 2."
+  },
+  "helpCode": {
+    "message": "Does the code match the app's? (Advanced, Pairing code)",
+    "description": "popup.html: Help, line 3."
+  },
+  "pageNotWeb": {
+    "message": "This page cannot be sent: only web pages (addresses that start with http or https) can be sent.",
+    "description": "popup.js: Warning."
+  },
+  "pageTooLong": {
+    "message": "This page cannot be sent: its address is too long.",
+    "description": "popup.js: Warning."
+  },
+  "pagePassword": {
+    "message": "This page cannot be sent: its address carries a user name or password.",
+    "description": "popup.js: Warning."
+  },
+  "pageNoAddress": {
+    "message": "This page cannot be sent: the browser gave no usable address for it.",
+    "description": "popup.js: Warning."
+  },
+  "pageHoldsCode": {
+    "message": "This page cannot be sent: this website may have seen your pairing code. In the app, open Advanced, Pairing code, click New code, then paste it in the settings.",
+    "description": "popup.js: Warning, rare. \"The settings\" are the extension's. The link Open settings follows it."
+  },
+  "settingsTitle": {
+    "message": "Send to EGM Downloader: settings",
+    "description": "options.html: Title of the settings page and of its tab."
+  },
+  "pairingCode": {
+    "message": "Pairing code",
+    "description": "options.html: Heading. The app's own words."
+  },
+  "checking": {
+    "message": "Checking…",
+    "description": "options.html: Shown for a moment while the page looks for a saved code."
+  },
+  "noCodeSaved": {
+    "message": "No code is saved.",
+    "description": "options.js: State."
+  },
+  "codeIsSaved": {
+    "message": "A code is saved.",
+    "description": "options.js: State, in green."
+  },
+  "show": {
+    "message": "Show",
+    "description": "options.html: Button: shows the code."
+  },
+  "hide": {
+    "message": "Hide",
+    "description": "options.js: The same button once the code is shown."
+  },
+  "remove": {
+    "message": "Remove",
+    "description": "options.html: Button: takes the saved code out of this browser."
+  },
+  "pasteCode": {
+    "message": "Paste the code from EGM Downloader 1.6 or newer (Advanced, Pairing code):",
+    "description": "options.html: Label above the field."
+  },
+  "saveCode": {
+    "message": "Save code",
+    "description": "options.html: Button next to the field."
+  },
+  "codeStays": {
+    "message": "The code stays in this browser. It is never synced or sent, it only signs the link for the app.",
+    "description": "options.html: Small line at the bottom. A privacy claim: same strength as the English."
+  },
+  "codeNotValid": {
+    "message": "That is not a valid code. A code is 26 characters: the letters A to Z and the digits 2 to 7. Nothing was saved.",
+    "description": "options.js: Error."
+  },
+  "codeNotSaved": {
+    "message": "The browser could not save the code. Nothing was saved.",
+    "description": "options.js: Error."
+  },
+  "codeSaved": {
+    "message": "Code saved.",
+    "description": "options.js: After Save code."
+  },
+  "codeNotRemoved": {
+    "message": "The browser could not remove the code.",
+    "description": "options.js: Error."
+  },
+  "codeRemoved": {
+    "message": "Code removed.",
+    "description": "options.js: After Remove."
+  }
+}

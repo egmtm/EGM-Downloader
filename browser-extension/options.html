@@ -2,36 +2,37 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Send to EGM Downloader: settings</title>
+<title data-i18n="settingsTitle">Send to EGM Downloader: settings</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="options">
 <header>
   <img src="icons/logo-64.png" alt="" width="28" height="28">
-  <h1>Send to EGM Downloader: settings</h1>
+  <h1 data-i18n="settingsTitle">Send to EGM Downloader: settings</h1>
 </header>
 <main>
   <section>
-    <h2>Pairing code</h2>
-    <p id="status">Checking…</p>
+    <h2 data-i18n="pairingCode">Pairing code</h2>
+    <p id="status" data-i18n="checking">Checking…</p>
     <p id="saved-row" class="row" hidden>
-      <span id="saved-code"></span>
-      <button id="toggle-show" type="button">Show</button>
-      <button id="remove" type="button">Remove</button>
+      <span id="saved-code" dir="ltr"></span>
+      <button id="toggle-show" type="button" data-i18n="show">Show</button>
+      <button id="remove" type="button" data-i18n="remove">Remove</button>
     </p>
   </section>
   <section>
     <form id="code-form">
-      <label for="code-input">Paste the code from EGM Downloader 1.6 or newer (Advanced, Pairing code):</label>
+      <label for="code-input" data-i18n="pasteCode">Paste the code from EGM Downloader 1.6 or newer (Advanced, Pairing code):</label>
       <p class="row">
-        <input id="code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="message">
-        <button type="submit" class="primary">Save code</button>
+        <input id="code-input" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="message">
+        <button type="submit" class="primary" data-i18n="saveCode">Save code</button>
       </p>
     </form>
     <p id="message" role="status"></p>
-    <p class="small">The code stays in this browser. It is never synced or sent, it only signs the link for the app.</p>
+    <p class="small" data-i18n="codeStays">The code stays in this browser. It is never synced or sent, it only signs the link for the app.</p>
   </section>
 </main>
+<script src="lib/i18n.js"></script>
 <script src="lib/link.js"></script>
 <script src="options.js"></script>
 </body>

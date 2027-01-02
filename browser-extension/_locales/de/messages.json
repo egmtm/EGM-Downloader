@@ -1,0 +1,104 @@
+{
+  "htmlLang": {
+    "message": "de"
+  },
+  "extDescription": {
+    "message": "Sendet die Adresse der Seite, auf der du gerade bist, an die App EGM Downloader, statt zu kopieren und einzufügen."
+  },
+  "sendToApp": {
+    "message": "An App senden"
+  },
+  "sendAndFetch": {
+    "message": "Senden und Info laden"
+  },
+  "openSettings": {
+    "message": "Einstellungen öffnen"
+  },
+  "pairFirst": {
+    "message": "Kopple die Erweiterung zuerst mit der App (Version 1.6 oder neuer): Kopiere den Code unter „Erweitert“, „Kopplungscode“."
+  },
+  "notOpened": {
+    "message": "Der Browser hat den Link nicht geöffnet. Es wurde nichts gesendet."
+  },
+  "notSigned": {
+    "message": "Dieser Browser konnte den Link nicht signieren. Es wurde nichts gesendet."
+  },
+  "onItsWay": {
+    "message": "Unterwegs. Falls dein Browser fragt, erlaube es."
+  },
+  "nothingHappened": {
+    "message": "Nichts passiert?"
+  },
+  "helpInstalled": {
+    "message": "Ist die App installiert, Version 1.6 oder neuer? Die portable Version und das AppImage funktionieren damit nicht."
+  },
+  "helpAllowed": {
+    "message": "Hast du dem Browser erlaubt, den Link zu öffnen?"
+  },
+  "helpCode": {
+    "message": "Stimmt der Code mit dem der App überein? („Erweitert“, „Kopplungscode“)"
+  },
+  "pageNotWeb": {
+    "message": "Diese Seite kann nicht gesendet werden: Nur Webseiten (Adressen, die mit http oder https beginnen) können gesendet werden."
+  },
+  "pageTooLong": {
+    "message": "Diese Seite kann nicht gesendet werden: Ihre Adresse ist zu lang."
+  },
+  "pagePassword": {
+    "message": "Diese Seite kann nicht gesendet werden: Ihre Adresse enthält einen Benutzernamen oder ein Passwort."
+  },
+  "pageNoAddress": {
+    "message": "Diese Seite kann nicht gesendet werden: Der Browser hat keine brauchbare Adresse dafür geliefert."
+  },
+  "pageHoldsCode": {
+    "message": "Diese Seite kann nicht gesendet werden: Diese Website hat deinen Kopplungscode möglicherweise gesehen. Öffne in der App „Erweitert“, „Kopplungscode“, klicke auf „Neuer Code“ und füge ihn dann in den Einstellungen der Erweiterung ein."
+  },
+  "settingsTitle": {
+    "message": "Send to EGM Downloader: Einstellungen"
+  },
+  "pairingCode": {
+    "message": "Kopplungscode"
+  },
+  "checking": {
+    "message": "Wird geprüft…"
+  },
+  "noCodeSaved": {
+    "message": "Es ist kein Code gespeichert."
+  },
+  "codeIsSaved": {
+    "message": "Ein Code ist gespeichert."
+  },
+  "show": {
+    "message": "Anzeigen"
+  },
+  "hide": {
+    "message": "Ausblenden"
+  },
+  "remove": {
+    "message": "Entfernen"
+  },
+  "pasteCode": {
+    "message": "Füge den Code aus EGM Downloader 1.6 oder neuer ein („Erweitert“, „Kopplungscode“):"
+  },
+  "saveCode": {
+    "message": "Code speichern"
+  },
+  "codeStays": {
+    "message": "Der Code bleibt in diesem Browser. Er wird nie synchronisiert oder gesendet, er signiert nur den Link für die App."
+  },
+  "codeNotValid": {
+    "message": "Das ist kein gültiger Code. Ein Code hat 26 Zeichen: die Buchstaben A bis Z und die Ziffern 2 bis 7. Es wurde nichts gespeichert."
+  },
+  "codeNotSaved": {
+    "message": "Der Browser konnte den Code nicht speichern. Es wurde nichts gespeichert."
+  },
+  "codeSaved": {
+    "message": "Code gespeichert."
+  },
+  "codeNotRemoved": {
+    "message": "Der Browser konnte den Code nicht entfernen."
+  },
+  "codeRemoved": {
+    "message": "Code entfernt."
+  }
+}

@@ -15,6 +15,7 @@ const EgmLink = require("../lib/link.js");
 const FOLDER = path.join(__dirname, "..");
 const OPTIONS_JS = fs.readFileSync(path.join(FOLDER, "options.js"), "utf8");
 const OPTIONS_HTML = fs.readFileSync(path.join(FOLDER, "options.html"), "utf8");
+const ENGLISH = JSON.parse(fs.readFileSync(path.join(FOLDER, "_locales/en/messages.json"), "utf8"));
 
 const CODE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const OTHER = "MZXW6YTBOI2DSNRTGQZDKMRUHE";
@@ -41,6 +42,7 @@ async function openSettings(options = {}) {
   const sandbox = {
     document: { getElementById: (id) => page.elements.get(id) ?? null },
     browser: {
+      i18n: { getMessage: (key) => ENGLISH[key]?.message ?? "" },
       storage: { local: {
         get: async (key) => (key in page.store ? { [key]: page.store[key] } : {}),
         set: async (items) => { if (options.full) throw new Error("no room"); Object.assign(page.store, items); },
